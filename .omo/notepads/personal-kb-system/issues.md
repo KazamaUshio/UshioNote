@@ -22,3 +22,9 @@ _Auto-scaffolded by /start-work. Append new entries below - never overwrite._
 - 保留：.omo/ 全部（计划、草稿、notepad、boulder、evidence）
 - **todo 1 状态归零**：用户手动搭好脚手架+依赖后，重新执行 todo 1 的验收（npm run tauri dev 跑通）即可；依赖清单在计划 todo 1 中（前端 8 依赖 + 12 devDeps；Rust 21 crate + wiremock）
 - 教训：用户对自动化脚手架有控制欲，后续任务涉及"安装依赖/生成大量文件"时应先确认
+
+## [2026-08-20] todo 1 执行期实际遇到（均已解决）
+1. **crates.io 索引更新卡死**：网络受限直连超时（`Invoke-WebRequest https://index.crates.io/config.json` 超时），cargo 停在 "Updating crates.io index" 约 3 分钟无进展 → 已配 `~/.cargo/config.toml` rsproxy.cn 镜像解决；若未来镜像失效，可测 rsproxy.cn / mirrors.tuna.tsinghua.edu.cn 二选一
+2. **npm 11 allow-scripts 警告**：esbuild postinstall 被阻止，`vite build` 仍成功（optionalDependencies 二进制）；若某天 esbuild 报二进制缺失，执行 `npm approve-scripts esbuild`
+3. **Start-Process 与 bash 工具交互**：重定向输出的后台任务偶发 "Unknown: ChildProcess.kill" 报错，但进程已启动——需用日志文件而非工具返回值判断成败
+4. **CRLF 噪音**：git autocrlf 使 Cargo.toml 首次 commit 后即显示 M（仅行尾差异）；避免误提交，用 `git diff` 确认内容

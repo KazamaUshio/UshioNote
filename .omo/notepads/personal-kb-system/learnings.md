@@ -54,3 +54,13 @@ _Auto-scaffolded by /start-work. Append new entries below - never overwrite._
 - ❌ **MSVC Build Tools 未装**（VS2022 仅 Installer/Shared；cl.exe 找不到；where link.exe 命中 Git 自带 GNU 链接器——假阳性，不能替代 v143）
 - ⚠️ PowerShell ExecutionPolicy 阻止 .ps1：npm 命令需用 `npm.cmd` 或放行脚本策略
 - 后续执行 todo 1（cargo build）前必须先补装 Rust + MSVC；link.exe 验证务必排除 Git 自带路径
+
+## [2026-08-20] todo 1 实际执行经验（验收通过 ✅）
+- 脚手架基础为用户手动重建；本次补齐 21 个依赖声明 + webviewInstallMode + dialog 插件注册/权限 + git init + README，验收全绿
+- **crates.io 直连超时（国内网络）**：`~/.cargo/config.toml` 配 rsproxy.cn sparse 镜像（`sparse+https://rsproxy.cn/index/`）后下载正常——今后所有 cargo 操作都依赖该镜像，勿删
+- npm 11 新特性 allow-scripts 默认阻止 esbuild postinstall（警告但非错误）；esbuild 平台二进制经 optionalDependencies 分发，`vite build` 不受影响，无需 approve
+- npm 依赖解析结果：markdown-it 升到 v15（计划无版本约束，接口兼容 14）；vitest 解析到 v4（支持 Vite 7）；jsdom v30；dirs v6
+- 后台启动长任务（cargo build / npm run tauri dev）用 Start-Process + 日志重定向；bash 工具偶报 "ChildProcess.kill" 但进程实际已起，以进程列表/日志为准
+- tauri dev 验收法：窗口标题 = tauri.conf.json 的 window.title（"personal-kb"）；Get-Process personal-kb + MainWindowHandle 定位窗口，CopyFromScreen 截图
+- 无视觉模型时验证截图非空白：System.Drawing 像素采样统计唯一色数（本窗口 2290 色/515KB = 真实渲染，空白窗口仅个位数色）
+- git 提交 Cargo.lock（Rust 应用应入库 lockfile）；Cargo.toml 显示 modified 仅为 CRLF 行尾差异，`git diff` 为空即内容未变
