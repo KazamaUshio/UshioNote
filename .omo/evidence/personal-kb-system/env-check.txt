@@ -1,0 +1,82 @@
+================================================================
+Windows 开发环境核验报告 — Tauri 2 + React 19 + Vite 7 + Rust
+日期: 2026-08-20
+================================================================
+
+--- 逐条命令输出与判定 ---
+
+[1] rustc --version
+    输出: 错误 - "无法将 rustc 项识别为 cmdlet、函数、脚本文件或可运行程序的名称"
+          (CommandNotFoundException)
+    判定: 不达标 (Rust 工具链完全未安装 / 不在 PATH)
+
+[2] cargo --version
+    输出: 错误 - "无法将 cargo 项识别为 cmdlet..." (CommandNotFoundException)
+    判定: 不达标 (cargo 未安装 / 不在 PATH)
+
+[3] rustup target list --installed
+    输出: 错误 - "无法将 rustup 项识别为 cmdlet..." (CommandNotFoundException)
+    判定: 不达标 (rustup 未安装)
+    -- 补充核验 (只读) --
+      - Test-Path "$env:USERPROFILE\.cargo\bin"        → False
+      - Test-Path "C:\Users\Ushio\.rustup"             → False
+      - Get-ChildItem "C:\Program Files\Rust stable MSVC*" → 无结果
+    结论: Rust 工具链在任何常见安装位置均不存在。
+    因此 x86_64-pc-windows-msvc target 也必然缺失 → 不达标
+
+[4] node --version
+    输出: v24.19.0
+    判定: 达标 (24.x LTS 分支，满足 Vite 7 要求 >=22.12.0，最佳档)
+
+[5] npm --version
+    直接命令被 PowerShell 执行策略拦截:
+      错误: "无法加载文件 E:\AI工作区\runtimes\nodejs\current\npm.ps1，
+            因为在此系统上禁止运行脚本" (SecurityError/UnauthorizedAccess)
+    -- 改用 npm.cmd --version 验证实际版本 --
+    输出: 11.17.0
+    判定: 达标 (npm 11 正常安装)
+    备注: 执行策略 (ExecutionPolicy) 禁止运行 .ps1 脚本，
+          建议后续使用 npm.cmd 或在 PowerShell 中放行脚本执行。
+
+[6] where.exe link.exe
+    输出: E:\AI工作区\vcs\git\current\usr\bin\link.exe
+    判定: 假阳性 —— 找到的是 Git for Windows 自带的链接器，
+          并非 MSVC (v143) link.exe。
+    -- 补充核验 (只读) --
+      - where.exe cl.exe → "信息: 用提供的模式无法找到文件" (未找到)
+      - Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio\2022"
+        → 该目录不存在 / 无 2022 版本目录
+      - Get-ChildItem "C:\Program Files (x86)\Microsoft Visual Studio"
+        → 仅存在: Installer, Shared (仅 VS Installer，无已安装的工作负载)
+      - Get-ChildItem "C:\Program Files\Microsoft Visual Studio\2022" → 不存在
+    结论: MSVC v143 工具链 / VS Build Tools 未安装。
+          判定: MSVC 未安装，cargo build 编译 Rust 侧将失败。
+
+[7] git --version
+    输出: git version 2.47.1.windows.1
+    判定: 可选，正常可用 (记录)
+
+================================================================
+汇总判定
+================================================================
+| 检查项                  | 结果                 | 判定     |
+|-------------------------|----------------------|----------|
+| rustc / cargo           | 未安装               | 不达标   |
+| rustup + msvc target    | 未安装               | 不达标   |
+| node                    | v24.19.0             | 达标     |
+| npm                     | 11.17.0 (npm.cmd)    | 达标     |
+| MSVC link.exe (v143)    | 未找到 (仅 Git 版)   | 不达标   |
+| git                     | 2.47.1               | 记录     |
+
+整体结论:
+  前端依赖 (Node 24 / npm 11) 完全达标；
+  Rust 工具链 (rustc/cargo/rustup) 完全缺失，MSVC Build Tools 亦未安装。
+  当前环境无法执行 Tauri 2 的 cargo build / tauri build (Rust 侧编译)。
+  需安装:
+    1) rustup-init (选 stable, 目标 x86_64-pc-windows-msvc)
+    2) Visual Studio 2022 Build Tools，勾选 "使用 C++ 的桌面开发" (含 MSVC v143)
+
+备注:
+  - link.exe 指向 Git 自带链接器，不能替代 MSVC。
+  - PowerShell ExecutionPolicy 拦截 npm.ps1，属环境策略问题，不影响 npm.cmd。
+================================================================

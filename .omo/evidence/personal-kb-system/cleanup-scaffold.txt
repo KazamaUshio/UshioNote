@@ -1,0 +1,19 @@
+﻿Tauri scaffold cleanup evidence
+Date: 2026-08-19 23:59:32
+Dir : E:\AI工作区\个人知识库管理系统
+
+--- Directory listing after cleanup (Get-ChildItem -Force) ---
+  .omo
+
+--- .omo integrity check ---
+  plans/personal-kb-system.md                 : True
+  drafts/personal-kb-system.md                : True
+  notepads/personal-kb-system/decisions.md    : True
+  notepads/personal-kb-system/issues.md       : True
+  notepads/personal-kb-system/learnings.md    : True
+  notepads/personal-kb-system/problems.md     : True
+  boulder.json                                : True
+  start-work/ledger.jsonl                     : True
+  evidence/                                   : True
+
+Result: ALL Tauri scaffold files removed. .omo/ fully intact.
