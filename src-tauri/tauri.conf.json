@@ -4,17 +4,22 @@
   "version": "0.1.0",
   "identifier": "com.personal.kb",
   "build": {
-    "beforeDevCommand": "npm run dev",
-    "devUrl": "http://localhost:1420",
-    "beforeBuildCommand": "npm run build",
+    "beforeDevCommand": "npm.cmd run dev",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm.cmd run build",
     "frontendDist": "../dist"
   },
   "app": {
     "windows": [
       {
-        "title": "personal-kb",
-        "width": 800,
-        "height": 600
+        "title": "个人知识库",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "center": true
       }
     ],
     "security": {
