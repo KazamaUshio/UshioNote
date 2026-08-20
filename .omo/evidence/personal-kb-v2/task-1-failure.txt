@@ -1,0 +1,26 @@
+TASK 1 - failure 场景：PATH 遮蔽缺 rustc/cargo（报清晰错误）
+
+=== 复现 ===
+$env:PATH = "C:\Windows\System32;C:\Windows"   # 模拟 PATH 被污染/遮蔽，找不到 cargo/rustc
+cargo --version
+
+=== 输出 ===
+cargo : 无法将"cargo"项识别为 cmdlet、函数、脚本文件或可运行程序的名称。
+请检查名称的拼写，如果包含路径，请确保路径正确，然后再试一次。
+所在位置 行:1 字符: 47
++ $env:PATH = "C:\Windows\System32;C:\Windows"; cargo --version 2>&1 | ...
++                                               ~~~~~
+    + CategoryInfo          : NotSpecified: (cargo:String) [], CommandNotFoundException
+    + FullyQualifiedErrorId : CommandNotFoundException
+
+cargo build 同样报 CommandNotFoundException（FullyQualifiedErrorId 指明是命令找不到）。
+
+=== 判定 ===
+- 错误清晰：CommandNotFoundException 直接点名缺失命令"cargo"，并提示检查 PATH/拼写——不是静默失败
+- 诊断动作：`where.exe cargo` 确认 cargo 位置（E:\开发依赖\toolchains\rust\cargo\bin\cargo.exe），
+  恢复 PATH 后 cargo --version 正常返回 1.97.1
+- 与 v1 教训一致：PATH 里 `where link.exe` 会命中 Git 的 GNU 版，但 cargo 经 vswhere 定位 MSVC，
+  链接器解析不受 PATH 顺序干扰——本场景的失败模式仅在 cargo 本身缺失时出现
+
+=== 结论 ===
+PATH 遮蔽缺 rustc 时报清晰 CommandNotFoundException（非静默/非崩溃），符合 failure 场景预期。
