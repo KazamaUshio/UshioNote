@@ -12,11 +12,11 @@
     "tauri": "tauri"
   },
   "dependencies": {
+    "@codemirror/lang-markdown": "^6.3.0",
     "@tauri-apps/api": "^2.5.0",
     "@tauri-apps/plugin-dialog": "^2.2.0",
     "@tauri-apps/plugin-opener": "^2.2.0",
     "@uiw/react-codemirror": "^4.23.0",
-    "@codemirror/lang-markdown": "^6.3.0",
     "highlight.js": "^11.11.0",
     "markdown-it": "^15.0.0",
     "markdown-it-anchor": "^9.2.0",
@@ -28,9 +28,9 @@
     "@playwright/test": "^1.50.0",
     "@tauri-apps/cli": "^2.5.0",
     "@testing-library/react": "^16.2.0",
+    "@types/node": "^24.13.3",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
-    "@types/node": "^24.0.0",
     "@vitejs/plugin-react": "^4.6.0",
     "jsdom": "^30.0.0",
     "typescript": "~5.8.0",

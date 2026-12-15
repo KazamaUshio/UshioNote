@@ -21,6 +21,8 @@ src-tauri/gen/schemas
 
 # Tooling artifacts
 .codegraph
+.omo
+Typora_Hook_Log.txt
 
 # Editor directories and files
 .vscode/*

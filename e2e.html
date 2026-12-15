@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>个人知识库 · E2E</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- E2E 专用入口（todo 17 / F3）：mockIPC/mockWindows 注入后挂载 App。
+         仅 Vite dev（npm run dev）下访问；生产 tauri 使用 index.html + main.tsx。 -->
+    <script type="module" src="/src/e2e-main.tsx"></script>
+  </body>
+</html>

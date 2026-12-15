@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440, initial-scale=1">
+<title>personal-kb · 个人知识库 — 白</title>
+<style>
+  /* ============================================================
+     personal-kb · 方向 C：原研哉「白」/ MUJI 式克制
+     白不是颜色，而是容纳一切的空。界面退后，内容在前。
+     ============================================================ */
+  :root{
+    --desk:#F2F1EC;          /* 案面：极淡暖白 */
+    --paper:#FFFFFF;         /* 纸：纯白 */
+    --ink:#12120F;           /* 墨 */
+    --text:#22221E;          /* 正文 */
+    --sub:#52524C;           /* 次级文字 */
+    --muted:#696962;         /* 辅助文字（对白 5.5:1 / 对案面 4.9:1） */
+    --line:#E8E7E1;          /* 纸面发丝线 */
+    --line-soft:#EDECE6;     /* 纸面更淡的分隔线 */
+    --line-desk:#DAD9D2;     /* 案面发丝线 */
+    --red:#B23A2A;           /* 朱红：全屏唯一点缀，如落款印 */
+    --sans:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun","宋体",serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:var(--desk);overflow:hidden}
+  body{
+    font-family:var(--sans);
+    color:var(--text);
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  ::selection{background:#F2DAD3;color:#12120F}
+  button{font-family:inherit}
+  ::-webkit-scrollbar{width:8px;height:8px}
+  ::-webkit-scrollbar-thumb{background:#DDDCD5;border-radius:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+
+  .app{
+    position:relative;
+    width:1440px;height:900px;
+    background:var(--desk);
+    overflow:hidden;
+  }
+
+  /* ---------- 纸纹：极淡的颗粒，给「案面」一点和纸的触感 ---------- */
+  .grain{
+    position:absolute;inset:0;z-index:88;pointer-events:none;
+    opacity:.05;mix-blend-mode:multiply;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:220px 220px;
+  }
+
+  /* ============================================================
+     1. 极简图标栏（最左，64px）
+     ============================================================ */
+  .rail{
+    position:absolute;left:0;top:0;width:64px;height:900px;
+    display:flex;flex-direction:column;align-items:center;
+    padding-top:10px;z-index:10;
+  }
+  .seal{
+    width:30px;height:30px;border-radius:2px;
+    background:var(--red);color:#FFFBF5;
+    font:700 17px/1 var(--serif);
+    display:flex;align-items:center;justify-content:center;
+    letter-spacing:0;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);
+    user-select:none;
+  }
+  .rail-nav{margin-top:54px;display:flex;flex-direction:column;gap:10px}
+  .rail-btn{
+    position:relative;width:38px;height:38px;padding:0;
+    border:0;background:transparent;border-radius:3px;
+    color:#55554F;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .16s,color .16s;
+  }
+  .rail-btn svg{width:20px;height:20px;display:block}
+  .rail-btn:hover{background:#E7E6E0;color:var(--ink)}
+  .rail-btn.is-on{color:var(--ink)}
+  .rail-btn.is-on::before{
+    content:"";position:absolute;left:-9px;top:50%;
+    width:3px;height:3px;margin-top:-1.5px;border-radius:50%;
+    background:var(--red);
+  }
+
+  /* ============================================================
+     2. 白盒抽屉（文库导航）：浮在案面上的白色盒子
+     ============================================================ */
+  .drawer{
+    position:absolute;left:70px;top:12px;width:252px;height:876px;
+    background:var(--paper);
+    border:1px solid var(--line);border-radius:3px;
+    box-shadow:0 30px 60px -42px rgba(45,40,25,.28),0 4px 10px -6px rgba(45,40,25,.05);
+    padding:24px 25px 20px;
+    display:flex;flex-direction:column;
+    z-index:9;
+    transition:transform .42s cubic-bezier(.4,0,.2,1),opacity .3s;
+  }
+  body.drawer-closed .drawer{transform:translateX(-332px);opacity:0;pointer-events:none}
+
+  .ws{display:flex;align-items:baseline;justify-content:space-between}
+  .ws-name{font-size:16px;font-weight:600;letter-spacing:.07em;color:var(--ink);line-height:1.3}
+  .ws-tag{font-size:12px;letter-spacing:.2em;color:var(--muted);line-height:1.3}
+
+  /* 搜索：一条下划线，如信笺 */
+  .search-line{
+    margin-top:18px;height:36px;
+    display:flex;align-items:center;gap:8px;
+    border-bottom:1px solid #DEDDD6;
+    transition:border-color .2s;
+  }
+  .search-line:focus-within{border-color:var(--ink)}
+  .search-line svg{width:15px;height:15px;color:#52524C;flex:none}
+  .search-line input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font:400 14px/1 var(--sans);color:var(--ink);letter-spacing:.02em;padding:0;
+  }
+  .search-line input::placeholder{color:var(--muted);opacity:1}
+  .search-line kbd{
+    font:400 12px/1 var(--sans);color:var(--muted);
+    letter-spacing:.02em;white-space:nowrap;
+  }
+
+  .sec-label{
+    margin-top:24px;
+    display:flex;align-items:center;gap:10px;
+    font-size:12px;font-weight:500;letter-spacing:.3em;color:var(--muted);line-height:16px;
+  }
+  .sec-label::after{content:"";flex:1;height:1px;background:#EEEDE8}
+
+  /* 文件树：文字为主，无图标堆砌 */
+  .tree{margin-top:9px}
+  .tree ul{list-style:none;margin:0;padding:0}
+  .row{
+    display:flex;align-items:center;height:32px;
+    font-size:14px;line-height:1;color:#3B3B36;
+    text-decoration:none;letter-spacing:.015em;
+    position:relative;border-radius:2px;cursor:pointer;
+    transition:color .15s;
+  }
+  .folder-row{gap:7px;color:#1E1E1A;font-weight:500}
+  .folder-row:hover{color:#000}
+  .caret{width:10px;height:10px;flex:none;color:var(--muted)}
+  .children{
+    margin:0 0 2px 5px;padding:0 0 0 12px;
+    border-left:1px solid #EBEAE4;
+  }
+  .file:hover{color:var(--ink)}
+  .file.active{color:#0B0B09;font-weight:600}
+  .file.active::before{
+    content:"";position:absolute;left:-15px;top:50%;
+    width:6px;height:6px;margin-top:-3px;border-radius:50%;
+    background:var(--red);
+    box-shadow:0 0 0 3.5px var(--paper);
+  }
+  .row.root{padding-left:17px}
+
+  /* 最近编辑 */
+  .recent-list{margin:8px 0 0;padding:0;list-style:none}
+  .recent-row{
+    display:flex;align-items:center;justify-content:space-between;
+    height:34px;margin:0 -8px;padding:0 8px;border-radius:2px;
+    text-decoration:none;color:#2E2E29;font-size:14px;letter-spacing:.015em;
+    transition:background .15s,color .15s;
+  }
+  .recent-row:hover{background:#F6F5F1;color:var(--ink)}
+  .recent-date{font-size:12px;color:var(--muted);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+
+  /* 底部：新建笔记（一方墨块） */
+  .drawer-foot{margin-top:auto}
+  .new-note{
+    width:100%;height:42px;padding:0 14px;
+    background:#14140F;color:#FAF9F5;border:0;border-radius:2px;
+    display:flex;align-items:center;gap:9px;
+    font:500 14px/1 var(--sans);letter-spacing:.1em;
+    cursor:pointer;transition:background .18s;
+  }
+  .new-note:hover{background:#000}
+  .new-note svg{width:13px;height:13px;flex:none}
+  .new-note .kbd{
+    margin-left:auto;font-size:12px;font-weight:400;
+    letter-spacing:.04em;color:rgba(250,249,245,.64);
+  }
+  .drawer-note{
+    margin-top:10px;text-align:center;white-space:nowrap;
+    font-size:12px;letter-spacing:.06em;color:var(--muted);line-height:1.5;
+  }
+
+  /* ============================================================
+     3. 顶栏：浮在案面上的两行小字
+     ============================================================ */
+  .topbar{
+    position:absolute;left:352px;top:0;width:1038px;height:50px;
+    display:flex;align-items:center;justify-content:space-between;
+    z-index:12;
+  }
+  .tb-left{display:flex;align-items:center}
+  .wordmark{font-size:13.5px;font-weight:600;letter-spacing:.05em;color:var(--ink)}
+  .tb-div{width:1px;height:12px;background:#D1D0C9;margin:0 13px}
+  .crumb{font-size:13px;letter-spacing:.05em;color:var(--muted)}
+  .crumb-sep{margin:0 7px;font-size:13px;color:#8C8C84}
+  .crumb.cur{color:#1B1B17;font-weight:500}
+
+  .tb-right{display:flex;align-items:center}
+  .tb-search{
+    height:32px;padding:0 8px;margin-right:2px;
+    border:0;background:transparent;border-radius:3px;
+    display:inline-flex;align-items:center;gap:7px;
+    color:#3A3A35;font:400 13.5px/1 var(--sans);letter-spacing:.05em;
+    cursor:pointer;transition:background .15s,color .15s;
+  }
+  .tb-search:hover{background:#E7E6E0;color:var(--ink)}
+  .tb-search svg{width:15px;height:15px;color:#52524C}
+  .tb-search kbd{
+    margin-left:3px;font:400 12px/1 var(--sans);color:var(--muted);
+    border:1px solid #D2D1CA;border-radius:2px;padding:3px 6px 2px;letter-spacing:.02em;
+  }
+  .icon-btn{
+    width:32px;height:32px;padding:0;
+    border:0;background:transparent;border-radius:3px;
+    color:#3A3A35;display:inline-flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:background .15s,color .15s;
+  }
+  .icon-btn:hover{background:#E7E6E0;color:var(--ink)}
+  .icon-btn svg{width:19px;height:19px;display:block}
+  .btn-ai{
+    margin-left:10px;height:34px;padding:0 18px 1px;
+    background:var(--paper);border:1px solid #171713;border-radius:2px;
+    color:var(--ink);font:500 13.5px/1 var(--sans);letter-spacing:.12em;
+    display:inline-flex;align-items:center;
+    cursor:pointer;transition:background .18s,color .18s;
+  }
+  .btn-ai:hover{background:#14140F;color:#FAF9F5}
+
+  /* ============================================================
+     4. 中央纸页（Sheet）：白色页面浮在案上
+     ============================================================ */
+  .sheet{
+    position:absolute;left:352px;top:54px;width:772px;height:834px;
+    background:var(--paper);
+    border:1px solid var(--line);border-radius:3px;
+    box-shadow:0 30px 60px -42px rgba(45,40,25,.3),0 4px 10px -6px rgba(45,40,25,.06);
+    padding:27px 64px 26px;
+    overflow:hidden;z-index:8;
+    display:flex;flex-direction:column;
+  }
+
+  .meta-row{
+    flex:none;
+    display:flex;align-items:center;justify-content:space-between;
+    height:22px;margin-bottom:8px;
+  }
+  .meta-left{
+    display:flex;align-items:center;gap:8px;
+    font-size:12px;line-height:1;letter-spacing:.07em;color:var(--muted);
+    font-variant-numeric:tabular-nums;
+  }
+  .kicker{display:inline-flex;align-items:center;gap:7px;color:#1B1B17;font-weight:500}
+  .kicker::before{content:"";width:4px;height:4px;background:var(--red)}
+  .dot-sep{color:#8C8C84}
+
+  .mode-switch{
+    display:inline-flex;align-items:center;gap:1px;
+    padding:2px;border:1px solid #E2E1DB;border-radius:2px;background:#FCFCFA;
+  }
+  .seg{
+    border:0;background:transparent;border-radius:1px;
+    font:400 12px/1 var(--sans);letter-spacing:.08em;color:var(--muted);
+    padding:5px 10px 5px 11px;cursor:pointer;transition:background .15s,color .15s;
+  }
+  .seg:hover{color:var(--ink)}
+  .seg.is-on{background:#EFEEEA;color:var(--ink);font-weight:600}
+
+  .doc-title{
+    margin:0 0 11px;
+    font:700 42px/1.16 var(--serif);
+    letter-spacing:.05em;color:#0B0B09;
+  }
+  /* 标题下的线：一截墨，接一条发丝 */
+  .title-rule{
+    height:1px;margin:0 0 16px;
+    background:linear-gradient(90deg,var(--ink) 0 30px,#E4E3DD 30px 100%);
+  }
+
+  /* ---------- 笔记正文 ---------- */
+  .doc{font-size:15.5px;line-height:1.7;color:var(--text);letter-spacing:.014em}
+  .doc p{margin:0 0 10px}
+  .doc strong{font-weight:600;color:#0F0F0C}
+  .nowrap{white-space:nowrap}
+
+  .doc h2{
+    margin:15px 0 6px;
+    font:700 21.5px/1.3 var(--serif);letter-spacing:.055em;color:#0B0B09;
+  }
+  .doc h2:first-child{margin-top:0}
+  .doc h3{
+    margin:10px 0 3px;
+    font:700 17px/1.4 var(--serif);letter-spacing:.055em;color:#0B0B09;
+  }
+
+  /* 引文：居中的一句，朱色引号 */
+  .doc blockquote{
+    margin:3px 0 8px;padding:7px 0;
+    text-align:center;
+    font:600 20px/1.5 var(--serif);letter-spacing:.075em;color:#0D0D0A;
+  }
+  .doc blockquote .q{
+    font-family:var(--sans);font-size:18px;font-weight:400;
+    letter-spacing:0;color:var(--red);margin:0 5px;vertical-align:2px;
+  }
+
+  /* 列表 */
+  .doc ul.dash,.doc ol.steps,.doc ul.checklist{list-style:none;margin:0 0 2px;padding:0}
+  .doc ul.dash li{position:relative;padding-left:22px}
+  .doc ul.dash li::before{
+    content:"";position:absolute;left:2px;top:13px;
+    width:8px;height:1px;background:#7C7C74;
+  }
+  .doc ul.dash li+li,.doc ol.steps li+li,.doc ul.checklist li+li{margin-top:2px}
+
+  .doc ol.steps{counter-reset:step}
+  .doc ol.steps li{counter-increment:step;position:relative;padding-left:30px}
+  .doc ol.steps li::before{
+    content:"0" counter(step);position:absolute;left:0;top:0;
+    font:500 12px/26.35px var(--sans);letter-spacing:.08em;color:var(--muted);
+    font-variant-numeric:tabular-nums lining-nums;
+  }
+
+  /* 待办清单 */
+  .doc ul.checklist li{position:relative;padding-left:27px}
+  .doc ul.checklist .box{
+    position:absolute;left:0;top:50%;
+    width:15px;height:15px;margin-top:-7.5px;
+    border:1px solid #8B8B83;border-radius:2px;background:#fff;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .doc ul.checklist .done .box{background:var(--red);border-color:var(--red)}
+  .doc ul.checklist .box svg{width:11px;height:11px;display:block}
+
+  /* 表格：书上的三线表，只有横线 */
+  .doc table.ledger{
+    width:100%;margin:2px 0 0;
+    border-collapse:collapse;table-layout:fixed;
+    border-top:1px solid #1B1B17;
+  }
+  .ledger th{
+    padding:8px 0 7px;text-align:left;
+    font:500 12px/1.4 var(--sans);letter-spacing:.2em;color:var(--muted);
+    border-bottom:1px solid #D6D5CE;
+  }
+  .ledger td{
+    padding:6px 0;font-size:15px;line-height:1.45;color:var(--text);
+    border-bottom:1px solid var(--line-soft);
+  }
+  .ledger tr:last-child td{border-bottom:1px solid #1B1B17}
+  .ledger .k{font-weight:600;color:#0F0F0C}
+  .ledger .num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* 源码视图（预览为默认） */
+  .doc-source{display:none;flex:1;min-height:0;overflow:auto;padding-top:6px}
+  .doc-source pre{
+    margin:0;font:400 13px/1.8 Consolas,"Cascadia Mono","Courier New",monospace;
+    color:#2B2B27;white-space:pre-wrap;word-break:break-word;letter-spacing:.01em;
+  }
+  .sheet[data-mode="source"] .doc-preview{display:none}
+  .sheet[data-mode="source"] .doc-source{display:block}
+
+  /* ============================================================
+     5. 右侧：页边目录 —— 竖排，如书页右上角的题记
+     自右向左：目录 ｜ 一 ｜ 二 ｜ 三 …… 对应章节自上而下
+     ============================================================ */
+  .toc{
+    position:absolute;left:1170px;top:92px;width:220px;z-index:8;
+    display:flex;justify-content:flex-end;
+  }
+  .toc-cols{display:flex;flex-direction:row-reverse;align-items:flex-start;gap:14px}
+  .toc-head{display:flex;flex-direction:column;align-items:flex-start}
+  .toc-label{
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-size:12px;font-weight:500;letter-spacing:.42em;color:var(--muted);
+    line-height:1;padding-top:1px;
+  }
+  .toc-rule{width:1px;height:26px;background:#C4C3BB;margin-top:13px;margin-left:5.5px}
+  .toc-item{
+    position:relative;display:flex;flex-direction:column;align-items:flex-start;
+    text-decoration:none;white-space:nowrap;color:var(--muted);
+    transition:color .15s;
+  }
+  .toc-item .v{
+    writing-mode:vertical-rl;text-orientation:mixed;
+    font-size:13px;line-height:1;letter-spacing:.22em;font-weight:400;
+  }
+  .toc-item .num{
+    font-family:var(--sans);font-size:12px;font-weight:400;line-height:1;
+    color:var(--muted);margin-bottom:9px;letter-spacing:0;
+    transition:color .15s;
+  }
+  .toc-item.lvl2{margin-top:27px}
+  .toc-item:hover{color:var(--ink)}
+  .toc-item:hover .num{color:var(--ink)}
+  .toc-item.is-active{color:#0B0B09}
+  .toc-item.is-active .v{font-weight:600}
+  .toc-item.is-active .num{color:var(--red)}
+  .toc-item.is-active::after{
+    content:"";position:absolute;top:2px;bottom:2px;right:-8px;
+    width:2px;border-radius:1px;background:var(--red);
+  }
+
+  /* ============================================================
+     6. 浮层：AI 总结侧滑面板（默认收起，右侧 320px）
+     ============================================================ */
+  .scrim{
+    position:absolute;inset:0;z-index:40;
+    background:rgba(26,25,19,.14);
+    opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s;
+  }
+  body.ai-open .scrim{opacity:1;visibility:visible}
+
+  .ai-panel{
+    position:absolute;top:0;right:0;width:320px;height:900px;
+    background:var(--paper);border-left:1px solid var(--line);
+    box-shadow:-36px 0 70px -46px rgba(40,35,20,.35);
+    padding:26px 26px 24px;
+    display:flex;flex-direction:column;
+    z-index:45;
+    transform:translateX(104%);visibility:hidden;
+    transition:transform .36s cubic-bezier(.22,.61,.36,1),visibility .36s;
+  }
+  body.ai-open .ai-panel{transform:none;visibility:visible}
+  .ai-head{display:flex;justify-content:space-between;align-items:flex-start}
+  .eyebrow{font-size:12px;letter-spacing:.26em;color:var(--muted);margin-bottom:9px;line-height:1}
+  .ai-title{margin:0;font:600 20px/1.2 var(--sans);letter-spacing:.08em;color:#0B0B09}
+  .ai-close{
+    width:30px;height:30px;padding:0;border:1px solid #E3E2DB;border-radius:2px;
+    background:transparent;color:#3A3A35;display:flex;align-items:center;justify-content:center;
+    cursor:pointer;transition:border-color .15s,color .15s;
+  }
+  .ai-close:hover{border-color:var(--ink);color:var(--ink)}
+  .ai-close svg{width:13px;height:13px}
+  .ai-desc{margin:15px 0 0;font-size:13.5px;line-height:1.8;color:var(--sub);letter-spacing:.02em}
+  .ai-label{margin:22px 0 8px;font-size:12px;letter-spacing:.2em;color:var(--muted)}
+  .ai-input{
+    flex:1;min-height:150px;width:100%;
+    border:1px solid #E1E0DA;border-radius:2px;background:#FCFCFA;
+    padding:12px 13px;resize:none;outline:none;
+    font:400 14px/1.8 var(--sans);color:#1B1B17;letter-spacing:.02em;
+    transition:border-color .15s,background .15s;
+  }
+  .ai-input::placeholder{color:var(--muted);opacity:1}
+  .ai-input:focus{border-color:var(--ink);background:#fff}
+  .ai-meta{margin-top:18px;border-top:1px solid var(--line-soft)}
+  .ai-row{
+    display:flex;align-items:center;justify-content:space-between;
+    height:38px;border-bottom:1px solid var(--line-soft);
+    font-size:13px;letter-spacing:.03em;color:var(--muted);
+  }
+  .ai-row .v{color:#1F1F1B}
+  .ai-actions{margin-top:20px}
+  .btn-ink{
+    width:100%;height:44px;border:0;border-radius:2px;
+    background:#14140F;color:#FAF9F5;
+    font:500 14px/1 var(--sans);letter-spacing:.18em;
+    cursor:pointer;transition:background .18s;
+  }
+  .btn-ink:hover{background:#000}
+  .ai-hint{margin-top:11px;text-align:center;font-size:12px;line-height:1.6;letter-spacing:.04em;color:var(--muted)}
+
+  /* ============================================================
+     7. 浮层：搜索命令面板（Ctrl K）
+     ============================================================ */
+  .palette-wrap{
+    position:absolute;inset:0;z-index:60;
+    display:flex;justify-content:center;align-items:flex-start;
+    padding-top:112px;background:rgba(24,23,18,.16);
+    opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;
+  }
+  body.pal-open .palette-wrap{opacity:1;visibility:visible}
+  .palette{
+    width:584px;background:var(--paper);
+    border:1px solid #E3E2DB;border-radius:4px;overflow:hidden;
+    box-shadow:0 44px 90px -34px rgba(30,26,14,.4),0 2px 6px rgba(30,26,14,.06);
+    transform:translateY(-8px);transition:transform .22s cubic-bezier(.22,.61,.36,1);
+  }
+  body.pal-open .palette{transform:none}
+  .pal-input{display:flex;align-items:center;gap:12px;height:56px;padding:0 18px;border-bottom:1px solid var(--line-soft)}
+  .pal-input svg{width:17px;height:17px;color:#52524C;flex:none}
+  .pal-input input{
+    flex:1;min-width:0;border:0;outline:0;background:transparent;
+    font:400 16px/1 var(--sans);color:var(--ink);letter-spacing:.02em;
+  }
+  .pal-input input::placeholder{color:var(--muted);opacity:1}
+  .pal-input kbd{
+    font:400 12px/1 var(--sans);color:var(--muted);
+    border:1px solid #D7D6CF;border-radius:2px;padding:3px 6px 2px;
+  }
+  .pal-body{padding:14px 8px 8px}
+  .pal-label{padding:0 10px 8px;font-size:12px;letter-spacing:.26em;color:var(--muted)}
+  .pal-list{list-style:none;margin:0;padding:0}
+  .pal-item{
+    width:100%;height:42px;padding:0 10px;border:0;border-radius:2px;
+    background:transparent;display:flex;align-items:center;gap:10px;
+    text-align:left;cursor:pointer;
+  }
+  .pal-item:hover{background:#F5F4F0}
+  .pal-t{flex:1;font-size:14px;color:var(--ink);letter-spacing:.02em}
+  .pal-p{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .pal-d{width:42px;text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .pal-empty{padding:12px 10px 16px;font-size:13.5px;color:var(--muted);letter-spacing:.02em}
+  .pal-foot{
+    display:flex;align-items:center;gap:16px;height:38px;padding:0 18px;
+    border-top:1px solid var(--line-soft);background:#FCFCFA;
+    font-size:12px;letter-spacing:.04em;color:var(--muted);
+  }
+  .pal-foot .grow{flex:1}
+
+  /* 轻提示 */
+  .toast{
+    position:absolute;left:50%;bottom:30px;z-index:85;
+    transform:translate(-50%,10px);
+    background:#14140F;color:#FAF9F5;
+    padding:10px 18px 11px;border-radius:2px;
+    font-size:13px;letter-spacing:.06em;white-space:nowrap;
+    opacity:0;visibility:hidden;pointer-events:none;
+    transition:opacity .24s,transform .24s,visibility .24s;
+  }
+  .toast.is-on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ===================== 1. 极简图标栏 ===================== -->
+  <nav class="rail" aria-label="主导航">
+    <div class="seal" title="personal-kb · 个人知识库" aria-label="personal-kb 个人知识库">知</div>
+    <div class="rail-nav">
+      <button class="rail-btn is-on" id="btnLibrary" title="收起文库" aria-label="展开或收起文库" aria-pressed="true">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <path d="M3.5 5.5h13M3.5 10h13M3.5 14.5h8"/>
+        </svg>
+      </button>
+      <button class="rail-btn" id="btnSearchRail" title="搜索（Ctrl K）" aria-label="搜索">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <circle cx="9" cy="9" r="5.2"/><path d="M12.9 12.9l3.7 3.7"/>
+        </svg>
+      </button>
+      <button class="rail-btn" id="btnNewRail" title="新建笔记（Ctrl N）" aria-label="新建笔记">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <path d="M10 4v12M4 10h12"/>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ===================== 2. 白盒抽屉：文库导航 ===================== -->
+  <aside class="drawer" id="drawer" aria-label="知识库导航">
+    <div class="ws">
+      <div class="ws-name">个人知识库</div>
+      <div class="ws-tag">工作区</div>
+    </div>
+
+    <label class="search-line" for="drawerSearch">
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <circle cx="9" cy="9" r="5.2"/><path d="M12.9 12.9l3.7 3.7"/>
+      </svg>
+      <input id="drawerSearch" type="text" placeholder="搜索笔记与内容" readonly aria-label="搜索笔记与内容">
+      <kbd>Ctrl K</kbd>
+    </label>
+
+    <nav class="tree" aria-label="文库">
+      <div class="sec-label">文库</div>
+      <ul>
+        <li>
+          <div class="row folder-row">
+            <svg class="caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 3.6L5 6.4l2.8-2.8"/></svg>
+            <span>方法论</span>
+          </div>
+          <ul class="children">
+            <li><a class="row file active" href="#s1" aria-current="page">知识管理方法论</a></li>
+            <li><a class="row file" href="#">卡片笔记写作法</a></li>
+          </ul>
+        </li>
+        <li>
+          <div class="row folder-row">
+            <svg class="caret" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.2 3.6L5 6.4l2.8-2.8"/></svg>
+            <span>读书笔记</span>
+          </div>
+          <ul class="children">
+            <li><a class="row file" href="#">《思考，快与慢》</a></li>
+          </ul>
+        </li>
+        <li><a class="row file root" href="#">2026 周报</a></li>
+        <li><a class="row file root" href="#">README</a></li>
+      </ul>
+    </nav>
+
+    <section aria-label="最近编辑">
+      <div class="sec-label" style="margin-top:22px">最近编辑</div>
+      <ul class="recent-list">
+        <li><a class="recent-row" href="#"><span>知识管理方法论</span><span class="recent-date">08-26</span></a></li>
+        <li><a class="recent-row" href="#"><span>《思考，快与慢》</span><span class="recent-date">08-23</span></a></li>
+        <li><a class="recent-row" href="#"><span>README</span><span class="recent-date">08-22</span></a></li>
+      </ul>
+    </section>
+
+    <div class="drawer-foot">
+      <button class="new-note" id="btnNewNote">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg>
+        <span>新建笔记</span>
+        <span class="kbd">Ctrl N</span>
+      </button>
+      <div class="drawer-note">笔记以 Markdown 存于本机</div>
+    </div>
+  </aside>
+
+  <!-- ===================== 3. 顶栏 ===================== -->
+  <header class="topbar">
+    <div class="tb-left">
+      <span class="wordmark">personal-kb</span>
+      <span class="tb-div"></span>
+      <span class="crumb">方法论</span>
+      <span class="crumb-sep">/</span>
+      <span class="crumb cur">知识管理方法论</span>
+    </div>
+    <div class="tb-right">
+      <button class="tb-search" id="btnSearchTop" aria-label="搜索笔记（Ctrl K）">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+          <circle cx="9" cy="9" r="5.2"/><path d="M12.9 12.9l3.7 3.7"/>
+        </svg>
+        <span>搜索</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <span class="tb-div" style="margin:0 8px"></span>
+      <button class="icon-btn" id="btnTheme" title="切换主题" aria-label="切换主题">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4">
+          <circle cx="10" cy="10" r="6.1"/>
+          <path d="M10 3.9a6.1 6.1 0 0 1 0 12.2Z" fill="currentColor" stroke="none"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnSettings" title="设置" aria-label="设置">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <path d="M3.5 7h3.9M11.6 7h4.9M3.5 13h8M15.4 13h1.1"/>
+          <circle cx="9.5" cy="7" r="1.9"/>
+          <circle cx="13.4" cy="13" r="1.9"/>
+        </svg>
+      </button>
+      <button class="btn-ai" id="btnAI">AI 总结</button>
+    </div>
+  </header>
+
+  <!-- ===================== 4. 中央纸页 ===================== -->
+  <main class="sheet" id="sheet" data-mode="preview" aria-label="笔记：知识管理方法论">
+    <div class="meta-row">
+      <div class="meta-left">
+        <span class="kicker">方法论</span>
+        <span class="dot-sep">·</span><span>2026-08-26</span>
+        <span class="dot-sep">·</span><span>约 2 分钟</span>
+      </div>
+      <div class="mode-switch" role="tablist" aria-label="视图切换">
+        <button class="seg is-on" data-mode="preview" role="tab" aria-selected="true">预览</button>
+        <button class="seg" data-mode="source" role="tab" aria-selected="false">源码</button>
+      </div>
+    </div>
+
+    <div class="doc-preview">
+      <h1 class="doc-title">知识管理方法论</h1>
+      <div class="title-rule"></div>
+
+      <article class="doc">
+        <h2 id="s1">为什么要做知识管理</h2>
+        <p>信息不是知识，能被调用的才是知识。知识管理不是收藏，<br>而是让<span class="nowrap">「输入 → 加工 → 输出」</span>形成闭环。</p>
+
+        <blockquote><span class="q">「</span>收集不是学习，能被复用的才叫知识。<span class="q">」</span></blockquote>
+
+        <h3 id="s1-1">三个常见误区</h3>
+        <ul class="dash">
+          <li><strong>只收藏不回顾</strong>：收藏夹成了信息坟场</li>
+          <li><strong>只分类不连接</strong>：文件夹再整齐也长不出洞见</li>
+          <li><strong>只输入不输出</strong>：看过不等于想明白</li>
+        </ul>
+
+        <h3 id="s1-2">输入、加工、输出</h3>
+        <ol class="steps">
+          <li><strong>输入</strong>：只收「能改变行动」的内容</li>
+          <li><strong>加工</strong>：用自己的话重写，拆成可复用的卡片</li>
+          <li><strong>输出</strong>：写一篇能发给同事看的总结</li>
+        </ol>
+
+        <h2 id="s2">每周复盘流程</h2>
+        <table class="ledger">
+          <colgroup><col style="width:29%"><col style="width:46%"><col style="width:25%"></colgroup>
+          <thead>
+            <tr><th>步骤</th><th>动作</th><th class="num">耗时</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="k">清空收集箱</td><td>把收集箱里的内容过一遍</td><td class="num">15 min</td></tr>
+            <tr><td class="k">连接卡片</td><td>给新卡片补上相关链接</td><td class="num">20 min</td></tr>
+            <tr><td class="k">写一条输出</td><td>选一条写成短笔记</td><td class="num">25 min</td></tr>
+          </tbody>
+        </table>
+
+        <h2 id="s3">我的启发与行动</h2>
+        <ul class="checklist">
+          <li class="done">
+            <span class="box"><svg viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.4 6.3l2.2 2.2 4.8-5"/></svg></span>
+            每周五下午固定 1 小时做复盘
+          </li>
+          <li>
+            <span class="box"></span>
+            把微信收藏夹里的文章清空一半
+          </li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="doc-source" aria-label="Markdown 源码">
+<pre>## 为什么要做知识管理
+
+信息不是知识，能被调用的才是知识。知识管理不是收藏，而是让「输入 → 加工 → 输出」形成闭环。
+
+&gt; 收集不是学习，能被复用的才叫知识。
+
+### 三个常见误区
+
+- 只收藏不回顾：收藏夹成了信息坟场
+- 只分类不连接：文件夹再整齐也长不出洞见
+- 只输入不输出：看过不等于想明白
+
+### 输入、加工、输出
+
+1. 输入：只收「能改变行动」的内容
+2. 加工：用自己的话重写，拆成可复用的卡片
+3. 输出：写一篇能发给同事看的总结
+
+## 每周复盘流程
+
+| 步骤 | 动作 | 耗时 |
+| --- | --- | --- |
+| 清空收集箱 | 把收集箱里的内容过一遍 | 15 min |
+| 连接卡片 | 给新卡片补上相关链接 | 20 min |
+| 写一条输出 | 选一条写成短笔记 | 25 min |
+
+## 我的启发与行动
+
+- [x] 每周五下午固定 1 小时做复盘
+- [ ] 把微信收藏夹里的文章清空一半</pre>
+    </div>
+  </main>
+
+  <!-- ===================== 5. 右侧页边目录 ===================== -->
+  <aside class="toc" aria-label="目录">
+    <div class="toc-cols">
+      <div class="toc-head">
+        <span class="toc-label">目录</span>
+        <span class="toc-rule"></span>
+      </div>
+      <nav class="toc-cols" aria-label="当前笔记大纲">
+        <a class="toc-item lvl1 is-active" href="#s1"><span class="num">一</span><span class="v">为什么要做知识管理</span></a>
+        <a class="toc-item lvl2" href="#s1-1"><span class="v">三个常见误区</span></a>
+        <a class="toc-item lvl2" href="#s1-2"><span class="v">输入、加工、输出</span></a>
+        <a class="toc-item lvl1" href="#s2"><span class="num">二</span><span class="v">每周复盘流程</span></a>
+        <a class="toc-item lvl1" href="#s3"><span class="num">三</span><span class="v">我的启发与行动</span></a>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===================== 6. AI 总结面板（默认收起） ===================== -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="ai-panel" id="aiPanel" aria-hidden="true" aria-label="AI 总结">
+    <div class="ai-head">
+      <div>
+        <div class="eyebrow">AI 助手</div>
+        <h2 class="ai-title">AI 总结</h2>
+      </div>
+      <button class="ai-close" id="aiClose" aria-label="关闭 AI 总结">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M4.5 4.5l11 11M15.5 4.5l-11 11"/></svg>
+      </button>
+    </div>
+    <p class="ai-desc">粘贴一段对话或文章，提炼成结构化总结，并保存为知识库里的新笔记。</p>
+    <div class="ai-label">原文</div>
+    <textarea class="ai-input" id="aiInput" placeholder="在此粘贴对话、文章或会议记录…" spellcheck="false"></textarea>
+    <div class="ai-meta">
+      <div class="ai-row"><span>输出结构</span><span class="v">要点 · 行动 · 引用</span></div>
+      <div class="ai-row"><span>保存位置</span><span class="v">方法论 / 新建笔记</span></div>
+      <div class="ai-row"><span>AI 提供商</span><span class="v">在「设置」中管理</span></div>
+    </div>
+    <div class="ai-actions">
+      <button class="btn-ink" id="aiGenerate">生成总结</button>
+      <div class="ai-hint">生成内容会流式显示，确认后保存为新笔记。</div>
+    </div>
+  </aside>
+
+  <!-- ===================== 7. 搜索命令面板（默认收起） ===================== -->
+  <div class="palette-wrap" id="palette" aria-hidden="true">
+    <div class="palette" role="dialog" aria-label="搜索笔记">
+      <div class="pal-input">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+          <circle cx="9" cy="9" r="5.2"/><path d="M12.9 12.9l3.7 3.7"/>
+        </svg>
+        <input id="palInput" type="text" placeholder="搜索笔记标题、正文或标签…" autocomplete="off" spellcheck="false">
+        <kbd>Esc</kbd>
+      </div>
+      <div class="pal-body">
+        <div class="pal-label">最近编辑</div>
+        <ul class="pal-list" id="palList">
+          <li data-name="知识管理方法论 方法论 卡片 复盘 输出"><button class="pal-item"><span class="pal-t">知识管理方法论</span><span class="pal-p">方法论</span><span class="pal-d">08-26</span></button></li>
+          <li data-name="思考，快与慢 读书笔记 卡尼曼"><button class="pal-item"><span class="pal-t">《思考，快与慢》</span><span class="pal-p">读书笔记</span><span class="pal-d">08-23</span></button></li>
+          <li data-name="readme 说明 根目录"><button class="pal-item"><span class="pal-t">README</span><span class="pal-p">根目录</span><span class="pal-d">08-22</span></button></li>
+        </ul>
+        <div class="pal-empty" id="palEmpty" hidden></div>
+      </div>
+      <div class="pal-foot">
+        <span>↑ ↓ 选择</span><span>Enter 打开</span><span class="grow"></span><span>由本地索引提供 · 中文全文搜索</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="grain" aria-hidden="true"></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var body = document.body;
+  function $(s) { return document.querySelector(s); }
+  function $$(s) { return Array.prototype.slice.call(document.querySelectorAll(s)); }
+
+  /* 轻提示 */
+  var toastEl = $('#toast'), toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, 2000);
+  }
+
+  /* 抽屉：展开 / 收起 */
+  var btnLibrary = $('#btnLibrary');
+  btnLibrary.addEventListener('click', function () {
+    var closed = body.classList.toggle('drawer-closed');
+    btnLibrary.classList.toggle('is-on', !closed);
+    btnLibrary.setAttribute('aria-pressed', String(!closed));
+    btnLibrary.title = closed ? '展开文库' : '收起文库';
+  });
+
+  /* AI 总结面板 */
+  var aiPanel = $('#aiPanel'), aiInput = $('#aiInput');
+  function setAI(open) {
+    body.classList.toggle('ai-open', open);
+    aiPanel.setAttribute('aria-hidden', String(!open));
+    if (open) setTimeout(function () { aiInput.focus(); }, 280);
+  }
+  $('#btnAI').addEventListener('click', function () { setAI(true); });
+  $('#aiClose').addEventListener('click', function () { setAI(false); });
+  $('#scrim').addEventListener('click', function () { setAI(false); });
+  $('#aiGenerate').addEventListener('click', function () {
+    if (!aiInput.value.trim()) { toast('请先粘贴需要总结的内容'); aiInput.focus(); return; }
+    toast('原型演示：此处将流式生成结构化总结');
+  });
+
+  /* 搜索命令面板 */
+  var palette = $('#palette'), palInput = $('#palInput'), palList = $('#palList'), palEmpty = $('#palEmpty');
+  var palItems = $$('#palList > li');
+  function filterPal(q) {
+    q = q.trim().toLowerCase();
+    var shown = 0;
+    palItems.forEach(function (li) {
+      var hit = !q || li.getAttribute('data-name').toLowerCase().indexOf(q) !== -1;
+      li.style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    if (!shown) {
+      palEmpty.hidden = false;
+      palEmpty.textContent = '没有匹配「' + q + '」的笔记，试试别的关键词。';
+    } else {
+      palEmpty.hidden = true;
+    }
+  }
+  function setPal(open) {
+    body.classList.toggle('pal-open', open);
+    palette.setAttribute('aria-hidden', String(!open));
+    if (open) {
+      palInput.value = '';
+      filterPal('');
+      setTimeout(function () { palInput.focus(); }, 180);
+    }
+  }
+  ['#btnSearchTop', '#btnSearchRail'].forEach(function (sel) {
+    $(sel).addEventListener('click', function () { setPal(true); });
+  });
+  var drawerSearch = $('#drawerSearch');
+  drawerSearch.addEventListener('click', function () { drawerSearch.blur(); setPal(true); });
+  drawerSearch.addEventListener('keydown', function (e) { if (e.key === 'Enter') { setPal(true); } });
+  palInput.addEventListener('input', function () { filterPal(palInput.value); });
+  palette.addEventListener('mousedown', function (e) { if (e.target === palette) { setPal(false); } });
+  palItems.forEach(function (li) {
+    li.querySelector('.pal-item').addEventListener('click', function () {
+      var name = li.querySelector('.pal-t').textContent;
+      setPal(false);
+      toast('打开：' + name);
+    });
+  });
+  palInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') {
+      var first = palItems.filter(function (li) { return li.style.display !== 'none'; })[0];
+      if (first) { first.querySelector('.pal-item').click(); }
+    }
+  });
+
+  /* 预览 / 源码 */
+  var sheet = $('#sheet');
+  $$('.seg').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var mode = btn.getAttribute('data-mode');
+      sheet.setAttribute('data-mode', mode);
+      $$('.seg').forEach(function (b) {
+        var on = b === btn;
+        b.classList.toggle('is-on', on);
+        b.setAttribute('aria-selected', String(on));
+      });
+    });
+  });
+
+  /* 目录：点击切换当前项 */
+  $$('.toc-item').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      $$('.toc-item').forEach(function (x) { x.classList.remove('is-active'); });
+      a.classList.add('is-active');
+    });
+  });
+
+  /* 其余入口的轻反馈 */
+  $('#btnNewNote').addEventListener('click', function () { toast('原型演示：新建笔记'); });
+  $('#btnNewRail').addEventListener('click', function () { toast('原型演示：新建笔记'); });
+  $('#btnTheme').addEventListener('click', function () { toast('原型仅呈现「白」主题'); });
+  $('#btnSettings').addEventListener('click', function () { toast('原型演示：设置（AI 提供商 · 备份 · 重建索引）'); });
+
+  /* 快捷键 */
+  document.addEventListener('keydown', function (e) {
+    var mod = e.ctrlKey || e.metaKey;
+    if (mod && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); setPal(!body.classList.contains('pal-open')); return; }
+    if (e.key === 'Escape') {
+      if (body.classList.contains('pal-open')) { setPal(false); }
+      else if (body.classList.contains('ai-open')) { setAI(false); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

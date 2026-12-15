@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440, initial-scale=1">
+<title>personal-kb · 知识管理方法论</title>
+<style>
+  /* ============ Tokens ============ */
+  :root {
+    --sans: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, Cambria, "Songti SC", "STSong", "SimSun", serif;
+
+    --desk: #F5F0E8;
+    --desk-glow: #F9F5EE;
+    --desk-edge: #EEE7DA;
+    --sidebar: #EFE8DB;
+    --sidebar-2: #ECE4D6;
+    --page: #FCF9F3;
+    --page-2: #FAF6EF;
+    --page-border: #E3D9CA;
+    --page-shadow: 0 1px 1px rgba(62, 42, 20, .05), 0 2px 4px rgba(62, 42, 20, .03), 0 24px 46px -26px rgba(62, 42, 20, .28);
+
+    --ink: #191919;
+    --ink-2: #3D372F;
+    --body: #2A2621;
+    --muted: #6A6055;
+    --done: #514940;
+
+    --line: #DDD3C4;
+    --line-soft: #E7DFD2;
+    --line-strong: #C9BDAC;
+
+    --accent: #CC785C;
+    --accent-2: #D97757;
+    --accent-deep: #B25D42;
+    --accent-ink: #9B4A32;
+    --accent-wash: #F2E5D8;
+
+    --input-bg: #FAF7F1;
+    --hover: #E7DFD2;
+    --active-bg: #FCF9F3;
+    --active-border: #D5C7B5;
+    --kbd-bg: #E9E1D4;
+
+    --btn-ink-bg: #191919;
+    --btn-ink-fg: #F5F0E8;
+    --btn-ink-hover: #2D2823;
+    --btn-ai-bg: #D97757;
+    --btn-ai-hover: #CC785C;
+    --btn-ai-fg: #191919;
+
+    --scrim: rgba(35, 26, 16, .16);
+    --panel-shadow: -26px 0 52px -30px rgba(40, 26, 12, .38);
+    --grain-opacity: .055;
+    --grain-blend: multiply;
+  }
+
+  [data-theme="dark"] {
+    --desk: #1F1C18;
+    --desk-glow: #26221D;
+    --desk-edge: #1A1714;
+    --sidebar: #191714;
+    --sidebar-2: #161411;
+    --page: #26221D;
+    --page-2: #231F1A;
+    --page-border: #38312A;
+    --page-shadow: 0 1px 1px rgba(0, 0, 0, .35), 0 2px 4px rgba(0, 0, 0, .25), 0 26px 46px -24px rgba(0, 0, 0, .65);
+
+    --ink: #F2ECE2;
+    --ink-2: #CFC5B8;
+    --body: #DED5C8;
+    --muted: #A79B8D;
+    --done: #B3A89A;
+
+    --line: #3A342C;
+    --line-soft: #332D26;
+    --line-strong: #4C4439;
+
+    --accent: #D97757;
+    --accent-2: #E08A6B;
+    --accent-deep: #C56C50;
+    --accent-ink: #E8A184;
+    --accent-wash: #35281F;
+
+    --input-bg: #211D19;
+    --hover: #2A251F;
+    --active-bg: #2D2721;
+    --active-border: #4B4136;
+    --kbd-bg: #26211C;
+
+    --btn-ink-bg: #EFE6D9;
+    --btn-ink-fg: #1C1814;
+    --btn-ink-hover: #FBF5EB;
+    --btn-ai-bg: #E08A6B;
+    --btn-ai-hover: #D97757;
+    --btn-ai-fg: #1C1814;
+
+    --scrim: rgba(0, 0, 0, .42);
+    --panel-shadow: -26px 0 52px -28px rgba(0, 0, 0, .7);
+    --grain-opacity: .05;
+    --grain-blend: screen;
+  }
+
+  /* ============ Base ============ */
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  html { background: var(--desk); }
+  body {
+    width: 1440px;
+    height: 900px;
+    overflow: hidden;
+    background: var(--desk);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  button, input, textarea { font: inherit; color: inherit; }
+  a { color: inherit; }
+  ::selection { background: #E7C7B3; color: #191919; }
+  :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    mix-blend-mode: var(--grain-blend);
+    background-image: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='200'%20height='200'%3E%3Cfilter%20id='n'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.82'%20numOctaves='3'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='0%200%200%200%200.30%200%200%200%200%200.22%200%200%200%200%200.14%200%200%200%200.7%200'/%3E%3C/filter%3E%3Crect%20width='200'%20height='200'%20filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .app {
+    position: relative;
+    width: 1440px;
+    height: 900px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--desk);
+  }
+
+  /* ============ Top bar ============ */
+  .topbar {
+    position: relative;
+    z-index: 30;
+    flex: none;
+    height: 56px;
+    display: grid;
+    grid-template-columns: 284px 1fr auto;
+    align-items: center;
+    background: var(--desk);
+    border-bottom: 1px solid var(--line);
+  }
+  .brand {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 24px;
+    background: var(--sidebar);
+    border-right: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .brand-mark { width: 23px; height: 23px; flex: none; display: block; }
+  .brand-name {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .015em;
+    color: var(--ink);
+    line-height: 1;
+    transform: translateY(-.5px);
+  }
+  .crumbs {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding-left: 28px;
+    min-width: 0;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .crumb-sep { color: #B8AC9B; font-size: 12px; line-height: 1; transform: translateY(-.5px); }
+  .crumb-current { color: var(--ink); font-weight: 600; }
+
+  .actions { display: flex; align-items: center; gap: 5px; padding-right: 24px; }
+  .mode-switch {
+    display: inline-flex;
+    align-items: center;
+    height: 32px;
+    padding: 2px;
+    margin-right: 4px;
+    background: var(--kbd-bg);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .mode {
+    height: 26px;
+    padding: 0 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .mode:hover { color: var(--ink); }
+  .mode.active {
+    background: var(--page);
+    color: var(--ink);
+    box-shadow: 0 1px 2px rgba(40, 25, 10, .13);
+  }
+  .v-rule { width: 1px; height: 18px; background: var(--line); margin: 0 7px 0 5px; flex: none; }
+  .btn {
+    height: 34px;
+    padding: 0 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+  }
+  .btn svg { width: 15px; height: 15px; flex: none; }
+  .btn:hover { background: var(--hover); color: var(--ink); }
+  .btn-ai {
+    padding: 0 13px;
+    background: var(--btn-ai-bg);
+    color: var(--btn-ai-fg);
+    font-weight: 700;
+    box-shadow: inset 0 0 0 1px rgba(25, 25, 25, .08), 0 1px 2px rgba(70, 35, 15, .18);
+  }
+  .btn-ai:hover { background: var(--btn-ai-hover); color: var(--btn-ai-fg); }
+  .ic-moon { display: none; }
+  [data-theme="dark"] .ic-sun { display: none; }
+  [data-theme="dark"] .ic-moon { display: block; }
+
+  /* ============ Workspace / Sidebar ============ */
+  .workspace {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 284px 1fr;
+  }
+  .sidebar {
+    position: relative;
+    z-index: 10;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 22px 18px 24px;
+    background: linear-gradient(180deg, var(--sidebar) 0%, var(--sidebar-2) 100%);
+    border-right: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .ws-title {
+    margin: 5px 0 3px;
+    font-family: var(--serif);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: .035em;
+    color: var(--ink);
+  }
+  .ws-sub {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.45;
+    letter-spacing: .015em;
+    color: var(--muted);
+  }
+
+  .search {
+    margin-top: 18px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 8px 0 11px;
+    background: var(--input-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    box-shadow: inset 0 1px 2px rgba(60, 40, 20, .04);
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .search:hover { border-color: #B5A793; }
+  .search:focus-within {
+    border-color: var(--accent-deep);
+    box-shadow: 0 0 0 2px rgba(204, 120, 92, .18);
+  }
+  .search svg { width: 15px; height: 15px; flex: none; color: var(--muted); }
+  .search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 13px;
+    line-height: 1.4;
+  }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+  .search kbd, .new-note kbd {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: .02em;
+    white-space: nowrap;
+  }
+  .search kbd {
+    padding: 1px 5px;
+    color: var(--muted);
+    background: var(--kbd-bg);
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+  }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 7px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .sec-cn {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .1em;
+    color: var(--ink);
+  }
+  .sec-en {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .14em;
+    color: var(--muted);
+  }
+
+  .tree-sec { margin-top: 21px; }
+  .tree { display: flex; flex-direction: column; }
+  .folder-row {
+    width: 100%;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .01em;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .folder-row:hover { background: var(--hover); color: var(--ink); }
+  .folder-row svg {
+    width: 12px;
+    height: 12px;
+    flex: none;
+    color: #847768;
+    transition: transform .18s ease;
+  }
+  .folder.collapsed .folder-row svg { transform: rotate(-90deg); }
+  .fname { flex: 1; min-width: 0; }
+  .fcount {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .children {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0 0 4px 6px;
+    padding-left: 12px;
+    border-left: 1px solid var(--line-strong);
+  }
+  .folder.collapsed .children { display: none; }
+  .file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    height: 30px;
+    padding: 0 8px 0 13px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: .01em;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .file::before {
+    content: "";
+    position: absolute;
+    left: -12px;
+    top: 50%;
+    width: 10px;
+    height: 1px;
+    background: var(--line-strong);
+  }
+  .file:hover { background: var(--hover); color: var(--ink); }
+  .file.active {
+    background: var(--active-bg);
+    border-color: var(--active-border);
+    color: var(--ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(60, 40, 20, .07);
+  }
+  .file.active::after {
+    content: "";
+    position: absolute;
+    left: -1px;
+    top: 4px;
+    bottom: 4px;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--accent);
+  }
+  .file.root { padding-left: 23px; margin-top: 1px; }
+  .file.root::before { display: none; }
+
+  .recent-sec { margin-top: 20px; }
+  .recent-list { display: flex; flex-direction: column; }
+  .recent {
+    height: 31px;
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--ink-2);
+    font-size: 13.5px;
+    line-height: 1;
+    letter-spacing: .01em;
+  }
+  .r-title { flex: none; transition: color .15s ease; }
+  .leader {
+    flex: 1;
+    min-width: 10px;
+    margin: 0 8px;
+    border-bottom: 1px dotted #BCB09F;
+    transform: translateY(4px);
+  }
+  .r-date {
+    flex: none;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: .03em;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .recent:hover .r-title { color: var(--accent-ink); }
+  .recent.current .r-title { color: var(--ink); font-weight: 600; }
+
+  .sidebar-foot { margin-top: auto; }
+  .new-note {
+    width: 100%;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 12px 0 14px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--btn-ink-bg);
+    color: var(--btn-ink-fg);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(25, 25, 25, .2);
+    transition: background .15s ease, transform .15s ease;
+  }
+  .new-note:hover { background: var(--btn-ink-hover); }
+  .new-note:active { transform: translateY(1px); }
+  .nn-left { display: inline-flex; align-items: center; gap: 8px; }
+  .nn-left svg { width: 15px; height: 15px; flex: none; color: var(--accent-2); }
+  [data-theme="dark"] .nn-left svg { color: var(--accent-deep); }
+  .new-note kbd { color: var(--btn-ink-fg); opacity: .66; }
+  .colophon {
+    margin-top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .col-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
+
+  /* ============ Stage / Page ============ */
+  .stage {
+    position: relative;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: 760px 232px;
+    column-gap: 38px;
+    padding: 16px 70px 16px 56px;
+    background: radial-gradient(1000px 680px at 42% 30%, var(--desk-glow) 0%, var(--desk) 58%, var(--desk-edge) 100%);
+  }
+  .page {
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    padding: 23px 45px 20px;
+    background: linear-gradient(180deg, var(--page) 0%, var(--page-2) 100%);
+    border: 1px solid var(--page-border);
+    border-radius: 2px;
+    box-shadow: var(--page-shadow);
+    overflow: hidden;
+  }
+  .page.editing { overflow-y: auto; }
+  .ribbon {
+    position: absolute;
+    top: 0;
+    right: 24px;
+    width: 11px;
+    height: 52px;
+    background: linear-gradient(90deg, #B9654B 0%, #D17E61 46%, #C47156 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+    z-index: 2;
+  }
+
+  .runhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--line-soft);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+    letter-spacing: .1em;
+    color: var(--muted);
+  }
+  .rh-left { display: inline-flex; align-items: center; gap: 8px; }
+  .rh-left i { display: block; width: 5px; height: 5px; border-radius: .5px; background: var(--accent); }
+  .rh-right { letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+
+  .doc-head { padding-top: 12px; margin-bottom: 11px; }
+  .doc-title {
+    margin: 0 0 6px;
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: .025em;
+    color: var(--ink);
+  }
+  .doc-meta {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    letter-spacing: .02em;
+    color: var(--muted);
+  }
+  .meta-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); flex: none; }
+
+  /* ---- Reading typography ---- */
+  .doc-body {
+    color: var(--body);
+    font-size: 14.5px;
+    line-height: 1.68;
+    letter-spacing: .005em;
+  }
+  .doc-body p { margin: 0 0 10px; }
+  .doc-body strong { font-weight: 700; color: var(--ink); }
+
+  .doc-body h2 {
+    display: flex;
+    align-items: baseline;
+    gap: 11px;
+    margin: 13px 0 5px;
+    font-family: var(--serif);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.22;
+    letter-spacing: .025em;
+    color: var(--ink);
+  }
+  .doc-body > h2:first-child { margin-top: 0; }
+  .h-num {
+    flex: none;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .06em;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+    transform: translateY(-1px);
+  }
+  .doc-body h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 7px 0 2px;
+    font-family: var(--serif);
+    font-size: 16.5px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: .025em;
+    color: var(--ink);
+  }
+  .doc-body h3::before {
+    content: "";
+    flex: none;
+    width: 11px;
+    height: 1.5px;
+    background: var(--accent);
+    transform: translateY(1px);
+  }
+
+  .doc-body blockquote {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin: 10px 0 10px;
+    padding: 1px 0 1px 14px;
+    border-left: 2px solid var(--accent);
+    font-family: var(--serif);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.55;
+    letter-spacing: .025em;
+    color: var(--ink);
+  }
+  .doc-body blockquote::before {
+    content: "\201C";
+    flex: none;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 36px;
+    font-weight: 400;
+    line-height: .8;
+    color: var(--accent);
+    transform: translateY(5px);
+  }
+
+  .doc-body ul.plain,
+  .doc-body ol.steps,
+  .doc-body ul.tasks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .doc-body ul.plain { margin-bottom: 8px; }
+  .doc-body ul.plain li { position: relative; padding-left: 21px; line-height: 1.68; }
+  .doc-body ul.plain li + li { margin-top: 1px; }
+  .doc-body ul.plain li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 11px;
+    width: 8px;
+    height: 1.5px;
+    background: var(--accent-deep);
+  }
+
+  .doc-body ol.steps { counter-reset: step; margin-bottom: 10px; }
+  .doc-body ol.steps li { counter-increment: step; position: relative; padding-left: 27px; line-height: 1.68; }
+  .doc-body ol.steps li + li { margin-top: 1px; }
+  .doc-body ol.steps li::before {
+    content: counter(step, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 22px;
+    font-family: var(--serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 24.4px;
+    letter-spacing: .02em;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .doc-body table {
+    width: 100%;
+    margin: 0 0 10px;
+    border-collapse: collapse;
+    font-size: 14px;
+    line-height: 1.48;
+  }
+  .doc-body thead th {
+    padding: 0 10px 6px 0;
+    text-align: left;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .1em;
+    color: var(--muted);
+    border-bottom: 1px solid var(--ink);
+    white-space: nowrap;
+  }
+  .doc-body tbody td {
+    padding: 6.5px 10px 6.5px 0;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--line-soft);
+    color: var(--body);
+  }
+  .doc-body tbody tr:last-child td { border-bottom: 1px solid var(--ink); }
+  .doc-body th:first-child, .doc-body td:first-child { width: 24%; font-weight: 600; color: var(--ink); white-space: nowrap; }
+  .doc-body th:nth-child(2), .doc-body td:nth-child(2) { width: 59%; }
+  .doc-body th:last-child, .doc-body td:last-child {
+    width: 17%;
+    padding-right: 0;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .doc-body td:last-child {
+    font-family: var(--serif);
+    font-size: 14.5px;
+    font-weight: 600;
+    letter-spacing: .015em;
+    color: var(--accent-ink);
+  }
+
+  .doc-body ul.tasks li { display: flex; align-items: flex-start; gap: 9px; line-height: 1.68; }
+  .doc-body ul.tasks li + li { margin-top: 2px; }
+  .task-box {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-top: 4.7px;
+    padding: 0;
+    display: inline-grid;
+    place-items: center;
+    border: 1.5px solid #95897A;
+    border-radius: 2px;
+    background: transparent;
+    color: #FFF9F0;
+    cursor: pointer;
+    transition: background .15s ease, border-color .15s ease, transform .12s ease;
+  }
+  .task-box:hover { border-color: var(--accent-deep); transform: scale(1.06); }
+  .task-box svg { width: 11px; height: 11px; display: block; opacity: 0; transform: scale(.65); transition: opacity .15s ease, transform .15s ease; }
+  .tasks li.done .task-box { background: var(--accent-deep); border-color: var(--accent-deep); }
+  .tasks li.done .task-box svg { opacity: 1; transform: none; }
+  .tasks li.done .task-text { color: var(--done); }
+  .tasks li:not(.done) .task-text { color: var(--ink); font-weight: 500; }
+
+  .page-folio {
+    position: absolute;
+    left: 50%;
+    bottom: 15px;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-family: var(--serif);
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: .14em;
+    font-variant-numeric: tabular-nums;
+  }
+  .page-folio i { display: block; width: 22px; height: 1px; background: var(--line-strong); }
+  .page-folio span { display: block; transform: translateY(-.5px); }
+
+  .source-view {
+    margin: 0;
+    padding: 0 2px 16px 0;
+    font-family: "Cascadia Mono", Consolas, "Courier New", "Microsoft YaHei", monospace;
+    font-size: 14px;
+    line-height: 1.68;
+    color: var(--body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    tab-size: 2;
+  }
+  .source-view code { font: inherit; }
+  .source-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line-soft);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+
+  /* ============ Margin column / TOC ============ */
+  .margin-col {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding-top: 132px;
+  }
+  .toc-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line-strong);
+  }
+  .toc-cn {
+    font-family: var(--serif);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .1em;
+    color: var(--ink);
+  }
+  .toc-en {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .13em;
+    color: var(--muted);
+  }
+  .toc-list { display: flex; flex-direction: column; align-items: stretch; }
+  .toc-item { position: relative; text-decoration: none; transition: color .15s ease; }
+  .toc-item.lvl2 {
+    display: grid;
+    grid-template-columns: 27px 1fr;
+    align-items: baseline;
+    padding: 7px 0;
+    font-family: var(--serif);
+    font-size: 15.5px;
+    font-weight: 600;
+    line-height: 1.38;
+    letter-spacing: .02em;
+    color: var(--ink-2);
+  }
+  .toc-no {
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .05em;
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .toc-item.lvl3 {
+    margin-left: 7px;
+    padding: 4px 0 4px 19px;
+    border-left: 1px solid var(--line-strong);
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.45;
+    letter-spacing: .015em;
+    color: var(--muted);
+  }
+  .toc-item:hover { color: var(--accent-ink); }
+  .toc-item.lvl3:hover { color: var(--ink); }
+  .toc-item.lvl2.active { color: var(--ink); font-weight: 700; }
+  .toc-item.lvl2.active::before {
+    content: "";
+    position: absolute;
+    left: -15px;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    margin-top: -1px;
+    background: var(--accent);
+  }
+
+  .margin-note {
+    margin-top: 26px;
+    padding-top: 11px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .mn-title {
+    margin: 0 0 5px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .13em;
+    color: var(--muted);
+  }
+  .mn-mark { font-family: var(--serif); font-size: 15px; font-weight: 400; line-height: 1; color: var(--accent-ink); letter-spacing: 0; }
+  .mn-body {
+    margin: 0 0 8px;
+    font-size: 13px;
+    line-height: 1.72;
+    letter-spacing: .012em;
+    color: var(--muted);
+  }
+  .mn-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 0 2px;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    background: transparent;
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: border-color .15s ease;
+  }
+  .mn-link:hover { border-bottom-color: var(--accent-ink); }
+  .mn-link svg { width: 13px; height: 13px; }
+  body[data-mode="edit"] .margin-col { opacity: .38; pointer-events: none; }
+
+  /* ============ AI drawer (default collapsed) ============ */
+  .ai-scrim {
+    position: absolute;
+    inset: 56px 0 0 284px;
+    z-index: 55;
+    background: var(--scrim);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+  body.ai-open .ai-scrim { opacity: 1; visibility: visible; }
+  .ai-panel {
+    position: absolute;
+    top: 56px;
+    right: 0;
+    bottom: 0;
+    z-index: 65;
+    width: 320px;
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, var(--page) 0%, var(--page-2) 100%);
+    border-left: 1px solid var(--line);
+    box-shadow: var(--panel-shadow);
+    transform: translateX(104%);
+    visibility: hidden;
+    transition: transform .28s cubic-bezier(.22, .8, .3, 1), visibility .28s;
+  }
+  .ai-panel.open { transform: none; visibility: visible; }
+  .ai-head {
+    flex: none;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 22px 20px 14px 22px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .ai-title {
+    margin: 6px 0 0;
+    font-family: var(--serif);
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: .025em;
+    color: var(--ink);
+  }
+  .icon-btn {
+    flex: none;
+    width: 30px;
+    height: 30px;
+    display: inline-grid;
+    place-items: center;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .icon-btn:hover { background: var(--hover); color: var(--ink); }
+  .icon-btn svg { width: 15px; height: 15px; }
+  .ai-body { flex: none; display: flex; flex-direction: column; gap: 11px; padding: 16px 22px 14px; }
+  .ai-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .ai-input {
+    width: 100%;
+    height: 132px;
+    padding: 10px 11px;
+    resize: none;
+    border: 1px solid var(--line-strong);
+    border-radius: 3px;
+    background: var(--input-bg);
+    color: var(--ink);
+    font-size: 13.5px;
+    line-height: 1.65;
+    outline: 0;
+    transition: border-color .15s ease, box-shadow .15s ease;
+  }
+  .ai-input::placeholder { color: var(--muted); opacity: 1; }
+  .ai-input:focus { border-color: var(--accent-deep); box-shadow: 0 0 0 2px rgba(204, 120, 92, .17); }
+  .ai-row { display: flex; align-items: center; gap: 10px; }
+  .ai-chips { display: inline-flex; gap: 6px; }
+  .chip {
+    height: 28px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, border-color .15s ease;
+  }
+  .chip:hover { color: var(--ink); border-color: var(--ink-2); }
+  .chip.active { background: var(--accent-wash); border-color: var(--accent); color: var(--ink); }
+  .ai-provider {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 10px;
+    border: 1px solid var(--line-soft);
+    border-radius: 3px;
+    background: rgba(255, 255, 255, .2);
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--ink-2);
+  }
+  [data-theme="dark"] .ai-provider { background: rgba(255, 255, 255, .025); }
+  .provider-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+  .provider-hint { margin-left: auto; font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .ai-generate {
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: 3px;
+    background: var(--btn-ai-bg);
+    color: var(--btn-ai-fg);
+    font-size: 13.5px;
+    font-weight: 700;
+    letter-spacing: .02em;
+    cursor: pointer;
+    box-shadow: inset 0 0 0 1px rgba(25, 25, 25, .08);
+    transition: background .15s ease;
+  }
+  .ai-generate:hover { background: var(--btn-ai-hover); }
+  .ai-generate svg { width: 15px; height: 15px; }
+  .ai-tip { margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .ai-foot {
+    flex: 1;
+    margin: 4px 22px 20px;
+    padding-top: 13px;
+    border-top: 1px solid var(--line-soft);
+    overflow: hidden;
+  }
+  .ai-foot-label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+    color: var(--muted);
+  }
+  .ai-empty {
+    margin: 0;
+    padding: 18px 14px;
+    border: 1px dashed var(--line-strong);
+    border-radius: 3px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--muted);
+    text-align: center;
+  }
+  .ai-output { margin: 0; font-size: 13.5px; line-height: 1.75; color: var(--body); white-space: pre-wrap; }
+
+  .toast {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    z-index: 80;
+    transform: translate(-50%, 12px);
+    padding: 9px 15px;
+    border-radius: 3px;
+    background: #191919;
+    color: #F5F0E8;
+    font-size: 13px;
+    line-height: 1.4;
+    letter-spacing: .015em;
+    box-shadow: 0 8px 24px -10px rgba(0, 0, 0, .45);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+  .toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+  /* Thin warm scrollbars for the edit view and drawer */
+  .page, .ai-panel, .ai-input { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+  .page::-webkit-scrollbar, .ai-panel::-webkit-scrollbar { width: 8px; }
+  .page::-webkit-scrollbar-thumb, .ai-panel::-webkit-scrollbar-thumb { background: var(--line-strong); border: 2px solid transparent; background-clip: padding-box; border-radius: 6px; }
+  .page::-webkit-scrollbar-track, .ai-panel::-webkit-scrollbar-track { background: transparent; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition-duration: .01ms !important; }
+  }
+</style>
+</head>
+<body data-mode="read">
+
+<div class="grain" aria-hidden="true"></div>
+
+<div class="app">
+
+  <!-- ================= Top bar ================= -->
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="personal-kb 首页">
+      <svg class="brand-mark" viewBox="0 0 23 23" aria-hidden="true">
+        <rect x="1.5" y="1.5" width="20" height="20" rx="2" fill="#191919"/>
+        <path d="M5.8 6.7h11.4M5.8 10h11.4M5.8 13.3h6.8" stroke="#F5F0E8" stroke-width="1.5" stroke-linecap="square"/>
+        <rect x="14.2" y="12.2" width="3.4" height="3.4" fill="#D97757"/>
+      </svg>
+      <span class="brand-name">personal-kb</span>
+    </a>
+
+    <nav class="crumbs" aria-label="当前所在位置">
+      <span>个人知识库</span>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span>方法论</span>
+      <span class="crumb-sep" aria-hidden="true">/</span>
+      <span class="crumb-current">知识管理方法论</span>
+    </nav>
+
+    <div class="actions">
+      <div class="mode-switch" role="group" aria-label="视图模式">
+        <button type="button" class="mode active" data-mode="read" aria-pressed="true">阅读</button>
+        <button type="button" class="mode" data-mode="edit" aria-pressed="false">编辑</button>
+      </div>
+      <span class="v-rule" aria-hidden="true"></span>
+
+      <button type="button" class="btn" id="themeBtn" aria-label="切换明暗主题" title="切换主题">
+        <svg class="ic-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="2.9"/>
+          <path d="M8 1.4v1.5M8 13.1v1.5M1.4 8h1.5M13.1 8h1.5M3.33 3.33l1.06 1.06M11.61 11.61l1.06 1.06M12.67 3.33l-1.06 1.06M4.39 11.61l-1.06 1.06"/>
+        </svg>
+        <svg class="ic-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.2 9.7A5.7 5.7 0 0 1 6.3 2.8a5.8 5.8 0 1 0 6.9 6.9Z"/>
+        </svg>
+        <span>主题</span>
+      </button>
+
+      <button type="button" class="btn btn-ai" id="aiBtn" aria-expanded="false" aria-controls="aiPanel">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 1.2c.55 3.62 2.18 5.25 5.8 5.8-3.62.55-5.25 2.18-5.8 5.8-.55-3.62-2.18-5.25-5.8-5.8 3.62-.55 5.25-2.18 5.8-5.8Z"/>
+          <path d="M12.6 10.4c.2 1.35.8 1.95 2.15 2.15-1.35.2-1.95.8-2.15 2.15-.2-1.35-.8-1.95-2.15-2.15 1.35-.2 1.95-.8 2.15-2.15Z" opacity=".82"/>
+        </svg>
+        <span>AI 总结</span>
+      </button>
+
+      <button type="button" class="btn" id="settingsBtn" aria-label="设置" title="设置">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" aria-hidden="true">
+          <path d="M2.2 4.2h5.1M10.6 4.2h3.2M2.2 8h1.6M7.1 8h6.7M2.2 11.8h6.4M11.9 11.8h1.9"/>
+          <circle cx="9" cy="4.2" r="1.55" fill="var(--desk)"/>
+          <circle cx="5.5" cy="8" r="1.55" fill="var(--desk)"/>
+          <circle cx="10.3" cy="11.8" r="1.55" fill="var(--desk)"/>
+        </svg>
+        <span>设置</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ================= Sidebar ================= -->
+    <aside class="sidebar" aria-label="知识库导航">
+      <section class="ws-head">
+        <div class="eyebrow">工作区 · WORKSPACE</div>
+        <div class="ws-title">个人知识库</div>
+        <p class="ws-sub">本地 Markdown · 离线索引</p>
+      </section>
+
+      <label class="search" for="searchInput">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.4"/>
+          <path d="m10.4 10.4 3.4 3.4"/>
+        </svg>
+        <input id="searchInput" type="text" placeholder="搜索笔记…" autocomplete="off" spellcheck="false" aria-label="搜索笔记">
+        <kbd>Ctrl K</kbd>
+      </label>
+
+      <section class="tree-sec">
+        <div class="sec-head">
+          <span class="sec-cn">目录</span>
+          <span class="sec-en">CONTENTS</span>
+        </div>
+        <nav class="tree" aria-label="文件树">
+          <div class="folder" data-folder>
+            <button type="button" class="folder-row" aria-expanded="true">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>
+              <span class="fname">方法论</span>
+              <span class="fcount">02</span>
+            </button>
+            <div class="children">
+              <a class="file active" href="#" aria-current="page">知识管理方法论</a>
+              <a class="file" href="#">卡片笔记写作法</a>
+            </div>
+          </div>
+
+          <div class="folder" data-folder>
+            <button type="button" class="folder-row" aria-expanded="true">
+              <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2.5 4.5 3.5 3.5 3.5-3.5"/></svg>
+              <span class="fname">读书笔记</span>
+              <span class="fcount">01</span>
+            </button>
+            <div class="children">
+              <a class="file" href="#">《思考，快与慢》</a>
+            </div>
+          </div>
+
+          <a class="file root" href="#">2026 周报</a>
+          <a class="file root" href="#">README</a>
+        </nav>
+      </section>
+
+      <section class="recent-sec">
+        <div class="sec-head">
+          <span class="sec-cn">最近</span>
+          <span class="sec-en">RECENT</span>
+        </div>
+        <nav class="recent-list" aria-label="最近笔记">
+          <a class="recent current" href="#">
+            <span class="r-title">知识管理方法论</span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="r-date">08-26</span>
+          </a>
+          <a class="recent" href="#">
+            <span class="r-title">《思考，快与慢》</span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="r-date">08-23</span>
+          </a>
+          <a class="recent" href="#">
+            <span class="r-title">README</span>
+            <span class="leader" aria-hidden="true"></span>
+            <span class="r-date">08-22</span>
+          </a>
+        </nav>
+      </section>
+
+      <div class="sidebar-foot">
+        <button type="button" class="new-note" id="newNoteBtn">
+          <span class="nn-left">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M8 2.6v10.8M2.6 8h10.8"/></svg>
+            新建笔记
+          </span>
+          <kbd>Ctrl N</kbd>
+        </button>
+        <div class="colophon">
+          <span>PERSONAL-KB</span>
+          <span class="col-dot" aria-hidden="true"></span>
+          <span>本地优先</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ================= Stage ================= -->
+    <main class="stage">
+      <article class="page" id="page" aria-label="笔记预览">
+        <div class="ribbon" aria-hidden="true"></div>
+
+        <div class="runhead">
+          <span class="rh-left"><i aria-hidden="true"></i>个人知识库 · 方法论</span>
+          <span class="rh-right">笔记 01</span>
+        </div>
+
+        <header class="doc-head">
+          <h1 class="doc-title">知识管理方法论</h1>
+          <div class="doc-meta">
+            <span>最后编辑 2026 年 8 月 26 日</span>
+            <i class="meta-dot" aria-hidden="true"></i>
+            <span>收录于「方法论」</span>
+          </div>
+        </header>
+
+        <div class="doc-body" id="docBody">
+          <h2 id="why"><span class="h-num">01</span><span>为什么要做知识管理</span></h2>
+          <p>信息不是知识，能被调用的才是知识。<br>知识管理不是收藏，而是让「输入 → 加工 → 输出」形成闭环。</p>
+
+          <blockquote>收集不是学习，能被复用的才叫知识。</blockquote>
+
+          <h3 id="pitfalls">三个常见误区</h3>
+          <ul class="plain">
+            <li><strong>只收藏不回顾</strong>：收藏夹成了信息坟场</li>
+            <li><strong>只分类不连接</strong>：文件夹再整齐也长不出洞见</li>
+            <li><strong>只输入不输出</strong>：看过不等于想明白</li>
+          </ul>
+
+          <h3 id="flow">输入、加工、输出</h3>
+          <ol class="steps">
+            <li><strong>输入</strong>：只收「能改变行动」的内容</li>
+            <li><strong>加工</strong>：用自己的话重写，拆成可复用的卡片</li>
+            <li><strong>输出</strong>：写一篇能发给同事看的总结</li>
+          </ol>
+
+          <h2 id="weekly"><span class="h-num">02</span><span>每周复盘流程</span></h2>
+          <table>
+            <thead>
+              <tr><th>步骤</th><th>动作</th><th>耗时</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>清空收集箱</td><td>把收集箱里的内容过一遍</td><td>15 min</td></tr>
+              <tr><td>连接卡片</td><td>给新卡片补上相关链接</td><td>20 min</td></tr>
+              <tr><td>写一条输出</td><td>选一条写成短笔记</td><td>25 min</td></tr>
+            </tbody>
+          </table>
+
+          <h2 id="actions"><span class="h-num">03</span><span>我的启发与行动</span></h2>
+          <ul class="tasks">
+            <li class="done">
+              <button type="button" class="task-box" role="checkbox" aria-checked="true" aria-label="每周五下午固定 1 小时做复盘">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.3 4.9 9l5-5.7"/></svg>
+              </button>
+              <span class="task-text">每周五下午固定 1 小时做复盘</span>
+            </li>
+            <li>
+              <button type="button" class="task-box" role="checkbox" aria-checked="false" aria-label="把微信收藏夹里的文章清空一半">
+                <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.3 4.9 9l5-5.7"/></svg>
+              </button>
+              <span class="task-text">把微信收藏夹里的文章清空一半</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="page-folio" aria-hidden="true"><i></i><span>01</span><i></i></div>
+      </article>
+
+      <!-- Margin notes: TOC + annotation -->
+      <aside class="margin-col" aria-label="页边目录与批注">
+        <nav class="toc" aria-label="当前笔记目录">
+          <div class="toc-head">
+            <span class="toc-cn">本页目录</span>
+            <span class="toc-en">ON THIS PAGE</span>
+          </div>
+          <div class="toc-list">
+            <a class="toc-item lvl2 active" href="#why" data-target="why"><span class="toc-no">01</span><span>为什么要做知识管理</span></a>
+            <a class="toc-item lvl3" href="#pitfalls" data-target="pitfalls"><span>三个常见误区</span></a>
+            <a class="toc-item lvl3" href="#flow" data-target="flow"><span>输入、加工、输出</span></a>
+            <a class="toc-item lvl2" href="#weekly" data-target="weekly"><span class="toc-no">02</span><span>每周复盘流程</span></a>
+            <a class="toc-item lvl2" href="#actions" data-target="actions"><span class="toc-no">03</span><span>我的启发与行动</span></a>
+          </div>
+        </nav>
+
+        <div class="margin-note">
+          <p class="mn-title"><span class="mn-mark" aria-hidden="true">※</span>页边小记</p>
+          <p class="mn-body">读到值得留下的段落？用 AI 总结把它整理成一张新卡片。</p>
+          <button type="button" class="mn-link" data-open-ai>
+            打开 AI 总结
+            <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.2 6.5h8.4M7.2 3l3.5 3.5-3.5 3.5"/></svg>
+          </button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- ================= AI drawer (collapsed by default) ================= -->
+  <div class="ai-scrim" id="aiScrim" aria-hidden="true"></div>
+  <aside class="ai-panel" id="aiPanel" aria-label="AI 总结" aria-hidden="true">
+    <div class="ai-head">
+      <div>
+        <div class="eyebrow">AI 总结 · SUMMARY</div>
+        <h2 class="ai-title">把长文整理成卡片</h2>
+      </div>
+      <button type="button" class="icon-btn" id="aiClose" aria-label="收起 AI 总结">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="m3.5 3.5 9 9M12.5 3.5l-9 9"/></svg>
+      </button>
+    </div>
+    <div class="ai-body">
+      <label class="ai-label" for="aiInput">粘贴对话或文章</label>
+      <textarea class="ai-input" id="aiInput" placeholder="把一段对话、一篇文章或会议记录粘贴到这里…" spellcheck="false"></textarea>
+      <div class="ai-row">
+        <span class="ai-label">整理为</span>
+        <div class="ai-chips" role="group" aria-label="总结格式">
+          <button type="button" class="chip active" data-chip="card">要点卡片</button>
+          <button type="button" class="chip" data-chip="todo">行动清单</button>
+        </div>
+      </div>
+      <div class="ai-provider">
+        <span class="provider-dot" aria-hidden="true"></span>
+        <span>使用默认 AI 提供商</span>
+        <span class="provider-hint">在设置中管理</span>
+      </div>
+      <button type="button" class="ai-generate" id="aiGenerate">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1.2c.55 3.62 2.18 5.25 5.8 5.8-3.62.55-5.25 2.18-5.8 5.8-.55-3.62-2.18-5.25-5.8-5.8 3.62-.55 5.25-2.18 5.8-5.8Z"/></svg>
+        生成结构化总结
+      </button>
+      <p class="ai-tip">生成后可逐段校对，并一键保存为新笔记。</p>
+    </div>
+    <div class="ai-foot">
+      <span class="ai-foot-label">输出预览</span>
+      <div id="aiOutputWrap">
+        <p class="ai-empty">粘贴内容并生成后，<br>结构化总结会显示在这里。</p>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var root = document.documentElement;
+  var body = document.body;
+  var $ = function (sel, ctx) { return (ctx || document).querySelector(sel); };
+  var $$ = function (sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); };
+
+  /* ---------- Small toast ---------- */
+  var toastEl = $("#toast");
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+  }
+
+  /* ---------- Search shortcut ---------- */
+  var searchInput = $("#searchInput");
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "k" || e.key === "K")) {
+      e.preventDefault();
+      if (body.classList.contains("ai-open")) closeAI();
+      searchInput.focus();
+      searchInput.select();
+    }
+    if (e.key === "Escape") {
+      if (body.classList.contains("ai-open")) closeAI();
+      else if (document.activeElement === searchInput) searchInput.blur();
+    }
+  });
+
+  /* ---------- Theme toggle ---------- */
+  var themeBtn = $("#themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    root.setAttribute("data-theme", next);
+    themeBtn.setAttribute("aria-pressed", next === "dark" ? "true" : "false");
+  });
+
+  /* ---------- Folder collapse ---------- */
+  $$("[data-folder] > .folder-row").forEach(function (row) {
+    row.addEventListener("click", function () {
+      var folder = row.parentElement;
+      var collapsed = folder.classList.toggle("collapsed");
+      row.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    });
+  });
+
+  /* ---------- Checklist ---------- */
+  $$(".task-box").forEach(function (box) {
+    box.addEventListener("click", function () {
+      var li = box.closest("li");
+      var done = li.classList.toggle("done");
+      box.setAttribute("aria-checked", done ? "true" : "false");
+    });
+  });
+
+  /* ---------- TOC active state ---------- */
+  var tocItems = $$(".toc-item");
+  tocItems.forEach(function (item) {
+    item.addEventListener("click", function (e) {
+      e.preventDefault();
+      tocItems.forEach(function (x) { x.classList.remove("active"); });
+      if (item.classList.contains("lvl2")) {
+        item.classList.add("active");
+      } else {
+        // Highlight the parent chapter of a sub-section.
+        var prev = item.previousElementSibling;
+        while (prev && !prev.classList.contains("lvl2")) prev = prev.previousElementSibling;
+        if (prev) prev.classList.add("active");
+      }
+    });
+  });
+
+  /* ---------- Read / Edit mode ---------- */
+  var MARKDOWN = [
+    "# 知识管理方法论",
+    "",
+    "## 为什么要做知识管理",
+    "",
+    "信息不是知识，能被调用的才是知识。知识管理不是收藏，而是让「输入 → 加工 → 输出」形成闭环。",
+    "",
+    "> 收集不是学习，能被复用的才叫知识。",
+    "",
+    "### 三个常见误区",
+    "",
+    "- 只收藏不回顾：收藏夹成了信息坟场",
+    "- 只分类不连接：文件夹再整齐也长不出洞见",
+    "- 只输入不输出：看过不等于想明白",
+    "",
+    "### 输入、加工、输出",
+    "",
+    "1. 输入：只收「能改变行动」的内容",
+    "2. 加工：用自己的话重写，拆成可复用的卡片",
+    "3. 输出：写一篇能发给同事看的总结",
+    "",
+    "## 每周复盘流程",
+    "",
+    "| 步骤 | 动作 | 耗时 |",
+    "| --- | --- | --- |",
+    "| 清空收集箱 | 把收集箱里的内容过一遍 | 15 min |",
+    "| 连接卡片 | 给新卡片补上相关链接 | 20 min |",
+    "| 写一条输出 | 选一条写成短笔记 | 25 min |",
+    "",
+    "## 我的启发与行动",
+    "",
+    "- [x] 每周五下午固定 1 小时做复盘",
+    "- [ ] 把微信收藏夹里的文章清空一半",
+    ""
+  ].join("\n");
+
+  var docBody = $("#docBody");
+  var page = $("#page");
+  var sourceWrap = null;
+  function ensureSourceView() {
+    if (sourceWrap) return sourceWrap;
+    sourceWrap = document.createElement("div");
+    sourceWrap.id = "sourceWrap";
+    sourceWrap.hidden = true;
+    var head = document.createElement("div");
+    head.className = "source-head";
+    var left = document.createElement("span");
+    left.textContent = "方法论 / 知识管理方法论.md";
+    var right = document.createElement("span");
+    right.textContent = "MARKDOWN 源码";
+    head.appendChild(left);
+    head.appendChild(right);
+    var pre = document.createElement("pre");
+    pre.className = "source-view";
+    pre.id = "sourceView";
+    var code = document.createElement("code");
+    code.textContent = MARKDOWN;
+    pre.appendChild(code);
+    sourceWrap.appendChild(head);
+    sourceWrap.appendChild(pre);
+    docBody.parentNode.insertBefore(sourceWrap, docBody.nextSibling);
+    return sourceWrap;
+  }
+  function setMode(mode) {
+    body.setAttribute("data-mode", mode);
+    $$(".mode").forEach(function (b) {
+      var on = b.getAttribute("data-mode") === mode;
+      b.classList.toggle("active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (mode === "edit") {
+      ensureSourceView();
+      docBody.hidden = true;
+      sourceWrap.hidden = false;
+      page.classList.add("editing");
+      page.scrollTop = 0;
+    } else {
+      docBody.hidden = false;
+      if (sourceWrap) sourceWrap.hidden = true;
+      page.classList.remove("editing");
+      page.scrollTop = 0;
+    }
+  }
+  $$(".mode").forEach(function (btn) {
+    btn.addEventListener("click", function () { setMode(btn.getAttribute("data-mode")); });
+  });
+
+  /* ---------- AI drawer ---------- */
+  var aiPanel = $("#aiPanel");
+  var aiBtn = $("#aiBtn");
+  var aiScrim = $("#aiScrim");
+  function openAI() {
+    body.classList.add("ai-open");
+    aiPanel.classList.add("open");
+    aiPanel.setAttribute("aria-hidden", "false");
+    aiBtn.setAttribute("aria-expanded", "true");
+    window.setTimeout(function () { $("#aiInput").focus(); }, 280);
+  }
+  function closeAI() {
+    body.classList.remove("ai-open");
+    aiPanel.classList.remove("open");
+    aiPanel.setAttribute("aria-hidden", "true");
+    aiBtn.setAttribute("aria-expanded", "false");
+  }
+  aiBtn.addEventListener("click", function () {
+    if (body.classList.contains("ai-open")) closeAI(); else openAI();
+  });
+  $("#aiClose").addEventListener("click", closeAI);
+  aiScrim.addEventListener("click", closeAI);
+  $$("[data-open-ai]").forEach(function (b) { b.addEventListener("click", openAI); });
+
+  $$(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      $$(".chip").forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+    });
+  });
+
+  var aiInput = $("#aiInput");
+  var aiOutputWrap = $("#aiOutputWrap");
+  var AI_TEMPLATES = {
+    card: "【一句话】\n知识管理的价值在于让输入、加工、输出形成闭环，让内容能被再次调用。\n\n【要点】\n· 信息不是知识，能被调用的才是知识\n· 避开三个误区：只收藏、只分类、只输入\n· 每周留出 1 小时复盘：清空收集箱、连接卡片、写一条输出",
+    todo: "【本周行动】\n□ 周五下午固定 1 小时做复盘\n□ 清空收集箱：把收藏的内容过一遍\n□ 给 3 张新卡片补上相关链接\n□ 选一条笔记写成短总结，发给同事看\n□ 把微信收藏夹里的文章清空一半"
+  };
+  $("#aiGenerate").addEventListener("click", function () {
+    var text = aiInput.value.trim();
+    if (!text) {
+      aiInput.focus();
+      toast("先粘贴一段对话或文章");
+      return;
+    }
+    var kind = ($(".chip.active") || {}).getAttribute ? $(".chip.active").getAttribute("data-chip") : "card";
+    var p = document.createElement("p");
+    p.className = "ai-output";
+    p.textContent = AI_TEMPLATES[kind] || AI_TEMPLATES.card;
+    aiOutputWrap.innerHTML = "";
+    aiOutputWrap.appendChild(p);
+    toast("已生成结构化总结 · 可保存为新笔记");
+  });
+
+  /* ---------- Unbuilt entrances: gentle feedback ---------- */
+  $("#newNoteBtn").addEventListener("click", function () { toast("新建笔记 · 在「方法论」下开始书写"); });
+  $("#settingsBtn").addEventListener("click", function () { toast("设置 · AI 提供商 / 备份 / 重建索引"); });
+})();
+</script>
+</body>
+</html>

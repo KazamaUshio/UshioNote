@@ -1,0 +1,390 @@
+/* AI dock（relocate-ai-panel T3）：右侧 320px 工具栏（.app grid 第三列）。
+ * 折叠 = grid 列 0（无 strip 常驻）；展开 = 320px。内部 flex column 纵向：
+ * 头部 + 输出区 flex:1（滚动），输入区固定底部。设计稿 style.css:952-1075 契约。
+ * 全部颜色/尺寸走主题 CSS 变量；圆角走 --radius-* token（notion-ui-restyle T7）。
+ * 硬编码豁免白名单（T7，语义固定色，无 token）：错误红 #b91c1c（计划 T6 白名单同款
+ * 错误语义色）；.ai-cursor 1px 圆角 = 光标条自身几何（半径=2px 宽度一半），非组件
+ * 圆角不入 token；.ai-send 9999px 正圆（--radius-round 未定义，Wave 3 主题层可加）。
+ * T5 单色化：发送/保存按钮实心底 --fg + 文字 var(--bg)（两主题
+ * 自适应）；焦点环/状态点/光标 --fg；预览内 markdown 链接色保留（内容彩色，T5 不碰）。 */
+
+.ai-panel {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---------- 展开体（右栏纵向） ---------- */
+.ai-body {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-4); /* 顶部 16px：头部不再贴顶（fix-ai-title-and-images T5） */
+  animation: ai-fade-up 0.2s ease;
+}
+
+.ai-panel[data-open="true"] .ai-body {
+  display: flex;
+}
+
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2); /* 左右两区最小 8px 间隔（apply-ui-remediation Wave 1：.ai-head-right flex:1 吸收剩余空间使 space-between 失效，gap 兜底） */
+  flex: none;
+  margin-bottom: var(--space-3); /* 头部与输出区间距（fix-ai-title-and-images T5，头部不再拥挤） */
+}
+
+/* ---------- 输出区（流式/预览/错误，flex:1 滚动） ---------- */
+.ai-output {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.ai-head-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-width: 0;
+}
+
+.ai-head-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+/* 头部 spark 图标（UCD P2-2）：inline-flex 防基线偏移 + flex:none 防挤压 */
+.ai-spark {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.ai-spark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ai-head-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2); /* 6px → 8px：模型徽标/关闭按钮间距放宽（fix-ai-title-and-images T5） */
+  color: var(--muted);
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.ai-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px; /* 24px → 28px：与全局图标按钮（.tb-btn）一致（UCD P2-6） */
+  height: 28px;
+  border: none;
+  border-radius: var(--radius-sm); /* 控件按钮（COM §6 → 6px） */
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  flex: none;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+
+.ai-close[hidden] {
+  display: none;
+}
+
+.ai-close:hover {
+  background: var(--hover);
+  color: var(--fg);
+}
+
+.ai-close:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ai-close svg {
+  width: 16px; /* 与 .tb-btn svg 一致（UCD P2-6） */
+  height: 16px;
+}
+
+.ai-model {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xs); /* 小型徽标 pill（COM §6 小按钮/键帽 3px） */
+  padding: 1px 6px;
+  background: var(--bg);
+  max-width: 150px;
+  cursor: pointer;
+  transition: border-color 0.14s ease;
+}
+
+.ai-model:hover {
+  border-color: var(--muted); /* UCD P2-6：与 .ai-input-row:hover 同款 hover 反馈 */
+}
+
+.ai-model:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ai-model:disabled {
+  opacity: 0.45; /* 与 .ai-send:disabled 统一（UCD P1） */
+  cursor: default;
+}
+
+/* ---------- 输入行（固定底部） ---------- */
+.ai-input-row {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-2); /* 10px → 8px：统一 8px 网格（P1-7） */
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3); /* 6px 8px 6px 12px → 8px 8px 8px 12px 网格化 */
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg); /* 输入行容器（LibreChat 风格大圆角容器；--radius-lg 12px 为现有最大圆角 token） */
+  background: var(--input-bg);
+  flex: none;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.ai-input-row:focus-within {
+  border-color: var(--fg); /* border 加深（聚焦） */
+  box-shadow: 0 0 0 3px var(--fg); /* 聚焦环提升（LibreChat 风格 ring；--focus-ring 已删，用 --fg 焦点色） */
+}
+
+.ai-input-row:hover {
+  border-color: var(--muted);
+}
+
+.ai-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--fg);
+  font-size: 13px;
+  font-family: inherit;
+  resize: none;
+  line-height: 1.5;
+  min-height: 36px;
+  max-height: 120px; /* P1-3：粘贴长文本不再无限撑高挤压输出区 */
+  overflow-y: auto;
+}
+
+.ai-input::placeholder {
+  color: var(--muted);
+}
+
+.ai-input:disabled {
+  opacity: 0.45; /* 与 .ai-send:disabled 统一（UCD P1） */
+}
+
+.ai-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-top: auto;
+  margin-bottom: auto;
+  border: none;
+  border-radius: 9999px; /* 正圆按钮（--radius-round 未定义，写死 9999px；Wave 3 主题层可后续加 token） */
+  background: var(--fg);
+  color: var(--bg); /* T5 单色化：实心底 --fg 主按钮，文字随主题自适应 */
+  flex: none;
+  cursor: pointer;
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+.ai-send:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ai-send:hover:not(:disabled) {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+.ai-send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.ai-send svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* ---------- 结果区（流式/预览/错误） ---------- */
+.ai-result {
+  margin-top: var(--space-3); /* 14px → 12px：统一 8px 网格（P1-7） */
+  padding-top: var(--space-3);
+}
+
+.ai-result-status {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* 子网格例外：状态点(6px)与文本的紧凑内联间距，不入 8px 网格 */
+  font-size: 12px;
+  color: var(--muted);
+  margin: 0 0 var(--space-2);
+}
+
+.ai-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fg);
+  animation: ai-pulse 1.2s ease-in-out infinite;
+}
+
+.ai-stream {
+  margin: 0;
+  max-height: 180px; /* 语义常量（P1-7 保留）：流式输出区高度上限，防长文撑爆面板 */
+  overflow-y: auto;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--fg);
+  background: var(--bg);
+  border-radius: var(--radius-sm); /* 输入框/代码提示控件（COM §6 → 6px） */
+  padding: var(--space-2) var(--space-3); /* 8px 10px → 8px 12px 网格化 */
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 流式光标 blink（GPU 合成：仅 opacity）；border-radius 1px = 光标条自身几何
+ * （2px 宽的一半圆角），非组件圆角不入 token */
+.ai-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 13px;
+  margin: 0 0 -2px 2px;
+  border-radius: 1px;
+  background: var(--fg);
+  animation: ai-blink 0.9s steps(2, start) infinite;
+}
+
+/* ---------- 预览确认（渲染生成 md） ---------- */
+.ai-preview {
+  max-height: 180px; /* 语义常量（P1-7 保留）：预览区高度上限，与 .ai-stream 对齐 */
+  overflow-y: auto;
+  border-radius: var(--radius-sm); /* 输入框/代码提示控件（COM §6 → 6px） */
+  background: var(--bg);
+  padding: var(--space-2) var(--space-3);
+}
+
+.ai-preview .markdown-body h4 {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--heading);
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.ai-preview .markdown-body ul {
+  margin: 0;
+  padding-left: 18px;
+}
+
+.ai-preview .markdown-body li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--fg);
+  margin: 3px 0;
+}
+
+.ai-preview .markdown-body code {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 12px;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  padding: 0.1em 0.4em;
+  border-radius: var(--radius-sm); /* 内联 code（与骨架 .markdown-body code 6px 对齐） */
+}
+
+.ai-preview .markdown-body a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.ai-save-btn {
+  margin-top: var(--space-3); /* 10px → 12px：统一 8px 网格（P1-7） */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 28px;
+  padding: 0 var(--space-3); /* 14px → 12px 网格化 */
+  border: none;
+  border-radius: var(--radius-sm); /* 控件按钮（COM §6 → 6px） */
+  background: var(--fg);
+  color: var(--bg); /* T5 单色化：实心底 --fg 主按钮，文字随主题自适应 */
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 0.14s ease;
+}
+
+.ai-save-btn:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 1px;
+}
+
+.ai-save-btn:hover {
+  opacity: 0.88;
+}
+
+.ai-saved {
+  margin: var(--space-3) 0 0; /* 10px → 12px：与 .ai-save-btn 对齐（P1-7） */
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 错误态 ---------- */
+.ai-error-msg {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #b91c1c; /* 白名单：错误红（计划 T6 白名单同款语义色，无 token） */
+}
+
+@keyframes ai-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes ai-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes ai-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

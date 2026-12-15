@@ -1,0 +1,74 @@
+/* ==========================================================================
+ * Editor.css — 单栏源码编辑器（personal-kb-v2 todo 9）
+ *
+ * 布局契约：编辑器占据 .reading 列（flex:1 滚动容器）；760px 列宽收缩与
+ * .reading-inner 同语义（max-width + margin auto）；CodeMirror 内部自滚动
+ * （.cm-scroller），外层不产生双滚动条。
+ * 颜色：编辑区表面跟随主题变量（--bg/--fg/--muted/--selection-bg），dark 下
+ * oneDark 的语法 token 色保留、light 下 CodeMirror 默认亮色主题保留（编辑器
+ * 专属美学，与阅读区配色解耦）；选中区用 --selection-bg（notion-ui-restyle
+ * T7：--accent-soft→--selection-bg，选中态/激活行语义 token）。
+ * ========================================================================== */
+
+.editor-pane {
+  flex: 1; /* T4：.reading 变 flex row 后编辑分支也成 flex item，对称修复不窄化不溢出 */
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  max-width: 760px; /* 与阅读列同宽契约：meta 打开时让位收缩而非溢出 */
+  margin: 0 auto;
+  padding: 24px 32px 72px; /* 8px 网格；下留白给 AI strip 让位 */
+  display: flex;
+  flex-direction: column;
+}
+
+/* @uiw/react-codemirror wrapper（theme 为 string 时带 cm-theme-light，Extension 时 cm-theme） */
+.editor-pane .cm-theme,
+.editor-pane .cm-theme-light {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.editor-pane .cm-editor {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* CodeMirror 自带 focus 态（.cm-focused）的内部 outline 移除——编辑器焦点由
+ * 光标（.cm-cursor）呈现（编辑器专属美学，Notion 式无容器焦点环），不套用
+ * accent outline 焦点环约定。 */
+.editor-pane .cm-editor.cm-focused {
+  outline: none;
+}
+
+.editor-pane .cm-scroller {
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Microsoft YaHei",
+    monospace;
+  font-size: 14px;
+  line-height: 1.7;
+  overflow: auto;
+}
+
+.editor-pane .cm-content {
+  padding: 8px 0;
+}
+
+/* 光标跟随主题（dark 下 oneDark 已处理，浅色显式指定） */
+.editor-pane .cm-editor .cm-cursor {
+  border-left-color: var(--fg);
+}
+
+.editor-pane .cm-placeholder {
+  color: var(--muted);
+}
+
+/* 选中区：--selection-bg（notion-ui-restyle T7 语义 token：选中/激活行），
+ * 替换原 --accent-soft（T6 分工：accent-soft=静态装饰图标，selection-bg=选中态） */
+.editor-pane .cm-editor .cm-selectionBackground {
+  background: var(--selection-bg);
+}

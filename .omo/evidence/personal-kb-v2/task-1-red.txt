@@ -1,7 +1,0 @@
-vitest FAIL (failing-first red): Failed to resolve import "./App" from "src/App.test.tsx"
-
-Test Files  1 failed (1)
-     Tests  no tests (编译错误，模块未实现即红阶段)
-   Duration  601ms
-
-红阶段证据：App.tsx 尚不存在，冒烟测试以编译错误形式呈现（v1 learnings:125 合规）。
