@@ -1,4 +1,4 @@
-// personal-kb 应用库入口。
+// UshioNote 应用库入口。
 // 后续 todo（indexer/search/ai/backup...）在此注册 command 与模块。
 pub mod ai;
 pub mod backup;

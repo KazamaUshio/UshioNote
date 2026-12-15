@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "personal-kb",
+  "productName": "UshioNote",
   "version": "0.1.0",
-  "identifier": "com.personal.kb",
+  "identifier": "com.kazamaushio.ushionote",
   "build": {
     "beforeDevCommand": "npm.cmd run dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -12,7 +12,7 @@
   "app": {
     "windows": [
       {
-        "title": "个人知识库",
+        "title": "UshioNote",
         "width": 1200,
         "height": 800,
         "minWidth": 800,

@@ -5,8 +5,8 @@
 //!
 //! 每个测试使用独立随机临时目录，不触碰真实知识库。
 
-use personal_kb_lib::db::Db;
-use personal_kb_lib::indexer::{index_all, index_file};
+use ushionote_lib::db::Db;
+use ushionote_lib::indexer::{index_all, index_file};
 use std::path::{Path, PathBuf};
 
 /// 独立的临时知识库根（预创建目录——夹具 md 直接写进去）。

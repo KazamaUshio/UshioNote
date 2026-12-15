@@ -8,8 +8,8 @@
 //!
 //! PERSONAL_KB_ROOT 是进程级全局——本二进制内串行化（ENV_LOCK），与 lib 单测互不干扰。
 
-use personal_kb_lib::commands::{create_note, list_providers, summarize_stream, StreamEvent};
-use personal_kb_lib::db::Db;
+use ushionote_lib::commands::{create_note, list_providers, summarize_stream, StreamEvent};
+use ushionote_lib::db::Db;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use tauri::ipc::{Channel, InvokeResponseBody};

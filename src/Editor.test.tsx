@@ -108,7 +108,7 @@ async function openNote(path: string) {
 beforeEach(() => {
   // store 是模块级单例（v1 learnings:154 主题陷阱同款）——每测试复位
   useNoteStore.getState().reset();
-  localStorage.setItem("personal-kb-theme", "dark");
+  localStorage.setItem("ushionote-theme", "dark");
 });
 
 afterEach(() => {

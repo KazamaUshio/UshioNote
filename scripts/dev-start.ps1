@@ -1,13 +1,13 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  personal-kb 研发调试一键启动：环境准备 -> 清理残留 -> 预构建 cargo -> tauri dev
+  UshioNote 研发调试一键启动：环境准备 -> 清理残留 -> 预构建 cargo -> tauri dev
   （Vite :1420 + Rust 热重载 + 应用窗口弹出）。
 
 .DESCRIPTION
   流程：
     1) 设置 dev-deps 环境（RUSTUP_HOME / CARGO_HOME / RUSTUP_TOOLCHAIN / node PATH）
-    2) 前置清理（调用 dev-stop.ps1 -Quiet）：释放端口 1420/9222、终止 personal-kb.exe、清本项目 node 残留
+    2) 前置清理（调用 dev-stop.ps1 -Quiet）：释放端口 1420/9222、终止 ushionote.exe、清本项目 node 残留
     3) 预构建 cargo（src-tauri），消除 tauri dev 期间重链接 DLL 触发 vite EBUSY 的竞态
     4) 启动 `npm.cmd run tauri dev`：
        - 默认在当前窗口运行，日志实时可见（Ctrl+C 停止）；
@@ -46,14 +46,14 @@ if ($env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -notmatch 'remote-debugging-port'
     $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
 }
 
-Write-Host "==> personal-kb 研发环境启动" -ForegroundColor Cyan
+Write-Host "==> UshioNote 研发环境启动" -ForegroundColor Cyan
 Write-Host "    项目根: $ProjectRoot" -ForegroundColor DarkGray
 if ($env:PERSONAL_KB_ROOT) {
     Write-Host "    知识库: $env:PERSONAL_KB_ROOT (PERSONAL_KB_ROOT 覆盖)" -ForegroundColor DarkGray
 }
 
 # ---------- 1) 前置清理（避免端口占用 / 残留 exe 锁 DLL） ----------
-Write-Host "==> [1/4] 清理残留（端口 1420/9222 + personal-kb.exe + 本项目 node）..." -ForegroundColor Yellow
+Write-Host "==> [1/4] 清理残留（端口 1420/9222 + ushionote.exe + 本项目 node）..." -ForegroundColor Yellow
 $stopScript = Join-Path $ScriptDir "dev-stop.ps1"
 if (Test-Path $stopScript) {
     & $stopScript -Quiet

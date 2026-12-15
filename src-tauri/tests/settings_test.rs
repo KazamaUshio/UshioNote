@@ -9,8 +9,8 @@
 //!
 //! PERSONAL_KB_ROOT 是进程级全局——本二进制内串行化（ENV_LOCK），与 lib 单测互不干扰。
 
-use personal_kb_lib::commands::{delete_provider, get_kb_configured, rebuild_watcher, save_provider};
-use personal_kb_lib::db::Db;
+use ushionote_lib::commands::{delete_provider, get_kb_configured, rebuild_watcher, save_provider};
+use ushionote_lib::db::Db;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -187,7 +187,7 @@ fn rebuild_watcher_rebuilds_db_and_index_at_new_root() {
     assert!(root.join(".kb/index.db").is_file(), "新根应建成 .kb/index.db");
 
     // index_all 已执行：切换前存在的笔记可检索（全量重建）
-    let hits = personal_kb_lib::search::search(&db, "切换正文内容", None).expect("search ok");
+    let hits = ushionote_lib::search::search(&db, "切换正文内容", None).expect("search ok");
     assert!(
         hits.iter().any(|h| h.path == "切换前笔记.md"),
         "重启后应能检索到切换前笔记，实际: {:?}",

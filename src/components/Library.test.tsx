@@ -148,7 +148,7 @@ describe("tabs 与标签 chips", () => {
 });
 
 describe("卡片网格与排序", () => {
-  it("4 列表格渲染全部卡片（kicker / 标题 / 摘要 / PERSONAL-KB 编号 / 字数）", () => {
+  it("4 列表格渲染全部卡片（kicker / 标题 / 摘要 / USHIONOTE 编号 / 字数）", () => {
     renderLibrary();
     const cards = document.querySelectorAll(".card");
     expect(cards.length).toBe(3);
@@ -156,7 +156,7 @@ describe("卡片网格与排序", () => {
     expect(cards[0].textContent).toContain("方法论");
     expect(cards[0].textContent).toContain("知识管理方法论");
     expect(cards[0].textContent).toContain("信息不是知识");
-    expect(cards[0].textContent).toContain("PERSONAL-KB");
+    expect(cards[0].textContent).toContain("USHIONOTE");
     expect(cards[0].textContent).toContain("01");
     expect(cards[0].textContent).toContain("1,240 字");
     expect(cards[2].textContent).toContain("（暂无摘要）");

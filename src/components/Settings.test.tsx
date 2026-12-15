@@ -241,7 +241,7 @@ describe("Settings 主题（2 项：暗黑/明亮）", () => {
 
     fireEvent.click(lightBtn);
     expect(document.documentElement.dataset.theme).toBe("light");
-    expect(localStorage.getItem("personal-kb-theme")).toBe("light");
+    expect(localStorage.getItem("ushionote-theme")).toBe("light");
     expect((lightBtn as HTMLButtonElement).getAttribute("aria-pressed")).toBe("true");
     expect((darkBtn as HTMLButtonElement).getAttribute("aria-pressed")).toBe("false");
   });

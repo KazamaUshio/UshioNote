@@ -12,7 +12,9 @@
 export const THEMES = ["dark", "light"] as const;
 export type Theme = (typeof THEMES)[number];
 
-const STORAGE_KEY = "personal-kb-theme";
+const STORAGE_KEY = "ushionote-theme";
+/** 旧品牌键名：仅回退读取，setTheme 一律写新键。 */
+const LEGACY_STORAGE_KEY = "personal-kb-theme";
 const DEFAULT_THEME: Theme = "dark";
 
 export function isDarkTheme(theme: Theme): boolean {
@@ -26,7 +28,8 @@ function isTheme(v: string | null): v is Theme {
 /** 读持久化主题；localStorage 不可用（隐私模式）或值非法时返回 null */
 function readStoredTheme(): Theme | null {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw =
+      localStorage.getItem(STORAGE_KEY) ?? localStorage.getItem(LEGACY_STORAGE_KEY);
     return isTheme(raw) ? raw : null;
   } catch {
     return null; // 隐私模式：storage 访问抛错 → 回退默认

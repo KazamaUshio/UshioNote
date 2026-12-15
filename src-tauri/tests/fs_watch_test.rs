@@ -9,8 +9,8 @@
 //! - 自保存去重：`record_last_write` 后同路径 Modify 2s 内不置"需重载"
 //! - 外部修改当前打开文件 → `note_externally_modified` 置"需重载"，ack 清除
 
-use personal_kb_lib::db::Db;
-use personal_kb_lib::fs_watch::FsWatcher;
+use ushionote_lib::db::Db;
+use ushionote_lib::fs_watch::FsWatcher;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};

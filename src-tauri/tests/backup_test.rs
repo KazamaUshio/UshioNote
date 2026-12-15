@@ -8,9 +8,9 @@
 //!
 //! 每个测试使用独立随机临时目录，不触碰真实知识库。
 
-use personal_kb_lib::backup::{backup_kb, rebuild_index};
-use personal_kb_lib::db::Db;
-use personal_kb_lib::indexer::index_all;
+use ushionote_lib::backup::{backup_kb, rebuild_index};
+use ushionote_lib::db::Db;
+use ushionote_lib::indexer::index_all;
 use rusqlite::Connection;
 use std::path::{Path, PathBuf};
 
@@ -135,7 +135,7 @@ fn backup_to_temp_dir_has_all_md_and_valid_db() {
         info_file["timestamp"].as_str().unwrap().ends_with('Z'),
         "时间戳应为 RFC3339 Z: {info_file}"
     );
-    let parsed: personal_kb_lib::backup::BackupInfo =
+    let parsed: ushionote_lib::backup::BackupInfo =
         serde_json::from_value(info_file).expect("backup-info 可反序列化");
     assert_eq!(parsed, info, "返回值应与文件内容一致");
 

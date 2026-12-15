@@ -7,7 +7,7 @@ import { render, screen } from "@testing-library/react";
 import { THEMES, getTheme, setTheme, isDarkTheme } from "./theme";
 import App from "../App";
 
-const STORAGE_KEY = "personal-kb-theme";
+const STORAGE_KEY = "ushionote-theme";
 
 describe("THEMES 契约", () => {
   it("THEMES 恰为 ['dark','light']（本计划仅两套）", () => {
@@ -27,6 +27,11 @@ describe("getTheme/setTheme", () => {
 
   it("默认（无持久化）为 dark", () => {
     expect(getTheme()).toBe("dark");
+  });
+
+  it("旧键 personal-kb-theme 仍可读取（改名兼容）", () => {
+    localStorage.setItem("personal-kb-theme", "light");
+    expect(getTheme()).toBe("light");
   });
 
   it("setTheme 切换后 data-theme 正确变化且 localStorage 持久化", () => {

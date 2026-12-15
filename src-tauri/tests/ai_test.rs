@@ -6,8 +6,8 @@
 //!
 //! 每个测试使用独立临时目录，不触碰真实知识库。
 
-use personal_kb_lib::ai::{self, AiClient, ChatMessage};
-use personal_kb_lib::db::Db;
+use ushionote_lib::ai::{self, AiClient, ChatMessage};
+use ushionote_lib::db::Db;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use wiremock::matchers::{method, path};

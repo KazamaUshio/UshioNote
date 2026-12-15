@@ -1,13 +1,13 @@
 ﻿#Requires -Version 5.1
 <#
 .SYNOPSIS
-  personal-kb 研发调试一键关闭：释放端口 1420/9222、终止 personal-kb.exe、
+  UshioNote 研发调试一键关闭：释放端口 1420/9222、终止 ushionote.exe、
   清理本项目残留的 node/vite 进程。
 
 .DESCRIPTION
   清理顺序：
     1) 端口 1420（Vite）/ 9222（WebView2 CDP）上的进程 -> 按 PID taskkill /T 级联终止
-    2) personal-kb.exe（Tauri WebView2 应用）
+    2) ushionote.exe（Tauri WebView2 应用）
     3) 本项目相关 node.exe（按命令行包含项目根目录精确过滤，不误杀其他项目的 node）
   之后复查端口是否已释放。
   可被 dev-start.ps1 以 -Quiet 调用，作为启动前的前置清理。
@@ -26,7 +26,7 @@ $ScriptDir   = Split-Path -Parent $MyInvocation.MyCommand.Path
 $ProjectRoot = Split-Path -Parent $ScriptDir   # scripts/ 的父目录 = 项目根
 
 if (-not $Quiet) {
-    Write-Host "==> 关闭 personal-kb 研发环境" -ForegroundColor Cyan
+    Write-Host "==> 关闭 UshioNote 研发环境" -ForegroundColor Cyan
     Write-Host "    项目根: $ProjectRoot" -ForegroundColor DarkGray
 }
 
@@ -79,12 +79,12 @@ foreach ($port in @(1420, 9222)) {
     }
 }
 
-# ---------- 2) personal-kb.exe ----------
-$kbProcs = @(Get-Process -Name 'personal-kb' -ErrorAction SilentlyContinue)
+# ---------- 2) ushionote.exe ----------
+$kbProcs = @(Get-Process -Name 'ushionote' -ErrorAction SilentlyContinue)
 if ($kbProcs.Count -eq 0) {
-    if (-not $Quiet) { Write-Host "    personal-kb.exe 未运行" -ForegroundColor DarkGray }
+    if (-not $Quiet) { Write-Host "    ushionote.exe 未运行" -ForegroundColor DarkGray }
 } else {
-    foreach ($p in $kbProcs) { Kill-PidTree $p.Id 'personal-kb.exe' }
+    foreach ($p in $kbProcs) { Kill-PidTree $p.Id 'ushionote.exe' }
 }
 
 # ---------- 3) 本项目 node/vite 残留（命令行含项目根目录） ----------
@@ -115,7 +115,7 @@ if (-not $Quiet) {
         Write-Host "[清理完成] 已终止：" -ForegroundColor Green
         foreach ($c in $script:Cleaned) { Write-Host "  - $c" -ForegroundColor Green }
     } else {
-        Write-Host "[清理完成] 无残留（端口 1420/9222 空闲、无 personal-kb.exe、无本项目 node）" -ForegroundColor Green
+        Write-Host "[清理完成] 无残留（端口 1420/9222 空闲、无 ushionote.exe、无本项目 node）" -ForegroundColor Green
     }
     if ($left.Count -gt 0) {
         Write-Host "!! 仍被占用：$($left -join '；')（可能为非本项目进程，请人工确认）" -ForegroundColor Red

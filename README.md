@@ -1,4 +1,4 @@
-# 个人知识库（personal-kb）
+# UshioNote
 
 本地 Markdown 知识库桌面应用：单栏编辑/阅读切换、AI 总结入库、中文全文搜索、思源黑体 + 单色 E-ink 配色双主题（markdown 内容彩色保留）。
 基于 Tauri 2 + React 19 + TypeScript + Vite。

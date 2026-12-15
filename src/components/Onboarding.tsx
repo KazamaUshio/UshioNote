@@ -63,7 +63,7 @@ function Onboarding({ onDone }: OnboardingProps) {
         <div className="onboarding-logo">
           <LogoIcon />
         </div>
-        <h1 className="onboarding-title">欢迎使用个人知识库</h1>
+        <h1 className="onboarding-title">欢迎使用 UshioNote</h1>
         <p className="onboarding-desc">
           选择一个文件夹作为你的知识库，笔记将以 Markdown 文件保存在其中。
         </p>

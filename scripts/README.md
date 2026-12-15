@@ -1,11 +1,11 @@
 # 研发调试脚本（scripts/）
 
-personal-kb 研发调试一键**启动 / 关闭**脚本（Windows PowerShell 5.1，双击或命令行均可运行）。
+UshioNote 研发调试一键**启动 / 关闭**脚本（Windows PowerShell 5.1，双击或命令行均可运行）。
 
 | 脚本 | 作用 |
 | --- | --- |
 | `dev-start.ps1` | 一键启动 `npm.cmd run tauri dev`（Vite 1420 + Rust 热重载 + 应用窗口弹出） |
-| `dev-stop.ps1` | 一键关闭（释放端口 1420/9222 + 杀 personal-kb.exe + 清本项目 node/vite 残留） |
+| `dev-stop.ps1` | 一键关闭（释放端口 1420/9222 + 杀 ushionote.exe + 清本项目 node/vite 残留） |
 
 ## 前置要求
 
@@ -25,7 +25,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev-start.ps1
 
 启动流程（自动完成）：
 
-1. **清理残留**：释放端口 1420/9222、终止 `personal-kb.exe`、清本项目 node/vite 残留
+1. **清理残留**：释放端口 1420/9222、终止 `ushionote.exe`、清本项目 node/vite 残留
 2. **预构建 cargo**（`src-tauri`）：避免 tauri dev 热重载重链接 DLL 时触发 Vite EBUSY 崩溃
 3. **启动 `npm.cmd run tauri dev`**：Vite 起在 `http://127.0.0.1:1420`，Rust 编译完成后弹出应用窗口
 
@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -File scripts\dev-stop.ps1
 清理内容：
 
 - **端口 1420**（Vite）/ **9222**（WebView2 CDP 调试口）上监听或连接的进程（`taskkill /T` 级联）
-- **personal-kb.exe**（Tauri 应用）
+- **ushionote.exe**（Tauri 应用）
 - **本项目相关的 node.exe**（按「命令行包含项目根目录」精确过滤，**不会误杀其他项目 / 其他终端的 node**）
 
 ## 查看日志

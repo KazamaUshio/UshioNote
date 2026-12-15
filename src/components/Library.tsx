@@ -279,7 +279,7 @@ function Library({
                       <div className="cover-title">{n.title}</div>
                       <div className="cover-excerpt">{n.excerpt || "（暂无摘要）"}</div>
                       <div className="cover-foot">
-                        <span>PERSONAL-KB</span>
+                        <span>USHIONOTE</span>
                         <span>{String(i + 1).padStart(2, "0")}</span>
                       </div>
                     </div>

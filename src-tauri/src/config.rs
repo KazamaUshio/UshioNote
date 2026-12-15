@@ -5,7 +5,7 @@
 //!
 //! 解析顺序固化（v1 已验证）：
 //! 1. `PERSONAL_KB_ROOT` 环境变量
-//! 2. `%APPDATA%/personal-kb/config.json` 的 `knowledge_base_path`
+//! 2. `%APPDATA%/ushionote/config.json` 的 `knowledge_base_path`（缺失时回退读取旧目录 `personal-kb`）
 //! 3. 默认：首个非系统盘固定盘 `{盘符}:\个人知识库`（GetDriveTypeW 过滤 DRIVE_FIXED），
 //!    无非 C 盘时回退 `<Documents>/个人知识库`
 //!
@@ -20,7 +20,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 /// 知识库目录名（恒为「个人知识库」）。
 pub const KB_DIR_NAME: &str = "个人知识库";
 /// %APPDATA% 下的应用配置目录名。
-pub const APP_DIR_NAME: &str = "personal-kb";
+pub const APP_DIR_NAME: &str = "ushionote";
+/// 旧品牌 personal-kb 的配置目录名（只读回退，避免改名后丢失知识库位置配置）。
+const LEGACY_APP_DIR_NAME: &str = "personal-kb";
 /// 配置文件文件名。
 pub const CONFIG_FILE_NAME: &str = "config.json";
 /// kb_root 环境变量名。
@@ -41,7 +43,7 @@ static CONFIG_DIR_OVERRIDE: Mutex<Option<PathBuf>> = Mutex::new(None);
 /// 重扫标记：set_kb_location 成功后置位，供启动流程/T5 watcher 接线消费（一次性）。
 static RESCAN_REQUESTED: AtomicBool = AtomicBool::new(false);
 
-/// 应用配置目录：`%APPDATA%/personal-kb`（Windows 上 dirs::config_dir 即 %APPDATA%）。
+/// 应用配置目录：`%APPDATA%/ushionote`（Windows 上 dirs::config_dir 即 %APPDATA%）。
 pub fn app_config_dir() -> PathBuf {
     if let Ok(guard) = CONFIG_DIR_OVERRIDE.lock() {
         if let Some(dir) = guard.as_ref() {
@@ -58,11 +60,30 @@ pub fn config_file_path() -> PathBuf {
     app_config_dir().join(CONFIG_FILE_NAME)
 }
 
+/// 读取旧品牌配置（personal-kb 目录）；测试 override 配置目录时不回落真实目录。
+fn read_legacy_config() -> Option<String> {
+    if CONFIG_DIR_OVERRIDE
+        .lock()
+        .ok()
+        .is_some_and(|guard| guard.is_some())
+    {
+        return None;
+    }
+    let legacy = dirs::config_dir()?
+        .join(LEGACY_APP_DIR_NAME)
+        .join(CONFIG_FILE_NAME);
+    std::fs::read_to_string(legacy).ok()
+}
+
 /// 读取应用级配置；文件缺失或损坏一律回退默认（不 panic、不阻断启动）。
+/// 新目录无配置时回退读取旧品牌 personal-kb 目录的 config.json（改名兼容）。
 pub fn load_config() -> Config {
     let raw = match std::fs::read_to_string(config_file_path()) {
         Ok(s) => s,
-        Err(_) => return Config::default(),
+        Err(_) => match read_legacy_config() {
+            Some(s) => s,
+            None => return Config::default(),
+        },
     };
     serde_json::from_str(&raw).unwrap_or_default()
 }

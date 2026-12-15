@@ -3,7 +3,7 @@
 //!
 //! 每个测试使用独立随机临时目录，不触碰真实知识库。
 
-use personal_kb_lib::db::{sql, Db};
+use ushionote_lib::db::{sql, Db};
 use std::path::{Path, PathBuf};
 
 /// 独立的临时知识库根（不预创建目录——Db::open 应自行建 `.kb/`）。
@@ -261,7 +261,7 @@ fn providers_seed_and_crud() {
 #[test]
 fn kb_root_global_roundtrip() {
     let root = temp_kb("global");
-    personal_kb_lib::db::set_kb_root(root.clone());
-    assert_eq!(personal_kb_lib::db::get_kb_root(), Some(root.clone()));
+    ushionote_lib::db::set_kb_root(root.clone());
+    assert_eq!(ushionote_lib::db::get_kb_root(), Some(root.clone()));
     let _ = std::fs::remove_dir_all(&root);
 }
