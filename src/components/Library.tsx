@@ -15,7 +15,7 @@ import {
   formatCnDateTime,
   formatRelativeDate,
   formatShortDateTime,
-  lastIndexedAt,
+  lastUpdatedAt,
   noteKicker,
   type LibraryNote,
   type LibraryTab,
@@ -84,7 +84,7 @@ function Library({
     setCopied(false);
   }, [selectedKey]);
 
-  const lastIndexed = formatCnDateTime(lastIndexedAt(notes));
+  const lastUpdated = formatCnDateTime(lastUpdatedAt(notes));
   const resume = notes.slice(0, 3);
 
   const handleRebuild = async () => {
@@ -121,7 +121,7 @@ function Library({
         <main className="library-main">
           <header className="page-head">
             <p className="page-sub">
-              {notes.length} 篇笔记 · {lastIndexed ? `上次索引 ${lastIndexed}` : "尚未索引"}
+              {notes.length} 篇笔记{lastUpdated ? ` · 最近更新 ${lastUpdated}` : ""}
             </p>
             <div className="head-actions">
               <button
@@ -276,7 +276,7 @@ function Library({
                   >
                     <div className="card-cover">
                       <div className="cover-kicker">{kicker}</div>
-                      <div className="cover-title">{n.title}</div>
+                      <div className="cover-title" title={n.title}>{n.title}</div>
                       <div className="cover-excerpt">{n.excerpt || "（暂无摘要）"}</div>
                       <div className="cover-foot">
                         <span>USHIONOTE</span>

@@ -41,6 +41,12 @@ describe("resolveNoteLink（预览相对链接 → 知识库内合法相对路�
     expect(resolveNoteLink("x.md", "#section")).toBeNull();
   });
 
+  it("跨文档锚点 note.md#section 去掉片段后打开目标文档；%23 编码 # 保留为文件名字符", () => {
+    expect(resolveNoteLink("x.md", "note.md#section")).toBe("note.md");
+    expect(resolveNoteLink("articles/x.md", "../README.md#概览")).toBe("README.md");
+    expect(resolveNoteLink("x.md", "a%23b.md")).toBe("a#b.md");
+  });
+
   it("scheme 白名单：mailto: / data: → null（Oracle F9）", () => {
     expect(resolveNoteLink("x.md", "mailto:x")).toBeNull();
     expect(resolveNoteLink("x.md", "data:image/png")).toBeNull();

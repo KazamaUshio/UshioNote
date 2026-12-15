@@ -31,13 +31,15 @@ export interface PreviewProps {
   content: string;
   /** [[轻链接]] 已知标题集（缺省空集 → 全部断链渲染） */
   knownTitles?: ReadonlySet<string>;
+  /** [[轻链接]] 标题 → 笔记路径映射（点击 .kb-link 时打开对应笔记） */
+  notePaths?: ReadonlyMap<string, string>;
   /** 当前笔记相对路径（相对链接的基准目录；App 从 useNoteStore(s=>s.path) 传） */
   notePath?: string;
   /** 打开知识库笔记（App 传 store openNote） */
   onOpenNote?: (path: string) => void;
 }
 
-function Preview({ content, knownTitles, notePath, onOpenNote }: PreviewProps) {
+function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: PreviewProps) {
   // T5（fix-ai-title-and-images）：图片 post-process 从 useMemo 迁到 useEffect + state——
   // asset protocol scope 空数组会拦截未授权文件（T2 已开 assetProtocol + read_kb_asset
   // 运行时授权），必须对每个本地图片先 invoke read_kb_asset 授权（返回**绝对路径**）
@@ -173,6 +175,17 @@ function Preview({ content, knownTitles, notePath, onOpenNote }: PreviewProps) {
     const t = e.target;
     const anchor = t instanceof Element ? t.closest("a") : null;
     if (!anchor) return;
+
+    // [[轻链接]]（无 href，data-title 标目标标题）→ 经标题→路径映射打开笔记
+    if (anchor.classList.contains("kb-link")) {
+      e.preventDefault();
+      const title = anchor.getAttribute("data-title");
+      if (!title || !onOpenNote) return;
+      const target = notePaths?.get(title);
+      if (target) onOpenNote(target);
+      return;
+    }
+
     const href = anchor.getAttribute("href");
     if (!href) return;
 

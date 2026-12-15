@@ -139,6 +139,8 @@ export default function CommandPalette({
     if (!open) return;
     let cancelled = false;
     const q = query.trim();
+    // 清空上一轮笔记结果：避免新查询尚未返回时 Enter 误打开旧结果
+    setNotes([]);
     if (q) {
       invoke<SearchHit[]>("search", { query: q, tagFilter: null })
         .then((hits) => {
@@ -147,8 +149,6 @@ export default function CommandPalette({
         .catch(() => {
           if (!cancelled) setNotes([]);
         });
-    } else {
-      setNotes([]);
     }
     invoke<TreeNode[]>("list_tree")
       .then((tree) => {

@@ -156,7 +156,7 @@ describe("App 集成：引导状态机（get_kb_configured）", () => {
     // 引导页出现
     expect(await screen.findByText(/欢迎使用/)).toBeTruthy();
     // 主界面不渲染
-    expect(screen.queryByText(/篇笔记 · /)).toBeNull();
+    expect(screen.queryByText(/^\d+ 篇笔记/)).toBeNull();
     // 等建议位置加载完成再点（避免 suggested 为空串）
     await screen.findByText(DEFAULT_LOCATION);
 
@@ -164,8 +164,11 @@ describe("App 集成：引导状态机（get_kb_configured）", () => {
     await waitFor(() => {
       expect(captured.setKbLocation).toEqual({ path: DEFAULT_LOCATION });
     });
-    // onDone → 主界面（文档库）
-    expect(await screen.findByText(/篇笔记 · /)).toBeTruthy();
+    // onDone → 主界面（文档库）并重新触发 list_library 拉取
+    expect(await screen.findByText(/^\d+ 篇笔记/)).toBeTruthy();
+    await waitFor(() =>
+      expect(captured.calls.filter((c) => c === "list_library").length).toBeGreaterThanOrEqual(2),
+    );
     expect(screen.queryByText(/欢迎使用/)).toBeNull();
   });
 
@@ -173,7 +176,7 @@ describe("App 集成：引导状态机（get_kb_configured）", () => {
     const captured = freshCaptured();
     setupMock(captured, true);
     render(<App />);
-    expect(await screen.findByText(/篇笔记 · /)).toBeTruthy();
+    expect(await screen.findByText(/^\d+ 篇笔记/)).toBeTruthy();
     expect(screen.queryByText(/欢迎使用/)).toBeNull();
   });
 
@@ -186,7 +189,7 @@ describe("App 集成：引导状态机（get_kb_configured）", () => {
     });
     render(<App />);
     // 主界面照常渲染，不卡死在引导页
-    expect(await screen.findByText(/篇笔记 · /)).toBeTruthy();
+    expect(await screen.findByText(/^\d+ 篇笔记/)).toBeTruthy();
     expect(screen.queryByText(/欢迎使用/)).toBeNull();
   });
 });

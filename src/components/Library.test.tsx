@@ -66,8 +66,9 @@ describe("文档库工具栏与继续写", () => {
   it("渲染统计 / 重建索引 / 新建笔记（无大标题 h1）", () => {
     const props = renderLibrary();
     expect(document.querySelector(".library h1")).toBeNull();
-    expect(screen.getByText(/3 篇笔记/)).toBeTruthy();
-    expect(screen.getByText(/上次索引/)).toBeTruthy();
+    const sub = document.querySelector(".library .page-sub")?.textContent ?? "";
+    expect(sub).toContain("3 篇笔记");
+    expect(sub).toContain("最近更新");
     fireEvent.click(screen.getByRole("button", { name: "新建笔记" }));
     expect(props.onNewNote).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole("button", { name: /重建索引/ }));

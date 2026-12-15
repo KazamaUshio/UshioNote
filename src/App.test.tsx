@@ -1,7 +1,7 @@
 // 应用外壳测试（设计 D · 中性灰 Notion 书库）：
 // 侧栏 / 顶栏面包屑 / 书库总览 + 详情 / AI 面板 / 布局 CSS 锚点 / knownTitles。
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
-import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { mockIPC } from "@tauri-apps/api/mocks";
 import { invoke } from "@tauri-apps/api/core";
 import App from "./App";
@@ -116,7 +116,7 @@ describe("文档库总览（默认视图）与 CSS 锚点", () => {
     render(<App />);
     expect(document.querySelector(".library")).toBeTruthy();
     expect(document.querySelector(".library h1")).toBeNull();
-    expect(screen.getByText(/篇笔记 · /)).toBeTruthy();
+    expect(document.querySelector(".library .page-sub")?.textContent).toContain("篇笔记");
     expect(screen.getByText("文档库还是空的")).toBeTruthy();
     expect(screen.getByRole("button", { name: "新建笔记" })).toBeTruthy();
     expect(screen.queryByText("选择或新建一篇笔记")).toBeNull();
@@ -196,6 +196,90 @@ describe("文档库 → 打开笔记 → 返回文档库 集成", () => {
     // 点「文档库」面包屑返回文档库（reset store → path null → 刷新文档库）
     fireEvent.click(screen.getByRole("button", { name: "文档库" }));
     await waitFor(() => expect(document.querySelector(".library")).toBeTruthy());
+  });
+});
+
+describe("交互修复（未保存保护 / 命令面板 / 新建即编辑）", () => {
+  function mockOneNote(extra?: (cmd: string) => unknown) {
+    mockIPC((cmd) => {
+      const handled = extra?.(cmd);
+      if (handled !== undefined) return handled;
+      if (cmd === "get_kb_configured") return true;
+      if (cmd === "list_library") return [NOTE_A];
+      if (cmd === "list_tree") {
+        return [
+          { name: "知识管理", title: NOTE_A.title, path: NOTE_A.path, kind: "note", children: [] },
+        ];
+      }
+      if (cmd === "list_notes") return [];
+      if (cmd === "read_note") {
+        return {
+          content: "## 正文\n\n内容",
+          created: NOTE_A.created,
+          updated: NOTE_A.updated,
+        };
+      }
+      if (cmd === "note_externally_modified") return false;
+      throw new Error(`未打桩的命令: ${cmd}`);
+    });
+  }
+
+  it("有未保存修改时返回文档库弹确认：取消留在编辑页，确认才离开", async () => {
+    mockOneNote();
+    render(<App />);
+    await screen.findByText(/1 篇笔记/);
+    fireEvent.click(screen.getByRole("button", { name: "打开笔记" }));
+    await waitFor(() => expect(useNoteStore.getState().path).toBe(NOTE_A.path));
+    act(() => {
+      useNoteStore.setState({ buffer: "未保存的修改" });
+    });
+
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+    try {
+      fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+      expect(confirmSpy).toHaveBeenCalledTimes(1);
+      expect(document.querySelector(".editor-toolbar")).toBeTruthy();
+      expect(useNoteStore.getState().path).toBe(NOTE_A.path);
+
+      confirmSpy.mockReturnValue(true);
+      fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+      await waitFor(() => expect(document.querySelector(".library")).toBeTruthy());
+      expect(useNoteStore.getState().path).toBeNull();
+    } finally {
+      confirmSpy.mockRestore();
+    }
+  });
+
+  it("命令面板选中搜索到的笔记 → 真正打开该笔记（App 接线 onOpenNote）", async () => {
+    mockOneNote((cmd) => {
+      if (cmd === "search") {
+        return [{ id: 1, title: "方案笔记", path: "工作/方案.md", snippet: "片段" }];
+      }
+      if (cmd === "list_library") return [];
+      if (cmd === "list_tree") return [];
+      return undefined;
+    });
+    render(<App />);
+    fireEvent.keyDown(window, { key: "k", ctrlKey: true });
+    const input = await screen.findByPlaceholderText("搜索笔记、文件夹或执行命令…");
+    fireEvent.change(input, { target: { value: "方案" } });
+    await screen.findByText("方案笔记");
+    fireEvent.keyDown(input, { key: "Enter" });
+    await waitFor(() => expect(useNoteStore.getState().path).toBe("工作/方案.md"));
+    expect(document.querySelector(".editor-toolbar")).toBeTruthy();
+  });
+
+  it("新建笔记后直接进入编辑模式（而非空白预览）", async () => {
+    mockOneNote((cmd) => {
+      if (cmd === "create_note") return "未命名笔记.md";
+      if (cmd === "list_library") return [];
+      if (cmd === "list_tree") return [];
+      return undefined;
+    });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "新建笔记" }));
+    await waitFor(() => expect(useNoteStore.getState().path).toBe("未命名笔记.md"));
+    expect(useNoteStore.getState().mode).toBe("edit");
   });
 });
 

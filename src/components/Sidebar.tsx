@@ -24,7 +24,7 @@ import {
 import {
   countTags,
   formatCnDateTime,
-  lastIndexedAt,
+  lastUpdatedAt,
   withinDays,
   type LibraryNote,
   type LibraryTab,
@@ -43,13 +43,18 @@ export interface TreeNode {
 export interface SidebarProps {
   /** 侧栏可见（隐藏时 aria-hidden，避免折叠后仍可访问） */
   visible?: boolean;
-  /** 全部笔记（list_library 数据，用于计数 / 标签 / 上次索引） */
+  /** 全部笔记（list_library 数据，用于计数 / 标签 / 最近更新） */
   notes: LibraryNote[];
   /** 当前打开的笔记路径（文件树高亮） */
   currentPath: string | null;
   /** 书库当前 tab / 标签（导航高亮） */
   libTab: LibraryTab;
   libTag: string | null;
+  /** 外部数据变更计数（知识库切换/重建索引/AI 保存）→ 重新拉取文件树 */
+  refreshKey?: number;
+  /** 命令面板「文件夹」定位：展开祖先并滚动到该节点 */
+  revealPath?: string | null;
+  revealNonce?: number;
   onOpenNote: (path: string) => void;
   onGoLibrary: (tab: LibraryTab, tag: string | null) => void;
   onOpenPalette: () => void;
@@ -97,7 +102,9 @@ function renderNode(
         role="button"
         tabIndex={0}
         aria-label={node.name}
+        title={node.name}
         aria-current={active ? "page" : undefined}
+        data-path={node.path}
         onClick={() => onOpenNote(node.path)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -120,6 +127,8 @@ function renderNode(
         role="button"
         tabIndex={0}
         aria-expanded={open}
+        title={node.name}
+        data-path={node.path}
         onClick={() => onToggle(node.path)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
@@ -148,6 +157,9 @@ function Sidebar({
   currentPath,
   libTab,
   libTag,
+  refreshKey = 0,
+  revealPath = null,
+  revealNonce = 0,
   onOpenNote,
   onGoLibrary,
   onOpenPalette,
@@ -172,10 +184,33 @@ function Sidebar({
       .catch(() => setTree([]));
   }, []);
 
-  // 挂载 + 打开笔记变化（新建/切换）→ 刷新文件树
+  // 挂载 + 打开笔记变化（新建/切换）+ 外部数据版本变化 → 刷新文件树
   useEffect(() => {
     loadTree();
-  }, [loadTree, currentPath]);
+  }, [loadTree, currentPath, refreshKey]);
+
+  // 命令面板选文件夹 → 展开祖先路径并滚动到该节点
+  useEffect(() => {
+    if (!revealPath) return;
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      const segs = revealPath.split("/").filter(Boolean);
+      let acc = "";
+      for (const seg of segs) {
+        acc = acc ? `${acc}/${seg}` : seg;
+        next.add(acc);
+      }
+      return next;
+    });
+    const id = window.setTimeout(() => {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(".sidebar .tree-folder, .sidebar .tree-note"),
+      );
+      const target = nodes.find((el) => el.dataset.path === revealPath);
+      target?.scrollIntoView?.({ block: "nearest" });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [revealPath, revealNonce]);
 
   const toggleFolder = (path: string) => {
     setExpanded((prev) => {
@@ -193,10 +228,10 @@ function Sidebar({
   const total = notes.length > 0 ? notes.length : treeCount;
   const recentCount = notes.filter((n) => withinDays(n.updated, 7)).length;
   const tags = countTags(notes);
-  const indexedRaw = lastIndexedAt(notes);
-  const indexedLabel = indexedRaw ? formatCnDateTime(indexedRaw) : "";
+  const updatedRaw = lastUpdatedAt(notes);
+  const updatedLabel = updatedRaw ? formatCnDateTime(updatedRaw) : "";
 
-  const allActive = currentPath === null && libTag === null && libTab !== "7d";
+  const allActive = currentPath === null && libTag === null && libTab === "all";
   const recentActive = currentPath === null && libTag === null && libTab === "7d";
 
   return (
@@ -278,7 +313,7 @@ function Sidebar({
           <span>本地 Markdown</span>
         </div>
         <div className="status-sub">
-          {indexedLabel ? `上次索引 ${indexedLabel}` : "尚未索引"}
+          {updatedLabel ? `最近更新 ${updatedLabel}` : "暂无更新记录"}
         </div>
         <button type="button" className="side-foot-btn" onClick={onOpenSettings}>
           <SettingsIcon />

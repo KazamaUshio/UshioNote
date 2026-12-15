@@ -35,6 +35,8 @@ interface MockCtx {
   created: string;
   updated: string;
   saveCalls: { path: string; content: string }[];
+  /** 模拟保存失败（非空时 save_note 拒绝） */
+  saveError?: string;
   externalModified: boolean;
   ackPaths: string[];
 }
@@ -48,6 +50,9 @@ function setupMock(ctx: MockCtx) {
     if (cmd === "save_note") {
       const call = { path: String(args.path), content: String(args.content) };
       ctx.saveCalls.push(call);
+      if (ctx.saveError) {
+        throw new Error(ctx.saveError);
+      }
       const final = rustLikeSave(call.content, call.path);
       ctx.disk = final;
       return final;
@@ -206,6 +211,23 @@ describe("Ctrl+S 唯一写盘路径 + frontmatter 补齐（双评审 I-2）", ()
     expect(cursorHead()).toBe(headBefore); // 光标保留
     expect(screen.queryByText("未保存")).toBeNull(); // 不脏
     expect(document.querySelector(".editor-dirty-dot")).toBeNull();
+  });
+});
+
+describe("保存失败反馈", () => {
+  it("save_note 失败 → 错误提示条（role=alert）可关闭，修改保持未保存", async () => {
+    const ctx: MockCtx = { ...mockCtx("# 内容"), saveError: "磁盘已满" };
+    setupMock(ctx);
+    render(<App />);
+    await openNote("失败.md");
+    typeAtEnd("\n改动");
+    fireEvent.keyDown(window, { key: "s", ctrlKey: true });
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent).toContain("磁盘已满");
+    expect(useNoteStore.getState().buffer).toContain("改动");
+    expect(useNoteStore.getState().savedContent).not.toContain("改动");
+    fireEvent.click(screen.getByRole("button", { name: "关闭提示" }));
+    await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 });
 

@@ -269,6 +269,44 @@ describe("AiDock 流式累积 + 预览", () => {
   });
 });
 
+describe("AiDock 交互修复（完成后可再次总结 / 保存回调）", () => {
+  it("done 状态仍可点击开始总结重新生成；保存成功回调 onNoteSaved(path)", async () => {
+    const captured: Captured = {
+      summarizeArgs: null,
+      createNoteArgs: null,
+      resolveStream: null,
+      rejectStream: null,
+    };
+    setupMock(captured);
+    const onNoteSaved = vi.fn();
+    renderDock({ onNoteSaved });
+    await waitProviders();
+
+    const input = screen.getByPlaceholderText(/把对话、文章粘贴到这里/);
+    fireEvent.change(input, { target: { value: "第一段素材" } });
+    fireEvent.click(screen.getByRole("button", { name: "开始总结" }));
+    const ch = captured.summarizeArgs!.channel;
+    pushToken(ch, 0, GEN_MD);
+    finishStream(ch, 1);
+    await act(async () => {
+      captured.resolveStream!();
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "保存为笔记" }));
+    await waitFor(() => {
+      expect(onNoteSaved).toHaveBeenCalledWith("学习/知识管理方法论.md");
+    });
+
+    // 完成后发送按钮不再永久禁用：修改输入可再次总结
+    const send = screen.getByRole("button", { name: "开始总结" }) as HTMLButtonElement;
+    expect(send.disabled).toBe(false);
+    fireEvent.click(send);
+    await waitFor(() => {
+      expect(captured.summarizeArgs!.rawText).toBe("第一段素材");
+    });
+  });
+});
+
 describe("AiDock 保存入库（R2 NEW-5）", () => {
   it("保存调 create_note(dir, title, content=生成md)：title 取 frontmatter，content 含完整生成 md", async () => {
     const captured: Captured = {

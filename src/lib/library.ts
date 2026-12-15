@@ -73,7 +73,7 @@ export function formatShortDateTime(iso: string): string {
   return `${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
-/** 中文日期时间：12 月 14 日 12:04（上次索引用） */
+/** 中文日期时间：12 月 14 日 12:04（最近更新用） */
 export function formatCnDateTime(iso: string): string {
   const d = parseDate(iso);
   if (!d) return "";
@@ -88,16 +88,21 @@ export function noteKicker(note: Pick<LibraryNote, "tags">): string {
 
 /** 派生 [[轻链接]] 已知标题集（按 title，缺省回退 name，空串忽略） */
 export function knownTitleSet(notes: LibraryNote[]): ReadonlySet<string> {
-  const set = new Set<string>();
-  for (const n of notes) {
-    const t = n.title.trim() || n.name.trim();
-    if (t) set.add(t);
-  }
-  return set;
+  return new Set(knownLinkMap(notes).keys());
 }
 
-/** 最近索引时间：取全部笔记 updated 的最大值（RFC3339），无笔记返回 "" */
-export function lastIndexedAt(notes: LibraryNote[]): string {
+/** 派生 [[轻链接]] 标题 → 笔记路径映射（title 缺省回退 name；同名取最新一篇） */
+export function knownLinkMap(notes: LibraryNote[]): ReadonlyMap<string, string> {
+  const map = new Map<string, string>();
+  for (const n of notes) {
+    const t = n.title.trim() || n.name.trim();
+    if (t && !map.has(t)) map.set(t, n.path);
+  }
+  return map;
+}
+
+/** 最近更新时间：取全部笔记 updated 的最大值（RFC3339），无笔记返回 "" */
+export function lastUpdatedAt(notes: LibraryNote[]): string {
   let best = "";
   let bestTime = -Infinity;
   for (const n of notes) {

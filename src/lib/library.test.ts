@@ -7,8 +7,9 @@ import {
   formatCnDateTime,
   formatRelativeDate,
   formatShortDateTime,
+  knownLinkMap,
   knownTitleSet,
-  lastIndexedAt,
+  lastUpdatedAt,
   noteKicker,
   withinDays,
   type LibraryNote,
@@ -70,7 +71,7 @@ describe("library 日期格式化", () => {
     expect(formatCnDateTime("bad")).toBe("");
   });
 
-  it("noteKicker / knownTitleSet / lastIndexedAt", () => {
+  it("noteKicker / knownTitleSet / knownLinkMap / lastUpdatedAt", () => {
     expect(noteKicker(note({ tags: ["方法论", "卡片"] }))).toBe("方法论");
     expect(noteKicker(note({ tags: [] }))).toBe("未分类");
 
@@ -85,9 +86,20 @@ describe("library 日期格式化", () => {
     expect(titles.has("c")).toBe(true);
     expect(titles.size).toBe(3);
 
-    expect(lastIndexedAt([])).toBe("");
+    // 标题 → 路径映射（供 [[轻链接]] 点击打开）；同名取先出现的（列表按更新降序）
+    const links = knownLinkMap(notes);
+    expect(links.get("卡片笔记法")).toBe("a.md");
+    expect(links.get("b")).toBe("b.md");
+    expect(links.get("c")).toBe("c.md");
+    const dup = knownLinkMap([
+      note({ path: "new.md", title: "同名", updated: "2026-08-26T04:00:00Z" }),
+      note({ path: "old.md", title: "同名", updated: "2026-08-01T04:00:00Z" }),
+    ]);
+    expect(dup.get("同名")).toBe("new.md");
+
+    expect(lastUpdatedAt([])).toBe("");
     expect(
-      lastIndexedAt([
+      lastUpdatedAt([
         note({ path: "a.md", updated: "2026-08-20T04:00:00Z" }),
         note({ path: "b.md", updated: "2026-08-26T04:00:00Z" }),
         note({ path: "c.md", updated: "not-a-date" }),

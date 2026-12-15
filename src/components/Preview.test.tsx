@@ -7,7 +7,7 @@
 //          DOM，旧观察器持有的 heading 节点脱离文档（stale target）。修复：观察器依赖
 //          [content, activeId]，每次 activeId 变化重建并重查当前 heading。断言后续回调
 //          仍能更新 active（不卡死在首节）。
-import { act, cleanup, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mockConvertFileSrc, mockIPC } from "@tauri-apps/api/mocks";
 import Preview from "./Preview";
@@ -123,6 +123,44 @@ describe("Preview TOC 滚动高亮", () => {
     obs = MockIntersectionObserver.instances.at(-1)!;
     act(() => obs.fire([newHeadings[3], newHeadings[4]]));
     expect(activeText()).toBe("第五节");
+  });
+});
+
+describe("Preview [[轻链接]] 点击打开笔记", () => {
+  it("点击已解析的 [[标题]] → onOpenNote(映射路径)；断链点击 no-op", () => {
+    const onOpenNote = vi.fn();
+    render(
+      <Preview
+        content={"[[目标笔记]] 与 [[断链笔记]]"}
+        knownTitles={new Set(["目标笔记"])}
+        notePaths={new Map([["目标笔记", "目录/目标笔记.md"]])}
+        notePath="当前.md"
+        onOpenNote={onOpenNote}
+      />,
+    );
+    const link = document.querySelector("a.kb-link")!;
+    expect(link).toBeTruthy();
+    fireEvent.click(link);
+    expect(onOpenNote).toHaveBeenCalledTimes(1);
+    expect(onOpenNote).toHaveBeenCalledWith("目录/目标笔记.md");
+
+    const broken = document.querySelector(".kb-link-broken")!;
+    fireEvent.click(broken);
+    expect(onOpenNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("缺少 notePaths 映射时点击不抛错（no-op）", () => {
+    const onOpenNote = vi.fn();
+    render(
+      <Preview
+        content={"[[目标笔记]]"}
+        knownTitles={new Set(["目标笔记"])}
+        notePath="当前.md"
+        onOpenNote={onOpenNote}
+      />,
+    );
+    fireEvent.click(document.querySelector("a.kb-link")!);
+    expect(onOpenNote).not.toHaveBeenCalled();
   });
 });
 

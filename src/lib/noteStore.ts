@@ -48,8 +48,12 @@ interface NoteState {
   saveNote: () => Promise<void>;
   checkExternalMods: () => Promise<void>;
   reloadFromDisk: () => Promise<void>;
+  clearError: () => void;
   reset: () => void;
 }
+
+/** 打开笔记请求序号：快速连续点击时只采纳最后一次 openNote 的结果（防旧请求回写覆盖） */
+let openSeq = 0;
 
 const initialState = {
   path: null,
@@ -70,9 +74,11 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
 
   /** 打开笔记：read_note → buffer/savedContent/created/updated；清重载标志 */
   openNote: async (path) => {
+    const seq = ++openSeq;
     set({ opening: true, error: null });
     try {
       const meta = await invoke<NoteMeta>("read_note", { path });
+      if (seq !== openSeq) return; // 已被更晚的打开/重置取代
       set({
         path,
         buffer: meta.content,
@@ -87,6 +93,7 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
         opening: false,
       });
     } catch (e) {
+      if (seq !== openSeq) return;
       set({ opening: false, error: String(e) });
     }
   },
@@ -129,7 +136,12 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
     const { path, buffer, savedContent, lastSaveAt } = get();
     if (!path) return;
     if (Date.now() - lastSaveAt < SELF_WRITE_WINDOW_MS) return;
-    const modified = await invoke<boolean>("note_externally_modified", { path });
+    let modified = false;
+    try {
+      modified = await invoke<boolean>("note_externally_modified", { path });
+    } catch {
+      return; // 轮询瞬态失败：下轮重试，不打断编辑
+    }
     if (!modified) return;
     if (buffer !== savedContent) {
       set({ needsReload: true });
@@ -160,5 +172,10 @@ export const useNoteStore = create<NoteState>()((set, get) => ({
     }
   },
 
-  reset: () => set({ ...initialState }),
+  clearError: () => set({ error: null }),
+
+  reset: () => {
+    openSeq += 1; // 取消仍在途的 openNote 响应
+    set({ ...initialState });
+  },
 }));

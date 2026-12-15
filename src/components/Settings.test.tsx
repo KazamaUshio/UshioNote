@@ -305,6 +305,35 @@ describe("Settings 知识库位置（二次确认）", () => {
   });
 });
 
+describe("Settings 交互改进（Esc / 主题同步 / 索引重建回调）", () => {
+  it("Esc 关闭；主题切换回调 onThemeChanged；重建索引后回调 onIndexRebuilt", async () => {
+    const captured = freshCaptured();
+    setupMock(captured);
+    const onOpenChange = vi.fn();
+    const onThemeChanged = vi.fn();
+    const onIndexRebuilt = vi.fn();
+    render(
+      <Settings
+        open
+        onOpenChange={onOpenChange}
+        onKbChanged={vi.fn()}
+        onThemeChanged={onThemeChanged}
+        onIndexRebuilt={onIndexRebuilt}
+      />,
+    );
+    await screen.findByText("OpenCode Go");
+
+    fireEvent.click(screen.getByRole("button", { name: "明亮" }));
+    expect(onThemeChanged).toHaveBeenCalledWith("light");
+
+    fireEvent.click(screen.getByRole("button", { name: "重建索引" }));
+    await waitFor(() => expect(onIndexRebuilt).toHaveBeenCalledTimes(1));
+
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+});
+
 describe("Settings 备份简化入口 + 重建索引入口", () => {
   it("备份：选目标目录 → backup_kb(dest) → 完成文案", async () => {
     const captured = freshCaptured();

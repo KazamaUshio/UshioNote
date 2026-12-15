@@ -42,6 +42,10 @@ export interface AiDockProps {
   currentDir?: string;
   /** 打开设置页（无 API key 引导「去设置」按钮） */
   onOpenSettings?: () => void;
+  /** 保存为笔记成功后的回调（App 刷新文档库 / 文件树） */
+  onNoteSaved?: (path: string) => void;
+  /** 设置页刷新计数（设置关闭后重拉提供商列表，刚填的 API key 立即生效） */
+  providersVersion?: number;
 }
 
 type Phase = "idle" | "generating" | "done" | "error";
@@ -65,7 +69,14 @@ const CLOSE_SVG = (
   </svg>
 );
 
-export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings }: AiDockProps) {
+export default function AiDock({
+  open,
+  onOpenChange,
+  currentDir,
+  onOpenSettings,
+  onNoteSaved,
+  providersVersion = 0,
+}: AiDockProps) {
   const [providers, setProviders] = useState<AiProvider[]>([]);
   const [providerId, setProviderId] = useState<number | null>(null);
   const [rawText, setRawText] = useState("");
@@ -85,7 +96,7 @@ export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings 
 
   const provider = providers.find((p) => p.id === providerId) ?? null;
 
-  // 每次展开（open false→true）重拉提供商列表：设置页增改后重开面板即刷新（P2-3）
+  // 每次展开（open false→true）或设置页关闭后重拉提供商列表（P2-3）
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -93,7 +104,10 @@ export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings 
       .then((list) => {
         if (cancelled) return;
         setProviders(list);
-        setProviderId((prev) => prev ?? list[0]?.id ?? null);
+        // 原选中提供商已被删除时回退到列表第一项，避免停留在无效选择
+        setProviderId((prev) =>
+          prev !== null && list.some((p) => p.id === prev) ? prev : list[0]?.id ?? null,
+        );
       })
       .catch(() => {
         if (cancelled) return;
@@ -102,7 +116,7 @@ export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings 
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, providersVersion]);
 
   // 流式输出自动滚动：仅当用户已在底部附近（<40px）才跟随，避免强制拉底打断回看（P2-4）
   useEffect(() => {
@@ -112,9 +126,11 @@ export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings 
     }
   }, [streamText]);
 
-  // 生成中不可再触发新流（无取消/重生成按钮，Scope OUT）；错误后可重试（不发新请求前可改输入）
+  // 生成中不可再触发新流（无取消按钮，Scope OUT）；错误/完成后可改输入再次总结
   const canStart =
-    (phase === "idle" || phase === "error") && rawText.trim().length > 0 && provider !== null;
+    (phase === "idle" || phase === "error" || phase === "done") &&
+    rawText.trim().length > 0 &&
+    provider !== null;
 
   function start() {
     if (!canStart) return;
@@ -167,6 +183,7 @@ export default function AiDock({ open, onOpenChange, currentDir, onOpenSettings 
       .then((rel) => {
         if (!mountedRef.current) return;
         setSavedPath(rel);
+        onNoteSaved?.(rel);
       })
       .catch((e: unknown) => {
         if (!mountedRef.current) return;

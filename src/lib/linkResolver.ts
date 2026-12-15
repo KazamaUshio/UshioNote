@@ -62,7 +62,11 @@ export function resolveNoteLink(currentNotePath: string, href: string): string |
   // 锚点片段（#section）与任何 scheme: 前缀 → no-op（Oracle F9 白名单）
   if (raw.startsWith("#")) return null;
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(raw)) return null;
-  return normalizePathCore(currentNotePath, percentDecode(raw), true);
+  // 跨文档锚点（note.md#section）：去掉 # 片段后打开目标文档（解码前切分，
+  // 避免把文件名里合法的 %23 编码 # 误当片段）
+  const withoutFragment = raw.split("#")[0];
+  if (withoutFragment.length === 0) return null;
+  return normalizePathCore(currentNotePath, percentDecode(withoutFragment), true);
 }
 
 // 图片路径解析（fix-ai-title-and-images T3）：与 resolveNoteLink 同款归一

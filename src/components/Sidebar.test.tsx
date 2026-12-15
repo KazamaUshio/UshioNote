@@ -133,20 +133,20 @@ describe("文档库导航与标签", () => {
     expect(screen.getByRole("button", { name: /^标签 卡片/ }).className).toContain("active");
   });
 
-  it("底部状态：本地 Markdown + 上次索引 + 设置回调", () => {
+  it("底部状态：本地 Markdown + 最近更新 + 设置回调", () => {
     stubIPC();
     const props = renderSidebar();
     expect(screen.getByText("本地 Markdown")).toBeTruthy();
-    expect(screen.getByText(/上次索引/)).toBeTruthy();
+    expect(screen.getByText(/最近更新/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "设置" }));
     expect(props.onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it("空文档库：暂无标签 / 尚未索引", () => {
+  it("空文档库：暂无标签 / 暂无更新记录", () => {
     stubIPC([]);
     renderSidebar({ notes: [] });
     expect(screen.getByText("暂无标签")).toBeTruthy();
-    expect(screen.getByText("尚未索引")).toBeTruthy();
+    expect(screen.getByText("暂无更新记录")).toBeTruthy();
   });
 });
 
@@ -219,5 +219,29 @@ describe("侧栏文件树（list_tree）", () => {
     renderSidebar({ notes: [] });
     const all = screen.getByRole("button", { name: /全部笔记/ });
     await waitFor(() => expect(all.textContent).toContain("2"));
+  });
+
+  it("命令面板定位文件夹（revealPath）→ 展开折叠的祖先并滚动定位节点", async () => {
+    stubIPC();
+    const props: SidebarProps = {
+      notes: NOTES,
+      currentPath: null,
+      libTab: "all",
+      libTag: null,
+      onOpenNote: vi.fn(),
+      onGoLibrary: vi.fn(),
+      onOpenPalette: vi.fn(),
+      onOpenSettings: vi.fn(),
+    };
+    const { rerender } = render(<Sidebar {...props} revealPath={null} revealNonce={0} />);
+    await screen.findByText("卡片笔记");
+    fireEvent.click(screen.getByText("学习"));
+    expect(screen.queryByText("卡片笔记")).toBeNull();
+
+    rerender(
+      <Sidebar {...props} revealPath="学习/方法论/卡片笔记.md" revealNonce={1} />,
+    );
+    expect(await screen.findByText("卡片笔记")).toBeTruthy();
+    expect(document.querySelector('[data-path="学习/方法论/卡片笔记.md"]')).toBeTruthy();
   });
 });

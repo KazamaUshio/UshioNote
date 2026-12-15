@@ -108,7 +108,67 @@ fn count_words(body: &str) -> usize {
     body.chars().filter(|c| !c.is_whitespace()).count()
 }
 
-/// 摘要：取正文第一段可读文本，剥常见 markdown 标记，截断 max_chars（默认 90）。
+/// 解析 markdown 行内链接 `[text](url)`（chars[start] == '['）；返回 (链接文字, 结束下标)。
+/// 括号支持嵌套（如 URL 内括号）；不完整/非链接返回 None。
+fn parse_inline_link(chars: &[char], start: usize) -> Option<(String, usize)> {
+    let mut j = start + 1;
+    while j < chars.len() && chars[j] != ']' {
+        j += 1;
+    }
+    if j >= chars.len() || j + 1 >= chars.len() || chars[j + 1] != '(' {
+        return None;
+    }
+    let text: String = chars[start + 1..j].iter().collect();
+    let mut k = j + 2;
+    let mut depth = 1usize;
+    while k < chars.len() {
+        match chars[k] {
+            '(' => depth += 1,
+            ')' => {
+                depth -= 1;
+                if depth == 0 {
+                    return Some((text, k + 1));
+                }
+            }
+            _ => {}
+        }
+        k += 1;
+    }
+    None
+}
+
+/// 剥行内 markdown：图片 `![alt](url)` 整段去掉（避免摘要出现 `![images/x.jpg]`），
+/// 链接 `[text](url)` 保留文字，其余去掉强调/删除线/行内代码标记。
+fn strip_inline_markdown(s: &str) -> String {
+    let chars: Vec<char> = s.chars().collect();
+    let mut out = String::new();
+    let mut i = 0usize;
+    while i < chars.len() {
+        if chars[i] == '!' && i + 1 < chars.len() && chars[i + 1] == '[' {
+            if let Some((_, next)) = parse_inline_link(&chars, i + 1) {
+                i = next;
+                continue;
+            }
+        }
+        if chars[i] == '[' {
+            if let Some((text, next)) = parse_inline_link(&chars, i) {
+                out.push_str(&text);
+                i = next;
+                continue;
+            }
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out.replace("**", "")
+        .replace("__", "")
+        .replace("~~", "")
+        .replace('`', "")
+        .trim()
+        .to_string()
+}
+
+/// 摘要：取正文第一段可读文本，剥常见 markdown 标记（含图片/链接），截断 max_chars（默认 90）。
 fn make_excerpt(body: &str) -> String {
     const MAX: usize = 90;
     let mut in_code = false;
@@ -151,11 +211,7 @@ fn make_excerpt(body: &str) -> String {
                 break;
             }
         }
-        let cleaned = s
-            .replace("**", "")
-            .replace("__", "")
-            .replace('`', "")
-            .replace(['[', ']'], "");
+        let cleaned = strip_inline_markdown(s);
         if !cleaned.is_empty() {
             parts.push(cleaned);
         }
@@ -301,5 +357,19 @@ mod tests {
         let ex2 = make_excerpt(&long);
         assert_eq!(ex2.chars().count(), 91, "90 字 + 省略号");
         assert!(ex2.ends_with('…'));
+    }
+
+    #[test]
+    fn make_excerpt_skips_images_and_keeps_link_text() {
+        let body = "![AI 配图](../images/v04.jpg)\n\n来源：[The Verge](https://example.com/a_(b)) · 日期：08-21\n\n正文内容包含 [轻链接](https://x) 与 ~~删除~~。";
+        let ex = make_excerpt(body);
+        assert!(!ex.contains("!["), "excerpt 不应含图片 markdown: {ex}");
+        assert!(!ex.contains("images/"), "excerpt 不应含图片路径: {ex}");
+        assert!(!ex.contains("https://"), "excerpt 不应含 URL: {ex}");
+        assert!(ex.contains("The Verge"));
+        assert!(ex.contains("日期：08-21"));
+        assert!(ex.contains("轻链接"));
+        assert!(ex.contains("删除"));
+        assert!(ex.contains("正文内容"));
     }
 }

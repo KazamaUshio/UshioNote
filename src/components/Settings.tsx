@@ -23,6 +23,10 @@ export interface SettingsProps {
   onOpenChange: (open: boolean) => void;
   /** 知识库位置切换成功后的回调（App 用于刷新 store 等） */
   onKbChanged?: () => void;
+  /** 设置页切换主题后的回调（同步 App 的 theme 状态 → 编辑器主题） */
+  onThemeChanged?: (theme: Theme) => void;
+  /** 重建索引完成后的回调（刷新文档库 / 文件树） */
+  onIndexRebuilt?: () => void;
 }
 
 /** 备份完成信息（backup.rs BackupInfo 契约：时间戳/md 文件数/版本） */
@@ -58,7 +62,7 @@ interface EditingState {
   modelId: string;
 }
 
-function Settings({ open, onOpenChange, onKbChanged }: SettingsProps) {
+function Settings({ open, onOpenChange, onKbChanged, onThemeChanged, onIndexRebuilt }: SettingsProps) {
   const [providers, setProviders] = useState<AiProvider[]>([]);
   const [editing, setEditing] = useState<EditingState | null>(null);
   const [testingId, setTestingId] = useState<number | null>(null);
@@ -93,6 +97,22 @@ function Settings({ open, onOpenChange, onKbChanged }: SettingsProps) {
     setBackupMsg(null);
     setRebuildMsg(null);
   }, [open, refreshProviders, refreshLocation]);
+
+  // Esc 关闭：二次确认框打开时先关确认框，否则关闭设置页
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      if (pendingKbPath) {
+        setPendingKbPath(null);
+      } else {
+        onOpenChange(false);
+      }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, pendingKbPath, onOpenChange]);
 
   if (!open) return null;
 
@@ -140,6 +160,7 @@ function Settings({ open, onOpenChange, onKbChanged }: SettingsProps) {
   const pickTheme = (t: Theme) => {
     setTheme(t);
     setThemeState(t);
+    onThemeChanged?.(t);
   };
 
   /** 更改位置第一步：目录选择器；取消（null/数组）→ 无操作不卡死 */
@@ -190,6 +211,7 @@ function Settings({ open, onOpenChange, onKbChanged }: SettingsProps) {
     try {
       const s = await invoke<IndexSummary>("rebuild_index");
       setRebuildMsg(`重建完成：共 ${s.total} 篇笔记（新建 ${s.created} / 更新 ${s.updated} / 删除 ${s.deleted}）`);
+      onIndexRebuilt?.();
     } catch (e) {
       setRebuildMsg(`重建失败：${String(e)}`);
     }
@@ -414,7 +436,8 @@ function Settings({ open, onOpenChange, onKbChanged }: SettingsProps) {
             <p className="settings-confirm-title">切换知识库位置</p>
             <p className="settings-confirm-text">
               切换后，原知识库中的 providers 配置与 API key 将随旧库清除
-              （若为备份恢复场景，将保留备份库中的配置）。
+              （若为备份恢复场景，将保留备份库中的配置）。当前打开的笔记会关闭，
+              未保存的修改将丢失。
             </p>
             <p className="settings-confirm-path">{pendingKbPath}</p>
             <div className="settings-confirm-actions">
