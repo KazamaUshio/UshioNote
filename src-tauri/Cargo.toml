@@ -1,8 +1,9 @@
 [package]
 name = "ushionote"
 version = "0.1.1"
-description = "UshioNote 本地 Markdown 文档库"
+description = "UshioNote local-first Markdown knowledge base"
 authors = ["KazamaUshio"]
+license = "GPL-3.0-only"
 edition = "2021"
 # MSRV 1.79：backup.rs 递归防护使用 std::path::absolute（Rust 1.79 稳定，
 # 计划固化——不能用 canonicalize，Windows 的 \\?\ 前缀会破坏 starts_with 匹配）

@@ -1,138 +1,172 @@
 # UshioNote
 
-本地 Markdown 知识库桌面应用：单栏编辑/阅读切换、AI 总结入库、中文全文搜索、思源黑体 + 单色 E-ink 配色双主题（markdown 内容彩色保留）。
-基于 Tauri 2 + React 19 + TypeScript + Vite。
+A local-first Markdown knowledge base desktop application with a calm, neutral-gray document library, single-column editing and reading, AI-assisted summarization, and Chinese-friendly full-text search. Built with **Tauri 2 + React 19 + TypeScript + Vite**.
 
-## 功能一览
+## Highlights
 
-- **文档库总览**：中性灰风格文档库首页——继续写、时间/标签筛选、排序切换、4 列卡片网格，右侧笔记详情（摘要/目录/复制路径），窄窗口自动隐藏详情
-- **单栏编辑/阅读**：CodeMirror 源码编辑 ⇄ Blog 风格阅读预览；`Ctrl+S` 保存（自动补齐 frontmatter：`title`/`created`/`tags`）；阅读预览右上角显示**大纲（TOC）**——融入背景、滚动时固定可见，点击跳转、滚动高亮当前节（窄窗口自动收缩为右侧窄条，不置顶；极窄时隐藏让位给正文）；`[[轻链接]]` 点击直达目标笔记
-- **AI 总结入库**：粘贴对话/文章 → 流式生成结构化总结（`## 核心要点 / ## 细节 / ## 我的启发与行动`）→ 预览确认 → 保存为新笔记（文件名取自生成内容的 frontmatter title）。入口在**右侧工具栏**：点顶栏「AI 总结」按钮或 ⌘K →「触发 AI 总结」展开（默认隐藏，0 宽），输入框固定在面板底部
-- **中文全文搜索**：⌘K 命令面板（或侧栏搜索框）——FTS5 trigram 中文路由 + 短词 LIKE 兜底 + 标题命中优先排序
-- **明暗双主题（思源黑体 + 单色 E-ink 配色；markdown 内容彩色保留）**：顶栏月亮按钮或设置页切换
-- **文件监听**：外部修改 `.md` 文件自动同步索引；当前打开文件被外部修改时提示「需重载」
-- **首次启动引导**：选择知识库文件夹（建议首个非系统盘 `D:\个人知识库`），自动建 `.kb/` 索引
-- **备份与维护**：设置页一键备份（md 文件 + SQLite 在线备份）与索引重建
-- **AI 提供商管理**：OpenCode Go / DeepSeek 预置，可增改；API key 明文存于知识库索引文件（界面已注明）
+- **Document Library** — A clean, neutral-gray Notion-style overview with a "Continue writing" row, time and tag filters, sorting, a four-column card grid, and a side-peek note detail panel (summary, outline, copy path). The detail panel collapses automatically on narrow windows.
+- **Single-column editor and reader** — Switch instantly between CodeMirror 6 source editing and a blog-style Markdown preview. `Ctrl+S` is the only write path and automatically ensures frontmatter (`title`, `created`, `tags`). The preview includes a right-hand outline (TOC) with click-to-jump and scroll-spy highlighting, `[[wiki links]]` that open the target note, relative note links (including cross-note anchors such as `note.md#section`), external links opened in the system browser, and local images served through the asset protocol.
+- **AI summarization** — Paste a conversation or article and stream a structured Markdown summary (`## Core Points`, `## Details`, `## Insights & Actions`), preview the result, then save it as a new note. Open the panel from the top bar or `Ctrl/Cmd+I`; the input box stays pinned at the bottom of the right-hand panel.
+- **Full-text search** — `Ctrl/Cmd+K` opens the command palette (also available from the sidebar search box) for searching notes and folders or running actions. Chinese queries use SQLite FTS5 trigram indexes with a short-token `LIKE` fallback and title-hit ranking.
+- **Neutral light and dark themes** — Monochrome E-ink chrome with preserved syntax highlighting colors in Markdown content. Bundled offline fonts (Inter + Noto Sans SC) keep typography consistent without network access.
+- **File watching and conflict protection** — External edits to `.md` files are indexed automatically. Clean open notes reload silently; dirty notes keep your buffer and show a "needs reload" prompt with an explicit reload action.
+- **First-run onboarding** — Choose a knowledge base folder on first launch (suggests a folder on the first non-system fixed drive) and the app creates the local `.kb/` index automatically.
+- **Backup and maintenance** — One-click backup of Markdown files plus an online SQLite backup, explicit index rebuild, and knowledge base relocation.
+- **AI provider management** — Ships with presets for OpenCode Go and DeepSeek, supports editing presets and adding arbitrary OpenAI-compatible providers, with per-provider connection testing.
+- **Custom app icon** — A monochrome stacked-document mark shared across Windows, macOS, Linux, Android, and iOS icon sets.
 
-## 技术栈与结构
+### Keyboard shortcuts
 
-| 层 | 技术 |
+| Shortcut | Action |
 | --- | --- |
-| 桌面壳 | Tauri 2（Rust），NSIS 安装器，WebView2 |
-| 前端 | React 19 + TypeScript + Vite + Zustand + CodeMirror 6 |
-| 渲染 | markdown-it + markdown-it-anchor + highlight.js |
-| 数据 | Markdown 文件 + SQLite（rusqlite bundled，FTS5 trigram，WAL） |
-| AI | OpenAI 兼容 API（SSE 流式），reqwest + Tauri Channel |
+| `Ctrl/Cmd+S` | Save the current note (the only write path) |
+| `Ctrl/Cmd+K` | Open the command palette and search |
+| `Ctrl/Cmd+N` | Create a new note and start editing |
+| `Ctrl/Cmd+I` | Toggle the AI summary panel |
+| `Esc` | Close the active dialog or panel |
+| `Arrow keys` / `Enter` | Navigate and execute in the command palette |
 
-```
-个人知识库/                ← 知识库根目录（用户选择）
-├── 笔记.md                ← 所有笔记都是普通 Markdown 文件
+Unsaved edits trigger a confirmation prompt before switching notes, creating a new note, or returning to the library.
+
+## Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| Desktop shell | Tauri 2 (Rust), NSIS installer, WebView2 |
+| Frontend | React 19 + TypeScript + Vite + Zustand + CodeMirror 6 |
+| Rendering | markdown-it + markdown-it-anchor + highlight.js |
+| Data | Plain Markdown files + SQLite (bundled rusqlite, FTS5 trigram, WAL) |
+| AI | OpenAI-compatible API (SSE streaming) via reqwest + Tauri Channel |
+
+## Data Layout
+
+Every note is a normal Markdown file inside the knowledge base folder. The index is disposable and can be rebuilt at any time.
+
+```text
+<knowledge-base>/
+├── note.md
 └── .kb/
-    └── index.db           ← SQLite 索引（notes/notes_fts/note_tags/providers/meta…）
+    └── index.db        # SQLite index: notes, notes_fts, note_tags, providers, meta
 ```
 
-## 开发前提
+## Requirements
 
-- Windows 10/11 + **WebView2 Runtime**（Win11 自带；Win10 安装时缺失会自动引导下载）
-- **Node.js ≥ 20**（开发机实测 24.x）+ npm
-- **Rust 1.79+**（rustup stable，MSVC toolchain）
-- **Microsoft Visual C++ Build Tools**（cargo 链接需要 MSVC linker）
-- 国内网络建议配置镜像：npm 用淘宝源（`npm config set registry https://registry.npmmirror.com`），cargo 用 rsproxy.cn（`RUSTUP_DIST_SERVER`/`CARGO_HOME` 环境变量，见各机器 rustup 配置）
+- Windows 10/11 + **WebView2 Runtime** (included in Windows 11; the installer bootstraps it when missing)
+- **Node.js ≥ 20** + npm
+- **Rust 1.79+** (stable toolchain, MSVC)
+- **Microsoft Visual C++ Build Tools** (the MSVC linker is required)
+- Optional mirrors on networks with restricted access: npm registry `https://registry.npmmirror.com`, Rust `rsproxy.cn` via `RUSTUP_DIST_SERVER` / `CARGO_HOME`.
 
-## 开发
+## Getting Started
 
 ```bash
-npm install          # 安装前端依赖
-npm run tauri dev    # 启动开发模式（Vite + Rust 热重载，弹出应用窗口）
+npm install
+npm run tauri dev
 ```
 
-- 首次启动会进入引导页，选择知识库文件夹（推荐 `D:\个人知识库`）。
-- 开发时可用环境变量注入知识库位置绕过引导：`PERSONAL_KB_ROOT=D:\我的库 npm run tauri dev`
-- 本地 AI 联调（不打真实 API）：见下方「用本地 wiremock 验证 AI」。
+- On first launch, the onboarding screen asks you to pick a knowledge base folder.
+- To bypass onboarding during development, inject the root with the `PERSONAL_KB_ROOT` environment variable (the variable keeps its legacy name for compatibility):
 
-## 测试
+```powershell
+$env:PERSONAL_KB_ROOT = "E:\my-kb"
+npm run tauri dev
+```
 
-四门禁全绿是每个功能的验收门槛：
+## Testing
+
+All four checks are expected to pass before shipping a change:
 
 ```bash
-# 1) Rust 单元/集成测试
-cargo test                          # 在 src-tauri/ 下执行
+# Rust unit and integration tests
+cd src-tauri
+cargo test
 
-# 2) Rust 静态检查（零警告）
+# Rust static analysis (zero warnings)
 cargo clippy --all-targets -- -D warnings
 
-# 3) 前端单元测试（vitest + jsdom + mockIPC）
-npx.cmd vitest run
+# Frontend tests (vitest + jsdom + mocked IPC)
+npx vitest run
 
-# 4) TypeScript 类型检查
-npx.cmd tsc --noEmit
+# TypeScript type checking
+npx tsc --noEmit
 ```
 
-### 全链路 E2E（9 步：启动→引导选库→建笔记→编辑保存→预览→主题切换→搜索→AI 总结入库→备份）
+### Local AI mock
 
-UI/布局/主题（思源黑体 + 单色 E-ink）走 **mockIPC 模式**（Vite dev + Playwright(msedge) + `@tauri-apps/api/mocks`）：
-
-```bash
-node .omo/evidence/personal-kb-v2/task-17-e2e.mjs   # 在项目根执行
-```
-
-### CDP 原生 smoke（真实后端链路）
-
-真实 `tauri dev`（`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`）+ CDP 驱动真实 WebView2，
-验证真实 IPC / Channel / 插件注册 / 磁盘 I/O（对本地 wiremock:8787 的 AI 调用）：
-
-```bash
-node .omo/evidence/personal-kb-v2/task-17-cdp.mjs   # 在项目根执行
-```
-
-### 用本地 wiremock 验证 AI
-
-不消耗真实 API key 验证完整 AI 链路（流式 + 测试连接）：
+Verify streaming, JSON envelopes, and connection testing without using a real API key:
 
 ```bash
 cd src-tauri
-cargo run --example wiremock_server     # 启动 http://127.0.0.1:8787
+cargo run --example wiremock_server
 ```
 
-然后在应用设置页添加提供商：Base URL `http://127.0.0.1:8787/v1`、API Key 任意非空、
-模型任意 → 「测试连接」与「AI 总结」都会打到本地 mock。
+Then add a provider in Settings with Base URL `http://127.0.0.1:8787/v1`, any non-empty API key, and any model ID. Both **Test connection** and **AI summary** will hit the local mock server.
 
-## 打包（NSIS 安装器）
+## Building a Release
 
 ```bash
-npm run tauri build     # 产出 src-tauri/target/release/bundle/nsis/*-setup.exe
+npm run tauri build
 ```
 
-- 安装包默认静默引导下载 WebView2（downloadBootstrapper 模式）。
-- 安装后从开始菜单启动「个人知识库」。
-- 数据全部在知识库文件夹内（md + `.kb/index.db`），卸载/重装不影响笔记。
+This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNote_<version>_x64-setup.exe` (Windows x64). The installer bootstraps WebView2 when needed. All user data lives inside the chosen knowledge base folder, so uninstalling or reinstalling the app never touches your notes.
 
-## AI Key 配置
+## AI Provider Setup
 
-1. 顶栏 ⚙ 打开设置 → 「AI 提供商」。
-2. 预置两家（可直接编辑填 key）：
-   - **OpenCode Go**：Base URL `https://opencode.ai/zen/go/v1`，模型 `deepseek-v4-flash`，在 [opencode.ai](https://opencode.ai) 获取 key
-   - **DeepSeek**：Base URL `https://api.deepseek.com/v1`，模型 `deepseek-chat`，在 [platform.deepseek.com](https://platform.deepseek.com) 获取 key
-3. 也可「+ 添加提供商」接入任意 OpenAI 兼容服务（Base URL 以 `/v1` 结尾）。
-4. 点「测试连接」验证；点顶栏「AI 总结」按钮（或 ⌘K 面板选「触发 AI 总结」）展开右侧工具栏，粘贴内容即可总结。
-5. **注意**：API key 以明文保存在本机知识库的索引文件（`.kb/index.db`）中，请妥善保管；
-   切换知识库位置时旧库中的 providers 与 key 会随旧库清除。
+1. Open **Settings** from the gear icon in the top bar (or the sidebar footer), then choose **AI Providers**.
+2. Edit a preset to add its API key, or choose **Add provider** to connect any OpenAI-compatible service (Base URL should end with `/v1`).
+3. Built-in presets:
+   - **OpenCode Go** — Base URL `https://opencode.ai/zen/go/v1`, model `deepseek-v4-flash`. Keys are available at [opencode.ai](https://opencode.ai).
+   - **DeepSeek** — Base URL `https://api.deepseek.com/v1`, model `deepseek-chat`. Keys are available at [platform.deepseek.com](https://platform.deepseek.com).
+4. Use **Test connection** to validate the configuration.
+5. Click **AI summary** in the top bar or press `Ctrl/Cmd+I`, paste your source text, generate a summary, then choose **Save as note**.
 
-## 备份与恢复
+> **Security note:** API keys are stored in plain text in the local index file (`.kb/index.db`). Keep backups and shared folders private. Switching the knowledge base location clears custom providers and their keys from the old knowledge base.
 
-- **备份**：设置页「备份知识库」→ 选择目标文件夹。备份内容：
-  - 全部 `.md` 笔记（跳过 `.kb/`）
-  - `index.db`（SQLite 在线备份，完整性校验通过）
-  - `backup-info.json`（时间戳/文件数/版本）
-- **恢复**（无向导，两步）：
-  1. 设置页「更改位置」→ 选择备份目录作为新知识库位置（二次确认时选确认切换）
-  2. 设置页「重建索引」→ 全量重扫 md 文件重建搜索索引
-  - 恢复场景会保留备份库中的 providers 配置（与普通切换"清除旧库 providers"不同）。
+## Backup and Restore
 
-## 常见问题
+- **Backup** — Open Settings, choose **Backup knowledge base**, and select a destination folder. The backup contains:
+  - all Markdown notes (excluding `.kb/`)
+  - an online SQLite backup of `index.db`
+  - `backup-info.json` with timestamp, file count, and version
+- **Restore** — There is no separate restore wizard:
+  1. Open Settings, choose **Change location**, and pick the backup folder as the new knowledge base (confirm the warning dialog).
+  2. Choose **Rebuild index** to rescan all Markdown files and rebuild the search index.
+  - In this restore flow, provider settings stored in the backup are preserved (unlike a normal location switch, which clears providers from the old library).
 
-- **窗口打不开 / WebView2 缺失**：安装 Microsoft Edge WebView2 Runtime（安装包会自动引导）。
-- **`tauri dev` 报端口 1420 被占用**：结束残留的 vite/node 进程后重试。
-- **AI 报「API key 无效」**：检查设置页 key 是否填写正确；「额度不足或限流」请查看服务商账户。
-- **笔记被外部工具修改**：应用内会自动重载/提示需重载，不要手动编辑 `.kb/index.db`。
+## Project Structure
+
+```text
+src/                  React frontend (components, state, Markdown rendering, themes, tests)
+src-tauri/            Rust backend (commands, indexer, search, AI, backup, watcher, icons)
+design-demos/         UI design explorations and app icon source SVG
+design-preview/       Legacy layout and style prototypes used during early development
+scripts/              PowerShell helpers for local development on Windows
+```
+
+### Configuration and compatibility
+
+- Application config is stored at `%APPDATA%/ushionote/config.json`.
+- On upgrade from the legacy `personal-kb` name, UshioNote reads the legacy config directory and theme storage key as a fallback, so existing knowledge base locations and theme preferences are preserved.
+- The legacy `PERSONAL_KB_ROOT` environment variable remains supported.
+
+## Troubleshooting
+
+- **The window does not open or WebView2 is missing** — Install the Microsoft Edge WebView2 Runtime; the installer also bootstraps it.
+- **`tauri dev` reports port 1420 in use** — Stop any leftover Vite or Node processes from a previous run and retry.
+- **AI reports an invalid API key or rate limit** — Check the key in Settings; for quota or rate-limit errors, inspect your provider account.
+- **A note was changed by an external tool** — UshioNote reloads clean notes automatically and prompts to reload dirty notes. Do not edit `.kb/index.db` by hand.
+
+## Contributing
+
+1. Fork the repository and create a feature branch.
+2. Make your change and add tests where appropriate.
+3. Run all four checks listed under **Testing**.
+4. Open a pull request describing the problem and the fix.
+
+## License
+
+UshioNote is licensed under the **GNU General Public License v3.0 only** (`GPL-3.0-only`). See the [LICENSE](LICENSE) file for the full text.
+
+GPL-3.0 is a strong copyleft license: you are free to use, study, share, and modify this software, but if you distribute modified versions or derivative works, you must license them under GPL-3.0 and make their corresponding source code available.
+
+Bundled fonts (Inter and Noto Sans SC) are distributed under the SIL Open Font License 1.1; see the license files in `src/assets/fonts/`. Third-party dependencies remain under their respective licenses.
