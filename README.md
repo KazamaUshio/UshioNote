@@ -96,7 +96,7 @@ npx tsc --noEmit
 npm run tauri build
 ```
 
-This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNote_<version>_x64-setup.exe` (Windows x64). The installer bootstraps WebView2 when needed. All user data lives inside the chosen knowledge base folder, so uninstalling or reinstalling the app never touches your notes.
+This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNote_<version>_x64-setup.exe` (Windows x64). The installer bootstraps WebView2 when needed and does not ask for an install directory: it replaces an existing UshioNote installation in place (reusing the previous location), and fresh installs go to `%LOCALAPPDATA%\UshioNote`. All user data lives inside the chosen knowledge base folder, so uninstalling or reinstalling the app never touches your notes.
 
 ## Backup and Restore
 
