@@ -74,6 +74,16 @@ function App() {
   // [[轻链接]]：已知标题集 + 标题 → 路径映射（由文档库 notes 派生，缺省回退 name）。
   const knownLinks = useMemo(() => knownLinkMap(library), [library]);
   const knownTitles = useMemo(() => knownTitleSet(library), [library]);
+  // 编辑器 Markdown 文件联想数据源（标题、文件名、路径）。
+  const noteSuggestions = useMemo(
+    () =>
+      library.map((n) => ({
+        title: n.title.trim() || n.name,
+        name: n.name,
+        path: n.path,
+      })),
+    [library],
+  );
 
   // 挂载时校准一次：theme.ts 模块级初始化后 localStorage 可能被外部改写（v1 learnings:154）
   useEffect(() => {
@@ -279,7 +289,13 @@ function App() {
                     onOpenNote={(p) => void openNoteSafe(p)}
                   />
                 ) : (
-                  <Editor value={buffer} onChange={setBuffer} dark={isDarkTheme(theme)} />
+                  <Editor
+                    value={buffer}
+                    onChange={setBuffer}
+                    dark={isDarkTheme(theme)}
+                    noteSuggestions={noteSuggestions}
+                    notePath={path}
+                  />
                 )}
               </div>
             </>

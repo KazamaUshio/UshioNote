@@ -6,6 +6,7 @@ A local-first Markdown knowledge base desktop application with a calm, neutral-g
 
 - **Document Library** — A clean, neutral-gray Notion-style overview with a "Continue writing" row, time and tag filters, sorting, a four-column card grid, and a side-peek note detail panel (summary, outline, copy path). The detail panel collapses automatically on narrow windows.
 - **Single-column editor and reader** — Switch instantly between CodeMirror 6 source editing and a blog-style Markdown preview. `Ctrl+S` is the only write path and automatically ensures frontmatter (`title`, `created`, `tags`). The preview includes a right-hand outline (TOC) with click-to-jump and scroll-spy highlighting, `[[wiki links]]` that open the target note, relative note links (including cross-note anchors such as `note.md#section`), external links opened in the system browser, and local images served through the asset protocol.
+- **Markdown note suggestions** — While editing, type `[[` to search notes by title, filename, or path and insert a `[[wiki link]]`; type `[text](` to complete relative `.md` link destinations. Suggestions exclude the current note and stay quiet inside frontmatter and fenced code blocks.
 - **Full-text search** — `Ctrl/Cmd+K` opens the command palette (also available from the sidebar search box) for searching notes and folders or running actions. Chinese queries use SQLite FTS5 trigram indexes with a short-token `LIKE` fallback and title-hit ranking.
 - **Neutral light and dark themes** — Monochrome E-ink chrome with preserved syntax highlighting colors in Markdown content. Bundled offline fonts (Inter + Noto Sans SC) keep typography consistent without network access.
 - **File watching and conflict protection** — External edits to `.md` files are indexed automatically. Clean open notes reload silently; dirty notes keep your buffer and show a "needs reload" prompt with an explicit reload action.
@@ -22,6 +23,8 @@ A local-first Markdown knowledge base desktop application with a calm, neutral-g
 | `Ctrl/Cmd+N` | Create a new note and start editing |
 | `Esc` | Close the active dialog or panel |
 | `Arrow keys` / `Enter` | Navigate and execute in the command palette |
+
+In the editor, `[[` opens note suggestions for wiki links and `[text](` opens relative `.md` path suggestions; navigate with `ArrowUp` / `ArrowDown`, confirm with `Enter`, and dismiss with `Esc`.
 
 Unsaved edits trigger a confirmation prompt before switching notes, creating a new note, or returning to the library.
 
