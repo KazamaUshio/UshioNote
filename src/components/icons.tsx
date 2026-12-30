@@ -60,16 +60,6 @@ export function MoonIcon(props: IconProps) {
   return icon(props, <path d="M13.2 9.6A5.4 5.4 0 1 1 6.4 2.8a4.3 4.3 0 0 0 6.8 6.8z" />);
 }
 
-/** AI 总结（sparkles） */
-export function SparklesIcon(props: IconProps) {
-  return icon(props, (
-    <>
-      <path d="M8 1.5l1.5 3.9 3.9 1.5-3.9 1.5L8 12.3 6.5 8.4 2.6 6.9l3.9-1.5L8 1.5z" />
-      <path d="M12.8 11.2l.7 1.7 1.7.7-1.7.7-.7 1.7-.7-1.7-1.7-.7 1.7-.7.7-1.7z" />
-    </>
-  ));
-}
-
 /** 设置（sliders） */
 export function SettingsIcon(props: IconProps) {
   return icon(props, (

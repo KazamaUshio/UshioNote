@@ -1,4 +1,4 @@
-// TopBar 单元测试（设计 D）：面包屑 + 主题 / AI 总结 / 设置 + Ctrl|Cmd+K 唤起命令面板。
+// TopBar 单元测试（设计 D）：面包屑 + 主题 / 设置 + Ctrl|Cmd+K 唤起命令面板。
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import TopBar, { type TopBarProps } from "./TopBar";
@@ -13,7 +13,6 @@ function renderTopBar(overrides: Partial<TopBarProps> = {}) {
     onGoLibrary: vi.fn(),
     onOpenPalette: vi.fn(),
     onToggleTheme: vi.fn(),
-    onAiSummarize: vi.fn(),
     onOpenSettings: vi.fn(),
     ...overrides,
   };
@@ -30,13 +29,11 @@ describe("TopBar 面包屑与动作", () => {
     expect(props.onGoLibrary).toHaveBeenCalledTimes(1);
   });
 
-  it("主题切换 / AI 总结 / 打开设置 回调上抛", () => {
+  it("主题切换 / 打开设置 回调上抛", () => {
     const props = renderTopBar();
     fireEvent.click(screen.getByRole("button", { name: "主题切换" }));
-    fireEvent.click(screen.getByRole("button", { name: "AI 总结" }));
     fireEvent.click(screen.getByRole("button", { name: "打开设置" }));
     expect(props.onToggleTheme).toHaveBeenCalledTimes(1);
-    expect(props.onAiSummarize).toHaveBeenCalledTimes(1);
     expect(props.onOpenSettings).toHaveBeenCalledTimes(1);
   });
 

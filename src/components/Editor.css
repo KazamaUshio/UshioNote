@@ -17,7 +17,7 @@
   min-height: 0;
   max-width: 760px; /* 与阅读列同宽契约：meta 打开时让位收缩而非溢出 */
   margin: 0 auto;
-  padding: 24px 32px 72px; /* 8px 网格；下留白给 AI strip 让位 */
+  padding: 24px 32px 72px; /* 8px 网格；底部留白 */
   display: flex;
   flex-direction: column;
 }

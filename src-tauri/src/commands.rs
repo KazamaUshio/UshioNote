@@ -1,12 +1,11 @@
 //! Tauri 命令层：知识库位置查询与切换（config.rs 逻辑的薄封装）、
-//! AI 提供商列表、AI 总结流式（Tauri Channel）、AI 入库 create_note。
+//! 文档库/搜索/笔记读写、备份与重建索引。
 //!
-//! 后续 todo（db/indexer/search/ai/backup...）的命令按模块在此聚合注册。
+//! 后续 todo（db/indexer/search/backup...）的命令按模块在此聚合注册。
 
-use crate::ai;
 use crate::backup::BackupInfo;
 use crate::config;
-use crate::db::{Db, Provider};
+use crate::db::Db;
 use crate::fs_watch::FsWatcher;
 use crate::search::SearchHit;
 use serde::{Deserialize, Serialize};
@@ -21,9 +20,9 @@ pub fn get_kb_location() -> Result<String, String> {
 }
 
 /// 切换知识库位置（设置页/引导页唯一入口，二次确认由前端负责）：
-/// 写回 config.json、旧库用户 providers 随旧库清除（恢复场景除外，见 T16）、
-/// 置重扫标记，然后**重启 watcher**（以新根重建 Db + FsWatcher 并交换 managed state，
-/// 建 `.kb/` + index_all 全量重建——引导页"选库 → 建 .kb + index_all"同一路径）。
+/// 写回 config.json、置重扫标记，然后**重启 watcher**（以新根重建 Db + FsWatcher
+/// 并交换 managed state，建 `.kb/` + index_all 全量重建——引导页"选库 → 建 .kb +
+/// index_all"同一路径）。
 #[tauri::command]
 pub fn set_kb_location(path: String, app: tauri::AppHandle) -> Result<(), String> {
     config::set_kb_location(&path)?;
@@ -56,32 +55,6 @@ pub fn restart_watcher<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Result<(
     Ok(())
 }
 
-/// 保存提供商（新增或更新，设置页 CRUD 唯一写路径）：
-/// `id` None = 新增（is_preset=0）；Some = 更新（**预置项可编辑**，is_preset 保持）；
-/// **api_key 为空 = 保留原 key**（掩码编辑不回传明文）。返回新 id / 编辑 id。
-#[tauri::command]
-pub fn save_provider(
-    id: Option<i64>,
-    name: String,
-    base_url: String,
-    api_key: String,
-    model_id: String,
-) -> Result<i64, String> {
-    let root = config::kb_root();
-    let db = Db::open(&root).map_err(|e| format!("打开数据库失败：{e}"))?;
-    db.save_provider(id, &name, &base_url, &api_key, &model_id)
-        .map_err(|e| format!("保存提供商失败：{e:#}"))
-}
-
-/// 删除提供商：**预置项拒绝**（is_preset=1 → 可读错误，设置页据此禁用按钮）；
-/// 不存在报错；用户项删除后持久化。
-#[tauri::command]
-pub fn delete_provider(id: i64) -> Result<(), String> {
-    let root = config::kb_root();
-    let db = Db::open(&root).map_err(|e| format!("打开数据库失败：{e}"))?;
-    db.delete_provider(id).map_err(|e| format!("删除提供商失败：{e:#}"))
-}
-
 /// 是否已配置知识库（Onboarding 首次启动判定）：
 /// env 注入 / config.json 有路径 = 已配置；否则未配置 → 引导页。
 #[tauri::command]
@@ -89,68 +62,10 @@ pub fn get_kb_configured() -> Result<bool, String> {
     Ok(config::get_kb_configured())
 }
 
-/// 列出全部 AI 提供商（供 AI dock / 设置页选择；api_key 由设置页做掩码显示）。
-#[tauri::command]
-pub fn list_providers() -> Result<Vec<Provider>, String> {
-    let root = config::kb_root();
-    let db = Db::open(&root).map_err(|e| format!("打开数据库失败：{e}"))?;
-    db.list_providers().map_err(|e| format!("读取提供商列表失败：{e}"))
-}
-
-/// Channel 流式事件（Tauri v2 Channel 协议，learnings 固化）：
-/// - `{ index, message }`：逐 token 增量，index 保序（JS 侧按 index 排序消费）
-/// - `{ index, end: true }`：流结束信号（JS Channel 收到后触发 cleanup 回调注销）
-///
-/// serde(untagged)：载荷序列化为 `{"index":N,"message":"..."}` / `{"index":N,"end":true}`，
-/// 与 @tauri-apps/api Channel 内部 `'end' in rawMessage` 判定兼容。
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(untagged)]
-pub enum StreamEvent {
-    /// 增量 token。
-    Token { index: u64, message: String },
-    /// 流结束标志。
-    End { index: u64, end: bool },
-}
-
-/// AI 总结流式 command：`ai::summarize` 回调式流式 → Channel 逐 token 下发。
-///
-/// 协议（固化）：每次回调发 `{ index, message }`（index 从 0 递增保序）；
-/// 无论成败最后都发 `{ index, end: true }`——前端以 end 为"流结束"信号
-/// （成功与否由本 command 的 Result 传递，错误经 AiError 映射为中文可读文案）。
-///
-/// db.rs 并发约定：Db 操作用 spawn_blocking 包住再 await（不跨 await 持锁）。
-#[tauri::command]
-pub async fn summarize_stream(
-    provider_id: i64,
-    raw_text: String,
-    channel: tauri::ipc::Channel<StreamEvent>,
-) -> Result<String, String> {
-    let root = config::kb_root();
-    let db = tokio::task::spawn_blocking(move || {
-        Db::open(&root).map_err(|e| format!("打开数据库失败：{e}"))
-    })
-    .await
-    .map_err(|e| format!("数据库任务失败：{e}"))??;
-
-    let mut index: u64 = 0;
-    let result = ai::summarize(&db, provider_id, &raw_text, |token| {
-        let _ = channel.send(StreamEvent::Token {
-            index,
-            message: token.to_string(),
-        });
-        index += 1;
-    })
-    .await;
-
-    // 无论成败都发 end（前端状态机依赖）；错误信息经 Result 传递
-    let _ = channel.send(StreamEvent::End { index, end: true });
-    result.map_err(|e| e.to_string())
-}
-
 /// Windows 文件名非法字符（`\/:*?"<>|`，双评审固化）→ 统一替换为 `-`。
 const ILLEGAL_FILENAME_CHARS: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
 
-/// 文件名长度上限（字符数，非字节）：超长 AI 标题会撑爆 Windows 路径
+/// 文件名长度上限（字符数，非字节）：超长标题会撑爆 Windows 路径
 /// （双评审 minor：80 字符截断，重名后缀在截断之后追加）。
 const MAX_TITLE_CHARS: usize = 80;
 
@@ -770,7 +685,7 @@ pub async fn backup_kb(dest: String) -> Result<BackupInfo, String> {
     .map_err(|e| format!("备份任务失败：{e}"))?
 }
 
-/// 重建索引：清空 notes/note_tags 后全量重扫（meta/providers 保留，FTS 触发器
+/// 重建索引：清空 notes/note_tags 后全量重扫（meta 保留，FTS 触发器
 /// 自动重建）。返回 index_all 统计（created = 重建后笔记数）。
 #[tauri::command]
 pub async fn rebuild_index() -> Result<crate::indexer::IndexSummary, String> {

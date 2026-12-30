@@ -2,7 +2,7 @@
  * App.css — 应用外壳布局（设计 D · 中性灰 Notion 书库）
  *
  * 数值契约：
- *   侧栏 224px / AI 右栏 320px / 书库详情 side peek 340px / 阅读列 max-width 760px /
+ *   侧栏 224px / 书库详情 side peek 340px / 阅读列 max-width 760px /
  *   顶栏 28px（外距 14px 32px 0）/ 编辑器工具栏 40px / 书库卡片 4 列 /
  *   过渡 0.15s 网格动画；8px 网格。
  * 颜色一律走主题变量：light/dark 均为中性灰（--surface/--hover/--selection-bg/
@@ -34,27 +34,23 @@ body {
   transition: background var(--motion-fast) ease, color var(--motion-fast) ease;
 }
 
-/* 三栏 grid：侧栏 | 工作区 | AI 面板。
- * 面板显隐 = grid-template-columns 0⇄N px 动画（零布局跳变），
- * 隐藏列剩 1px border 属特性（v1 N4 v2 审计放宽 <=2）。 */
+/* 两栏 grid：侧栏 | 工作区。
+ * 侧栏显隐 = grid-template-columns 0⇄224px 动画（零布局跳变）。 */
 .app {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 0 1fr 0;
+  grid-template-columns: 0 1fr;
   /* 行高受容器约束（minmax(0,1fr)）：否则工作区内容高时隐式行随内容撑高 → 整个页面滚动，
    * .reading 内部的 overflow-y:auto 失效（todo 10 TOC 滚动定位依赖 .reading 作滚动容器） */
   grid-template-rows: minmax(0, 1fr);
   transition: grid-template-columns 0.15s ease;
 }
-.app.tree-visible { grid-template-columns: 224px 1fr 0; }
-.app.ai-visible { grid-template-columns: 0 1fr 320px; }
-.app.tree-visible.ai-visible { grid-template-columns: 224px 1fr 320px; }
+.app.tree-visible { grid-template-columns: 224px 1fr; }
 
 /* 面板隐藏时同时收敛自身 padding/border：grid 列塌到 0 但元素的 padding/border
  * 不可收缩，不处理会在窗口边缘残留表面色条 */
 .app:not(.tree-visible) .sidebar { border-right: none; visibility: hidden; }
-.app:not(.ai-visible) .ai-panel { padding: 0; border-left: none; }
 
 /* ---------- 滚动条（随主题） ---------- */
 *::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -298,7 +294,7 @@ body {
 .side-foot-btn:hover { background: var(--hover); }
 
 /* ==========================================================================
- * 工作区：顶栏（面包屑 + 动作）/ 编辑器工具栏 / 阅读列 / AI 面板
+ * 工作区：顶栏（面包屑 + 动作）/ 编辑器工具栏 / 阅读列
  * ========================================================================== */
 .workspace {
   min-width: 0;
@@ -524,7 +520,7 @@ body {
 }
 .tb-reload:hover { background: var(--hover); color: var(--fg); }
 
-/* 中央 760px 单列：max-width 收缩（AI 面板打开时让位）而非溢出，margin auto 对称居中 */
+/* 中央 760px 单列：max-width 收缩而非溢出，margin auto 对称居中 */
 .reading {
   flex: 1;
   min-height: 0;
@@ -589,7 +585,7 @@ body {
 }
 
 /* ==========================================================================
- * 书库总览（设计 D · 中性灰 Notion 书库）
+ * 文档库总览（设计 D · 中性灰 Notion 文档库）
  * ========================================================================== */
 .library {
   flex: 1;
@@ -1268,33 +1264,6 @@ body {
 .settings-sec-title { font-size: 13px; font-weight: 600; color: var(--heading); margin-bottom: 10px; }
 .settings-hint { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
 .settings-msg { font-size: 12px; color: var(--fg); margin-top: 10px; }
-
-.provider-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
-.provider-item {
-  display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 10px;
-  border-radius: var(--radius-md); background: var(--surface);
-}
-.provider-info { flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--space-2); }
-.provider-name { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; color: var(--fg); }
-.provider-badge {
-  font-size: 10px; line-height: 1; padding: 2px 5px; border-radius: var(--radius-xs);
-  color: var(--muted); background: var(--hover);
-}
-.provider-model { font-size: 12px; color: var(--muted); }
-.provider-key { font-size: 12px; color: var(--muted); font-family: ui-monospace, monospace; flex: none; }
-.provider-actions { display: flex; gap: 6px; flex: none; }
-
-.provider-form {
-  display: flex; flex-direction: column; gap: 10px; padding: var(--space-3);
-  border-radius: var(--radius-md); background: var(--surface);
-}
-.provider-form label { display: flex; flex-direction: column; gap: var(--space-1); font-size: 12px; color: var(--muted); }
-.provider-form input {
-  height: 30px; padding: 0 var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-sm);
-  background: var(--input-bg); color: var(--fg); font-family: inherit; font-size: 13px;
-}
-.provider-form input:focus { outline: 2px solid var(--fg); outline-offset: 1px; border-color: var(--fg); }
-.provider-form-actions { display: flex; gap: var(--space-2); margin-top: var(--space-1); }
 
 .theme-options { display: flex; gap: var(--space-2); }
 .theme-option.active { color: var(--fg); background: var(--selection-bg); border-color: var(--fg); }

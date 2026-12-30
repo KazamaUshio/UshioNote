@@ -1,5 +1,5 @@
-//! 数据层集成测试：建库 → 6 表 + FTS shadow → 完整性 → 幂等重开 → 只读报错
-//! → 触发器自动同步 FTS（中文 trigram）→ 空 providers 表 seed 2 预置。
+//! 数据层集成测试：建库 → 业务表 + FTS shadow → 完整性 → 幂等重开 → 只读报错
+//! → 触发器自动同步 FTS（中文 trigram）。
 //!
 //! 每个测试使用独立随机临时目录，不触碰真实知识库。
 
@@ -39,7 +39,7 @@ fn fts_count(db: &Db, query: &str) -> i64 {
     .expect("fts count")
 }
 
-/// 验收：建库 → 6 业务表 + notes_fts + 5 个 shadow 表 → integrity_check ok
+/// 验收：建库 → notes / note_tags / meta + notes_fts + 4 个 shadow 表 → integrity_check ok
 /// → FTS 自检通过 → journal_mode=wal。
 #[test]
 fn open_creates_schema_with_integrity_and_wal() {
@@ -64,14 +64,7 @@ fn open_creates_schema_with_integrity_and_wal() {
             }
             v
         };
-        for expect in [
-            sql::NOTES,
-            sql::NOTE_TAGS,
-            sql::PROVIDERS,
-            sql::EMBEDDINGS,
-            sql::META,
-            sql::NOTES_FTS,
-        ] {
+        for expect in [sql::NOTES, sql::NOTE_TAGS, sql::META, sql::NOTES_FTS] {
             assert!(
                 names.iter().any(|n| n == expect),
                 "缺少表 {expect}，实际: {names:?}"
@@ -111,7 +104,7 @@ fn open_creates_schema_with_integrity_and_wal() {
     cleanup(&root);
 }
 
-/// 验收：幂等重开——数据仍在、meta 种子仍在、providers 不重复 seed。
+/// 验收：幂等重开——数据仍在、meta 种子仍在。
 #[test]
 fn reopen_is_idempotent() {
     let root = temp_kb("reopen");
@@ -141,7 +134,6 @@ fn reopen_is_idempotent() {
     }
     let db2 = Db::open(&root).expect("reopen");
     assert_eq!(fts_count(&db2, "\"幂等测试\""), 1, "重开后数据仍在");
-    assert_eq!(db2.list_providers().expect("list").len(), 2, "重开不重复 seed 预置");
     cleanup(&root);
 }
 
@@ -216,43 +208,6 @@ fn fts_triggers_sync_insert_update_delete() {
     .expect("delete note");
     assert_eq!(fts_count(&db, "\"量子力学\""), 0, "删除后标题应清空");
     assert_eq!(fts_count(&db, "\"矩阵与特征值\""), 0, "删除后正文应清空");
-
-    cleanup(&root);
-}
-
-/// 验收：空 providers 表 seed 后 2 预置行（OpenCode Go + DeepSeek，is_preset=1）；
-/// insert/get/list 基本 CRUD。
-#[test]
-fn providers_seed_and_crud() {
-    let root = temp_kb("providers");
-    let db = Db::open(&root).expect("open db");
-
-    let list = db.list_providers().expect("list");
-    assert_eq!(list.len(), 2, "空表 seed 后应有 2 预置");
-    let opencode = list.iter().find(|p| p.name == "OpenCode Go").expect("OpenCode Go");
-    assert_eq!(opencode.base_url, "https://opencode.ai/zen/go/v1");
-    assert_eq!(opencode.model_id, "deepseek-v4-flash");
-    assert_eq!(opencode.api_key, "");
-    assert!(opencode.is_preset, "预置应 is_preset=true");
-    let deepseek = list.iter().find(|p| p.name == "DeepSeek").expect("DeepSeek");
-    assert_eq!(deepseek.base_url, "https://api.deepseek.com/v1");
-    assert_eq!(deepseek.model_id, "deepseek-chat");
-    assert!(deepseek.is_preset);
-
-    // insert / get
-    let id = db
-        .insert_provider("本地测试", "http://127.0.0.1:8787/v1", "sk-test", "test-model", false)
-        .expect("insert");
-    assert!(id > 2, "自增 id 应在预置之后");
-    let got = db.get_provider(id).expect("get").expect("应命中");
-    assert_eq!(got.name, "本地测试");
-    assert_eq!(got.api_key, "sk-test");
-    assert!(!got.is_preset);
-    assert!(db.get_provider(99_999).expect("get missing").is_none(), "不存在应返回 None");
-
-    // 重开：seed 幂等，总数 3
-    let db2 = Db::open(&root).expect("reopen");
-    assert_eq!(db2.list_providers().expect("list").len(), 3, "重开不重复 seed");
 
     cleanup(&root);
 }

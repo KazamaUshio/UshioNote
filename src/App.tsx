@@ -1,11 +1,10 @@
 // 应用外壳（UshioNote · 中性灰文档库）
 //
-// 结构：.page ─ .app grid（侧栏 224 | 工作区 1fr | AI 面板 320）
+// 结构：.page ─ .app grid（侧栏 224 | 工作区 1fr）
 //   ├ 侧栏 Sidebar：搜索 / 文档库导航 / 标签 / 文件树 / 底部状态 + 设置
-//   ├ 工作区：TopBar（侧栏切换 + 面包屑 + 主题 / AI 总结 / 设置）
+//   ├ 工作区：TopBar（侧栏切换 + 面包屑 + 主题 / 设置）
 //   │   ├ path === null → Library（文档库总览 + 右侧笔记详情 side peek）
 //   │   └ 打开笔记 → EditorToolbar + reading（编辑器 ⇄ 预览 / TOC）
-//   └ AI 面板：默认关闭，顶栏 AI 按钮 / ⌘K 开合（grid 列 320px ⇄ 0）
 //
 // 状态契约：
 //   - 打开笔记 / 编辑 buffer / 模式 / 脏状态 / 重载标志全部在 noteStore（单一事实来源）
@@ -29,7 +28,6 @@ import Library from "./components/Library";
 import EditorToolbar from "./components/EditorToolbar";
 import Editor from "./components/Editor";
 import Preview from "./components/Preview";
-import AiDock from "./components/AiDock";
 import CommandPalette from "./components/CommandPalette";
 import Settings from "./components/Settings";
 import Onboarding from "./components/Onboarding";
@@ -43,10 +41,8 @@ function noteDisplayName(path: string): string {
 
 function App() {
   const [showTree, setShowTree] = useState(true);
-  const [aiOpen, setAiOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [settingsVersion, setSettingsVersion] = useState(0);
   // 首次启动判定（todo 15）：默认已配置（防闪屏先渲染主界面）；
   // get_kb_configured false → 引导页；IPC 失败兜底为已配置（v1 learnings:214）
   const [kbConfigured, setKbConfigured] = useState(true);
@@ -56,7 +52,7 @@ function App() {
   const [library, setLibrary] = useState<LibraryNote[]>([]);
   const [libTab, setLibTab] = useState<LibraryTab>("all");
   const [libTag, setLibTag] = useState<string | null>(null);
-  /** 外部数据版本：知识库切换 / 重建索引 / AI 保存后 → 侧栏文件树重新拉取 */
+  /** 外部数据版本：知识库切换 / 重建索引后 → 侧栏文件树重新拉取 */
   const [dataVersion, setDataVersion] = useState(0);
   /** 命令面板选文件夹 → 展开并滚动侧栏节点 */
   const [revealPath, setRevealPath] = useState<string | null>(null);
@@ -163,17 +159,8 @@ function App() {
       useNoteStore.setState({ error: `新建笔记失败：${String(e)}` });
     }
   };
-  const aiSummarize = () => {
-    // todo 12 接线：顶栏 AI 按钮与 ⌘K 开合右侧面板
-    setAiOpen((v) => !v);
-  };
   const openSettings = () => {
     setSettingsOpen(true);
-  };
-  const handleSettingsOpenChange = (open: boolean) => {
-    setSettingsOpen(open);
-    // 设置关闭后让 AI 面板重拉提供商（刚填的 API key 立即生效）
-    if (!open) setSettingsVersion((v) => v + 1);
   };
   const toggleTheme = () => {
     const next: Theme = isDarkTheme(theme) ? "light" : "dark";
@@ -205,23 +192,13 @@ function App() {
     setDataVersion((v) => v + 1);
     void refreshLibrary();
   }, [refreshLibrary]);
-  const handleNoteSaved = useCallback(() => {
-    setDataVersion((v) => v + 1);
-    void refreshLibrary();
-  }, [refreshLibrary]);
   const revealFolder = (folderPath: string) => {
     setShowTree(true);
     setRevealPath(folderPath);
     setRevealNonce((n) => n + 1);
   };
 
-  const appClass = [
-    "app",
-    showTree ? "tree-visible" : "",
-    aiOpen ? "ai-visible" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const appClass = ["app", showTree ? "tree-visible" : ""].filter(Boolean).join(" ");
 
   const crumb =
     path !== null
@@ -265,7 +242,6 @@ function App() {
             onGoLibrary={() => goLibrary("all", null)}
             onOpenPalette={openPalette}
             onToggleTheme={toggleTheme}
-            onAiSummarize={aiSummarize}
             onOpenSettings={openSettings}
           />
 
@@ -309,21 +285,12 @@ function App() {
             </>
           )}
         </section>
-
-        <AiDock
-          open={aiOpen}
-          onOpenChange={setAiOpen}
-          onOpenSettings={openSettings}
-          onNoteSaved={handleNoteSaved}
-          providersVersion={settingsVersion}
-        />
       </div>
 
       <CommandPalette
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         onNewNote={() => void newNote()}
-        onAiSummarize={aiSummarize}
         onOpenSettings={openSettings}
         onOpenNote={(p) => void openNoteSafe(p)}
         onOpenFolder={revealFolder}
@@ -331,7 +298,7 @@ function App() {
 
       <Settings
         open={settingsOpen}
-        onOpenChange={handleSettingsOpenChange}
+        onOpenChange={setSettingsOpen}
         onKbChanged={handleKbChanged}
         onThemeChanged={setThemeState}
         onIndexRebuilt={handleIndexRebuilt}

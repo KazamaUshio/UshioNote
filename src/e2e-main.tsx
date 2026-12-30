@@ -5,11 +5,10 @@
 //   1. mockWindows("main") + mockIPC(handler) 注入 __TAURI_INTERNALS__（invoke/
 //      transformCallback/runCallback/callbacks Map，v1 learnings:212）
 //   2. 全命令桩镜像后端契约（frontmatter 补齐 / create_note 清洗重名 /
-//      Channel {index,message}+end / 无权限目录 set_kb_location 报错）
+//      无权限目录 set_kb_location 报错）
 //   3. 挂载 App —— 与生产同一组件树，零双源。
 //
 // 状态暴露在 window.__E2E__（驱动器断言用；夹具必须定义在 mock 函数体内，learnings:150）。
-// 全程无 `as any`：channel 载荷用最小接口 as 断言（与 AiDock.test.tsx 同款姿势）。
 import { createRoot } from "react-dom/client";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import App from "./App";
@@ -26,15 +25,6 @@ interface MockNote {
   updated: string;
 }
 
-interface MockProvider {
-  id: number;
-  name: string;
-  base_url: string;
-  api_key: string;
-  model_id: string;
-  is_preset: boolean;
-}
-
 /** list_tree 节点（tree.rs TreeNode 镜像） */
 interface TreeNode {
   name: string;
@@ -48,7 +38,6 @@ interface E2EState {
   configured: boolean;
   kbLocation: string;
   notes: Record<string, MockNote>;
-  providers: MockProvider[];
   /** 目录选择器返回值（驱动器设置；null = 取消） */
   dialogResult: string | null;
   /** 已调用的命令序列（审计用） */
@@ -73,10 +62,6 @@ const state: E2EState = {
   configured: false,
   kbLocation: "D:\\个人知识库",
   notes: {},
-  providers: [
-    { id: 1, name: "OpenCode Go", base_url: "https://opencode.ai/zen/go/v1", api_key: "sk-opencode-1234", model_id: "deepseek-v4-flash", is_preset: true },
-    { id: 2, name: "DeepSeek", base_url: "https://api.deepseek.com/v1", api_key: "", model_id: "deepseek-chat", is_preset: true },
-  ],
   dialogResult: null,
   calls: [],
   openedUrls: [],
@@ -282,15 +267,9 @@ function extractHeadings(body: string): string[] {
   return out;
 }
 
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-/** AI 生成 md（与 ai.rs 系统提示词契约一致；AiDock.test GEN_MD 同款） */
-const GEN_MD = `---\ntitle: 知识管理方法论\ntags: [效率, 知识管理]\ncreated: 2026-08-21\n---\n\n## 核心要点\n\n- 知识管理应以复用为终点\n- 每周固定时段回顾\n\n## 细节\n\n- 用标签 + 轻链接双通道组织\n`;
-
 mockWindows("main");
-mockIPC(async (cmd, payload) => {
+mockIPC((cmd, payload) => {
   const args = (payload ?? {}) as Record<string, unknown>;
-  const internals = window.__TAURI_INTERNALS__;
   state.calls.push(cmd);
 
   switch (cmd) {
@@ -308,9 +287,6 @@ mockIPC(async (cmd, payload) => {
       state.kbLocation = path;
       return null;
     }
-
-    case "list_providers":
-      return state.providers;
 
     case "create_note": {
       const dir = String(args.dir ?? "").replace(/[\\/]+$/, "");
@@ -442,67 +418,6 @@ mockIPC(async (cmd, payload) => {
           };
         })
         .sort((a, b) => b.updated.localeCompare(a.updated) || a.path.localeCompare(b.path));
-    }
-
-    case "summarize_stream": {
-      // 模拟 Rust 侧 runCallback 推送（todo 17 联调实测：真实 tauri 2.11.5 的
-      // channel.send 产生 `runCallback(id, { message: <序列化载荷>, index })`——
-      // 载荷 = StreamEvent 信封 `{index, message}`；mock 必须镜像同字节形态，
-      // 否则只覆盖 mock 路径漏掉真实 IPC 信封形态（AiDock 双形态兼容见其注释）
-      const channel = args.channel as { id: number } | undefined;
-      if (!channel) throw new Error("缺少 channel");
-      const chunks = GEN_MD.split("\n");
-      for (let i = 0; i < chunks.length; i++) {
-        await sleep(25);
-        // 真实后端 SSE delta 的 content 内含换行——逐行推送时必须保留 \n，
-        // 否则拼接流 text 丢失换行 → extractTitle 无法解析 frontmatter（红因实测）
-        const line = i < chunks.length - 1 ? chunks[i] + "\n" : chunks[i];
-        internals.runCallback(channel.id, {
-          message: { index: i, message: line },
-          index: i,
-        });
-      }
-      internals.runCallback(channel.id, {
-        message: { index: chunks.length, end: true },
-        index: chunks.length,
-      });
-      return null;
-    }
-
-    case "test_provider_connection":
-      return null;
-
-    case "save_provider": {
-      const id = typeof args.id === "number" ? args.id : null;
-      if (id === null) {
-        const next: MockProvider = {
-          id: Math.max(0, ...state.providers.map((p) => p.id)) + 1,
-          name: String(args.name ?? ""),
-          base_url: String(args.baseUrl ?? ""),
-          api_key: String(args.apiKey ?? ""),
-          model_id: String(args.modelId ?? ""),
-          is_preset: false,
-        };
-        state.providers.push(next);
-        return next.id;
-      }
-      const target = state.providers.find((p) => p.id === id);
-      if (target) {
-        target.name = String(args.name ?? target.name);
-        target.base_url = String(args.baseUrl ?? target.base_url);
-        if (String(args.apiKey ?? "") !== "") target.api_key = String(args.apiKey);
-        target.model_id = String(args.modelId ?? target.model_id);
-      }
-      return id;
-    }
-
-    case "delete_provider": {
-      const id = Number(args.id);
-      const target = state.providers.find((p) => p.id === id);
-      if (target && !target.is_preset) {
-        state.providers = state.providers.filter((p) => p.id !== id);
-      }
-      return null;
     }
 
     case "backup_kb":

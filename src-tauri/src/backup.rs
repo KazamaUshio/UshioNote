@@ -16,10 +16,9 @@
 //! 后再比较（兼容 `/` 与 `\` 混用输入）。
 //!
 //! 恢复（不做向导）= 用户把备份目录设为 kb_root + 重建索引；备份的 index.db
-//! **保留 providers 配置（含用户 API key 明文）**——恢复场景不得清除
-//! （双评审 I-7：todo 15 的"切换清除 providers"只适用于非恢复切换）。
+//! 保留元数据（meta），重建索引后即可继续使用。
 //!
-//! rebuild_index：清空 notes/note_tags 后全量 index_all（meta/providers 保留，
+//! rebuild_index：清空 notes/note_tags 后全量 index_all（meta 保留，
 //! FTS 由 notes 上的 DELETE/INSERT 触发器自动重建，无需手工操作 notes_fts）。
 
 use crate::db::Db;
@@ -138,7 +137,7 @@ pub fn backup_kb(kb_root: &Path, dest: &Path) -> Result<BackupInfo> {
 
 /// 重建索引：清空 notes/note_tags 后全量 index_all。
 ///
-/// - meta / providers 保留（恢复场景 providers 不得清除——双评审 I-7）；
+/// - meta 保留；
 /// - FTS 由 notes 上的 DELETE/INSERT 触发器自动重建，无需手工操作 notes_fts；
 /// - 返回 index_all 统计（created = 重建后的笔记数）。
 pub fn rebuild_index(db: &Db, kb_root: &Path) -> Result<IndexSummary> {

@@ -8,10 +8,9 @@
 //
 // 快捷键（webview keydown，preventDefault 防 Tauri webview 默认；⌘ = Ctrl|Meta）：
 //   - ⌘K 唤起（TopBar 入口与本组件双注册——App 侧 open 幂等，双触发无害）
-//   - ⌘N 新建笔记 / ⌘I 触发 AI 总结：全局快捷键（面板关闭也生效，设计稿动作键帽）
+//   - ⌘N 新建笔记：全局快捷键（面板关闭也生效，设计稿动作键帽）
 //
-// 动作集固化 = 设计稿 3 项：新建笔记 / 触发 AI 总结 / 打开设置（无「切换主题」，
-// Metis B1 修正）。不新增面板动作（Scope OUT 固化）。
+// 动作集 = 新建笔记 / 打开设置。不新增面板动作（Scope OUT 固化）。
 //
 // 数据源：
 //   - 笔记 = invoke("search", { query, tagFilter: null })（query 非空才拉，
@@ -29,7 +28,6 @@ import {
   FileTextIcon,
   FolderIcon,
   PlusIcon,
-  SparklesIcon,
   SettingsIcon,
 } from "./icons";
 
@@ -49,8 +47,8 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
-/** 动作集（固化 3 项，勿增） */
-type ActionKind = "new" | "ai" | "settings";
+/** 动作集（2 项，勿增） */
+type ActionKind = "new" | "settings";
 
 interface ActionDef {
   action: ActionKind;
@@ -60,7 +58,6 @@ interface ActionDef {
 
 const ACTIONS: ActionDef[] = [
   { action: "new", name: "新建笔记", hint: "⌘N" },
-  { action: "ai", name: "触发 AI 总结", hint: "⌘I" },
   { action: "settings", name: "打开设置" },
 ];
 
@@ -78,9 +75,8 @@ export interface CommandPaletteProps {
   /** 面板开关（App 持有状态） */
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** 动作回调（App 接线：新建 / AI dock / 设置页） */
+  /** 动作回调（App 接线：新建 / 设置页） */
   onNewNote: () => void;
-  onAiSummarize: () => void;
   onOpenSettings: () => void;
   /** 选择笔记 / 文件夹（todo 9 接线前可省略，省略时仅关闭面板） */
   onOpenNote?: (path: string) => void;
@@ -115,7 +111,6 @@ export default function CommandPalette({
   open,
   onOpenChange,
   onNewNote,
-  onAiSummarize,
   onOpenSettings,
   onOpenNote,
   onOpenFolder,
@@ -166,11 +161,11 @@ export default function CommandPalette({
     };
   }, [open, query]);
 
-  // 全局快捷键：⌘K 唤起 / ⌘N 新建 / ⌘I AI 总结（preventDefault 防 webview 默认；
-  // ⌘N/⌘I 执行后关闭面板，与「Enter 执行动作」语义一致）
+  // 全局快捷键：⌘K 唤起 / ⌘N 新建（preventDefault 防 webview 默认；
+  // ⌘N 执行后关闭面板，与「Enter 执行动作」语义一致）
   useEffect(() => {
     function onGlobalKeyDown(e: KeyboardEvent) {
-      // 精确修饰键匹配（⌘N/⌘I/⌘K 不含 Shift/Alt，防误触发浏览器默认）
+      // 精确修饰键匹配（⌘N/⌘K 不含 Shift/Alt，防误触发浏览器默认）
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key === "k") {
@@ -180,15 +175,11 @@ export default function CommandPalette({
         e.preventDefault();
         onNewNote();
         onOpenChange(false);
-      } else if (key === "i") {
-        e.preventDefault();
-        onAiSummarize();
-        onOpenChange(false);
       }
     }
     window.addEventListener("keydown", onGlobalKeyDown);
     return () => window.removeEventListener("keydown", onGlobalKeyDown);
-  }, [onOpenChange, onNewNote, onAiSummarize]);
+  }, [onOpenChange, onNewNote]);
 
   // 扁平条目（键盘导航顺序）：笔记 → 文件夹 → 动作
   const items = useMemo<PaletteItem[]>(() => {
@@ -248,7 +239,6 @@ export default function CommandPalette({
       return;
     }
     if (item.action === "new") onNewNote();
-    else if (item.action === "ai") onAiSummarize();
     else onOpenSettings();
   }
 
@@ -272,7 +262,6 @@ export default function CommandPalette({
     if (item.kind === "note") return <FileTextIcon />;
     if (item.kind === "folder") return <FolderIcon />;
     if (item.action === "new") return <PlusIcon />;
-    if (item.action === "ai") return <SparklesIcon />;
     return <SettingsIcon />;
   }
 

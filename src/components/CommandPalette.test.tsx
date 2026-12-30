@@ -1,11 +1,11 @@
 // ⌘K 命令面板测试（personal-kb-v2 todo 13）—— failing-first：先写断言，实现后转绿。
 //
 // 覆盖（计划 Acceptance criteria）：⌘K 唤起、搜索分组（笔记/文件夹/动作）、键盘导航
-// ↑↓ Enter Esc、⌘N/⌘I 全局快捷键触发、空结果态、无「切换主题」动作。
+// ↑↓ Enter Esc、⌘N 全局快捷键触发、空结果态、无「切换主题」动作。
 //
 // 契约（锚点 = design-preview/index.html:308-371）：
 //   - 遮罩 .cmdk-mask + 居中面板 .cmdk-panel；分组 笔记/文件夹/动作；
-//   - 动作集固化 3 项：新建笔记 ⌘N / 触发 AI 总结 ⌘I / 打开设置（无切换主题，Metis B1）；
+//   - 动作集 2 项：新建笔记 ⌘N / 打开设置（无切换主题）；
 //   - 数据：笔记 = invoke("search", {query, tagFilter:null})（query 非空才拉）；
 //     文件夹 = invoke("list_tree") 展开收集（list_tree 未接线时降级为空，不阻塞面板）。
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -79,7 +79,6 @@ function renderPalette(overrides: Partial<CommandPaletteProps> = {}) {
     open: true,
     onOpenChange: vi.fn(),
     onNewNote: vi.fn(),
-    onAiSummarize: vi.fn(),
     onOpenSettings: vi.fn(),
     ...overrides,
   };
@@ -127,20 +126,21 @@ describe("遮罩 + Esc 关闭", () => {
 });
 
 describe("搜索分组（笔记 / 文件夹 / 动作）", () => {
-  it("空查询：文件夹全列 + 动作固定 3 项（无「切换主题」）", async () => {
+  it("空查询：文件夹全列 + 动作固定 2 项（无「切换主题」）", async () => {
     stubIPC();
     renderPalette();
     await waitFor(() => expect(screen.getByText("学习 / 方法论")).toBeTruthy());
     expect(screen.getByText("工作 / 项目复盘")).toBeTruthy();
     expect(screen.queryByText("笔记")).toBeNull(); // 空查询不拉 search → 无笔记组
-    for (const name of ["新建笔记", "触发 AI 总结", "打开设置"]) {
+    for (const name of ["新建笔记", "打开设置"]) {
       expect(screen.getByText(name)).toBeTruthy();
     }
     expect(screen.queryByText("切换主题")).toBeNull();
-    // 动作组恰好 3 项
+    expect(screen.queryByText("触发 AI 总结")).toBeNull();
+    // 动作组恰好 2 项
     const groups = document.querySelectorAll(".cmdk-group");
     const actionGroup = groups[groups.length - 1];
-    expect(actionGroup.querySelectorAll(".cmdk-item")).toHaveLength(3);
+    expect(actionGroup.querySelectorAll(".cmdk-item")).toHaveLength(2);
   });
 
   it("输入查询：笔记组来自 search 并传参正确，不匹配文件夹组隐藏", async () => {
@@ -196,26 +196,22 @@ describe("键盘导航（↑↓ 选择 / Enter 执行 / Esc 关闭）", () => {
     stubIPC();
     renderPalette();
     await waitFor(() => expect(screen.getByText("学习 / 方法论")).toBeTruthy());
-    // 空查询 items = 2 文件夹 + 3 动作 = 5 项，首项 index 0
-    for (let i = 0; i < 5; i++) fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
+    // 空查询 items = 2 文件夹 + 2 动作 = 4 项，首项 index 0
+    for (let i = 0; i < 4; i++) fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
     expect(activeName()).toBe("学习 / 方法论");
   });
 
-  it("Enter 依次执行三个动作（新建 / AI 总结 / 设置）并关闭", async () => {
+  it("Enter 依次执行两个动作（新建 / 设置）并关闭", async () => {
     stubIPC();
     const onNewNote = vi.fn();
-    const onAiSummarize = vi.fn();
     const onOpenSettings = vi.fn();
-    renderPalette({ onNewNote, onAiSummarize, onOpenSettings });
+    renderPalette({ onNewNote, onOpenSettings });
     await waitFor(() => expect(screen.getByText("学习 / 方法论")).toBeTruthy());
-    // items = [文件夹×2, 新建笔记, AI 总结, 设置]；index 2/3/4 = 三个动作
+    // items = [文件夹×2, 新建笔记, 打开设置]；index 2/3 = 两个动作
     fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
     fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
     fireEvent.keyDown(queryInput(), { key: "Enter" });
     expect(onNewNote).toHaveBeenCalledTimes(1);
-    fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
-    fireEvent.keyDown(queryInput(), { key: "Enter" });
-    expect(onAiSummarize).toHaveBeenCalledTimes(1);
     fireEvent.keyDown(queryInput(), { key: "ArrowDown" });
     fireEvent.keyDown(queryInput(), { key: "Enter" });
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
@@ -234,18 +230,16 @@ describe("键盘导航（↑↓ 选择 / Enter 执行 / Esc 关闭）", () => {
   });
 });
 
-describe("⌘N / ⌘I 全局快捷键（设计稿动作键帽，面板关闭也生效）", () => {
-  it("Ctrl/Cmd+N 新建笔记、Ctrl/Cmd+I 触发 AI 总结，均 preventDefault", () => {
+describe("⌘N 全局快捷键（设计稿动作键帽，面板关闭也生效）", () => {
+  it("Ctrl/Cmd+N 新建笔记并 preventDefault；带 Shift/Alt 不触发", () => {
     const onNewNote = vi.fn();
-    const onAiSummarize = vi.fn();
-    renderPalette({ open: false, onNewNote, onAiSummarize });
+    renderPalette({ open: false, onNewNote });
     expect(fireEvent.keyDown(window, { key: "n", ctrlKey: true })).toBe(false);
     expect(onNewNote).toHaveBeenCalledTimes(1);
-    expect(fireEvent.keyDown(window, { key: "i", metaKey: true })).toBe(false);
-    expect(onAiSummarize).toHaveBeenCalledTimes(1);
-    // 与 ⌘K 无关的修饰键不触发
+    expect(fireEvent.keyDown(window, { key: "n", metaKey: true })).toBe(false);
+    expect(onNewNote).toHaveBeenCalledTimes(2);
     fireEvent.keyDown(window, { key: "n", ctrlKey: true, shiftKey: true });
-    expect(onNewNote).toHaveBeenCalledTimes(1);
+    expect(onNewNote).toHaveBeenCalledTimes(2);
   });
 });
 
@@ -258,7 +252,8 @@ describe("空结果态", () => {
       expect(screen.getByText(/没有找到与「不存在的查询词」相关的结果/)).toBeTruthy(),
     );
     expect(screen.getByText("新建笔记")).toBeTruthy();
-    expect(screen.getByText("触发 AI 总结")).toBeTruthy();
+    expect(screen.getByText("打开设置")).toBeTruthy();
+    expect(screen.queryByText("触发 AI 总结")).toBeNull();
   });
 });
 

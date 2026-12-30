@@ -1,15 +1,10 @@
 // 顶栏（设计 D · 中性灰 Notion 书库）
 //
 // 结构：左 = 侧栏显示/隐藏 + 面包屑（书库 / 当前视图）；
-// 右 = 主题切换 / AI 总结（ghost 按钮）/ 设置。
+// 右 = 主题切换 / 设置。
 // 契约：Ctrl|Cmd+K 唤起命令面板（上抛 onOpenPalette）；无搜索框（搜索入口在侧栏）。
 import { useEffect } from "react";
-import {
-  PanelLeftIcon,
-  MoonIcon,
-  SparklesIcon,
-  SettingsIcon,
-} from "./icons";
+import { PanelLeftIcon, MoonIcon, SettingsIcon } from "./icons";
 
 export interface TopBarProps {
   /** 侧栏当前可见（顶栏切换按钮 aria-pressed 状态） */
@@ -21,7 +16,6 @@ export interface TopBarProps {
   onGoLibrary: () => void;
   onOpenPalette: () => void;
   onToggleTheme: () => void;
-  onAiSummarize: () => void;
   onOpenSettings: () => void;
 }
 
@@ -32,7 +26,6 @@ function TopBar({
   onGoLibrary,
   onOpenPalette,
   onToggleTheme,
-  onAiSummarize,
   onOpenSettings,
 }: TopBarProps) {
   useEffect(() => {
@@ -75,15 +68,6 @@ function TopBar({
           onClick={onToggleTheme}
         >
           <MoonIcon />
-        </button>
-        <button
-          type="button"
-          className="ghost-btn"
-          title="AI 总结"
-          onClick={onAiSummarize}
-        >
-          <SparklesIcon />
-          <span>AI 总结</span>
         </button>
         <button
           type="button"

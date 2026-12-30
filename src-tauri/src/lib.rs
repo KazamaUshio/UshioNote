@@ -1,6 +1,5 @@
 // UshioNote 应用库入口。
-// 后续 todo（indexer/search/ai/backup...）在此注册 command 与模块。
-pub mod ai;
+// 后续 todo（indexer/search/backup...）在此注册 command 与模块。
 pub mod backup;
 pub mod commands;
 pub mod db;
@@ -56,11 +55,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::get_kb_location,
             commands::set_kb_location,
-            commands::list_providers,
-            commands::save_provider,
-            commands::delete_provider,
             commands::get_kb_configured,
-            commands::summarize_stream,
             commands::create_note,
             commands::search,
             commands::list_tree,
@@ -73,7 +68,6 @@ pub fn run() {
             commands::ack_external_modified,
             commands::backup_kb,
             commands::rebuild_index,
-            ai::test_provider_connection,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

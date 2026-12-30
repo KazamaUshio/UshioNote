@@ -2,8 +2,8 @@
 //! 1. 备份到临时目录 → md 齐全（结构保留、`.kb/` 与隐藏项跳过）+ index.db
 //!    `PRAGMA integrity_check` ok + 绝不复制 wal/shm + backup-info.json 字段正确；
 //! 2. 递归防护（R2 NEW-7）：目标 == root / root 内（前缀感知）/ 大小写不同 一律拒绝；
-//! 3. 备份 index.db 含 providers（恢复场景保留配置，双评审 I-7）；
-//! 4. rebuild_index 后与原索引等价（notes 集合对比）+ meta/providers 保留 + FTS 可搜；
+//! 3. 备份 index.db 可独立打开且 schema 完整；
+//! 4. rebuild_index 后与原索引等价（notes 集合对比）+ meta 保留 + FTS 可搜；
 //! 5. rebuild_index 反映磁盘变化（删除/修改/新增），note_tags 与 FTS 无残留。
 //!
 //! 每个测试使用独立随机临时目录，不触碰真实知识库。
@@ -185,50 +185,7 @@ fn backup_rejects_dest_with_different_case_inside_root() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// 验收 3：备份 index.db 保留 providers（恢复场景：用户将备份目录设为 kb_root，
-/// providers/API key 配置必须还在——双评审 I-7）。
-#[test]
-fn backup_db_preserves_providers_for_restore() {
-    let root = temp_root("providers");
-    write(&root, "a.md", "# a");
-    let db = Db::open(&root).expect("open db");
-    // 预置 2 个 + 用户自定义 1 个（含 API key 明文）
-    db.insert_provider("my-provider", "https://x.example/v1", "SECRET-16", "m1", false)
-        .expect("insert user provider");
-    index_all(&db, &root).expect("index_all");
-    drop(db);
-
-    let dest = temp_root("providers-dest");
-    backup_kb(&root, &dest).expect("backup_kb");
-
-    let conn = Connection::open(dest.join(".kb").join("index.db")).expect("open backup db");
-    let rows: Vec<(String, i64)> = conn
-        .prepare("SELECT name, is_preset FROM providers ORDER BY id")
-        .expect("prepare providers")
-        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
-        .expect("query providers")
-        .map(|r| r.expect("row"))
-        .collect();
-    assert_eq!(rows.len(), 3, "备份库应含预置 + 用户 providers: {rows:?}");
-    assert!(
-        rows.iter().any(|(n, _)| n == "my-provider"),
-        "用户 provider 应保留: {rows:?}"
-    );
-    let secret: i64 = conn
-        .query_row(
-            "SELECT count(*) FROM providers WHERE api_key = 'SECRET-16'",
-            [],
-            |r| r.get(0),
-        )
-        .expect("count secret");
-    assert_eq!(secret, 1, "恢复场景应保留 API key 明文");
-    drop(conn);
-
-    let _ = std::fs::remove_dir_all(&root);
-    let _ = std::fs::remove_dir_all(&dest);
-}
-
-/// 验收 4：重建后与原索引等价（notes 集合对比）+ meta/providers 保留 + FTS 可搜。
+/// 验收 4：重建后与原索引等价（notes 集合对比）+ meta 保留 + FTS 可搜。
 #[test]
 fn rebuild_index_matches_original_index_and_keeps_meta() {
     let root = temp_root("rebuild");
@@ -250,8 +207,6 @@ fn rebuild_index_matches_original_index_and_keeps_meta() {
 
     // FTS 触发器自动重建：重建后可搜（外部内容表由触发器回填）
     assert_eq!(fts_matches(&db, "\"深度学习三原则\"").len(), 1, "FTS 应自动重建");
-    // providers 保留（Db::open 时 seed 的 2 个预置）
-    assert_eq!(db.list_providers().expect("list providers").len(), 2, "providers 应保留");
 
     let _ = std::fs::remove_dir_all(&root);
 }

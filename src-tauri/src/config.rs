@@ -9,11 +9,10 @@
 //! 3. 默认：首个非系统盘固定盘 `{盘符}:\个人知识库`（GetDriveTypeW 过滤 DRIVE_FIXED），
 //!    无非 C 盘时回退 `<Documents>/个人知识库`
 //!
-//! config.json 仅存应用级配置（kb_root/主题）；**API key 明文存 providers 表（db.rs），
-//! 绝不落 config.json**。
+//! config.json 仅存应用级配置（kb_root/主题）。
 
 use serde::{Deserialize, Serialize};
-use std::path::{Path, PathBuf};
+use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -28,7 +27,7 @@ pub const CONFIG_FILE_NAME: &str = "config.json";
 /// kb_root 环境变量名。
 pub const KB_ROOT_ENV_VAR: &str = "PERSONAL_KB_ROOT";
 
-/// 应用级配置。仅含 kb_root/主题；API key 明文存 providers 表，不存 config.json。
+/// 应用级配置。仅含 kb_root/主题。
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -150,44 +149,17 @@ pub fn kb_root() -> PathBuf {
 }
 
 /// 切换知识库位置（command 流程，二次确认由前端负责）：
-/// 写回 config.json → 旧库 providers 随旧库清除（恢复场景除外，见 T16）→ 置重扫标记。
-/// watcher 重启由 T5 就绪后接线（消费方读 `take_rescan_flag`）。
+/// 写回 config.json → 置重扫标记；watcher 重启由命令层完成。
 pub fn set_kb_location(new_root: &str) -> Result<(), String> {
     let new_path = PathBuf::from(new_root.trim());
     if !new_path.is_absolute() {
         return Err("知识库路径必须是绝对路径".into());
-    }
-    let old_root = kb_root();
-    if old_root != new_path {
-        clear_user_providers(&old_root);
     }
     let mut cfg = load_config();
     cfg.knowledge_base_path = Some(new_path);
     save_config(&cfg)?;
     request_rescan();
     Ok(())
-}
-
-/// 清除旧库 providers 中的用户自定义项（is_preset=0，含 API key 明文）。
-/// 预置项保留无妨（新库首次打开会自动 seed）；恢复场景（把备份目录设为 kb_root）
-/// 需保留备份库 providers —— 由 T16 接线，切换路径不复用此分支。
-/// 旧库不存在/不可打开/无 providers 表时静默跳过（尽力而为，不阻断切换）。
-fn clear_user_providers(kb_root: &Path) {
-    let db_path = kb_root.join(".kb").join("index.db");
-    if !db_path.is_file() {
-        return;
-    }
-    let conn = match rusqlite::Connection::open(&db_path) {
-        Ok(c) => c,
-        Err(_) => return,
-    };
-    let has_providers = conn
-        .prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='providers'")
-        .and_then(|mut st| st.exists([]))
-        .unwrap_or(false);
-    if has_providers {
-        let _ = conn.execute("DELETE FROM providers WHERE is_preset = 0", []);
-    }
 }
 
 /// 请求一次全量重扫（切换知识库后置位）。
@@ -400,7 +372,7 @@ mod tests {
     // ---------- config.json 读写 ----------
 
     #[test]
-    fn config_json_round_trip_and_no_api_key() {
+    fn config_json_round_trip() {
         let _guard = TEST_LOCK.lock().unwrap();
         let dir = temp_dir("round-trip");
         set_config_dir_override(dir.clone());
@@ -410,11 +382,9 @@ mod tests {
         };
         save_config(&cfg).unwrap();
         assert_eq!(load_config(), cfg);
-        // 仅应用级字段：knowledge_base_path/theme，绝不出现 api_key
         let raw = std::fs::read_to_string(dir.join(CONFIG_FILE_NAME)).unwrap();
         assert!(raw.contains("knowledge_base_path"));
         assert!(raw.contains("theme"));
-        assert!(!raw.to_lowercase().contains("api_key"));
         clear_config_dir_override();
     }
 
@@ -466,93 +436,6 @@ mod tests {
         with_env_var(KB_ROOT_ENV_VAR, Some(r"D:\old-root"), || {
             assert!(set_kb_location(r"some\relative\path").is_err());
         });
-        clear_config_dir_override();
-    }
-
-    #[test]
-    fn set_kb_location_clears_old_user_providers_keeps_presets() {
-        let _guard = TEST_LOCK.lock().unwrap();
-        let dir = temp_dir("providers");
-        set_config_dir_override(dir.clone());
-        let old_root = temp_dir("providers-old");
-        // 构造旧库（T2 schema 的 providers 表）：1 用户 + 1 预置
-        let kb_dir = old_root.join(".kb");
-        std::fs::create_dir_all(&kb_dir).unwrap();
-        let conn = rusqlite::Connection::open(kb_dir.join("index.db")).unwrap();
-        conn.execute_batch(
-            "CREATE TABLE providers (
-                id INTEGER PRIMARY KEY,
-                name TEXT UNIQUE NOT NULL,
-                base_url TEXT NOT NULL,
-                api_key TEXT,
-                model_id TEXT NOT NULL,
-                is_preset INTEGER NOT NULL DEFAULT 0
-            );
-            INSERT INTO providers (name, base_url, api_key, model_id, is_preset)
-                VALUES ('my-provider', 'https://x/v1', 'SECRET-KEY-123', 'm1', 0);
-            INSERT INTO providers (name, base_url, api_key, model_id, is_preset)
-                VALUES ('deepseek', 'https://api.deepseek.com/v1', 'preset-key', 'deepseek-chat', 1);",
-        )
-        .unwrap();
-        drop(conn);
-
-        with_env_var(KB_ROOT_ENV_VAR, Some(old_root.to_str().unwrap()), || {
-            set_kb_location(r"D:\new-root").unwrap();
-        });
-
-        // 旧库：用户 provider（含 API key 明文）被清除，预置保留
-        let conn = rusqlite::Connection::open(kb_dir.join("index.db")).unwrap();
-        let rows: Vec<(String, i64)> = conn
-            .prepare("SELECT name, is_preset FROM providers ORDER BY id")
-            .unwrap()
-            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
-            .unwrap()
-            .map(|r| r.unwrap())
-            .collect();
-        assert_eq!(rows, vec![("deepseek".to_string(), 1)]);
-        let secret_count: i64 = conn
-            .query_row(
-                "SELECT count(*) FROM providers WHERE api_key = 'SECRET-KEY-123'",
-                [],
-                |r| r.get(0),
-            )
-            .unwrap();
-        assert_eq!(secret_count, 0);
-        clear_config_dir_override();
-    }
-
-    #[test]
-    fn set_kb_location_same_root_skips_provider_clear() {        let _guard = TEST_LOCK.lock().unwrap();
-        let dir = temp_dir("same-root");
-        set_config_dir_override(dir.clone());
-        let old_root = temp_dir("same-root-kb");
-        let kb_dir = old_root.join(".kb");
-        std::fs::create_dir_all(&kb_dir).unwrap();
-        let conn = rusqlite::Connection::open(kb_dir.join("index.db")).unwrap();
-        conn.execute_batch(
-            "CREATE TABLE providers (
-                id INTEGER PRIMARY KEY,
-                name TEXT UNIQUE NOT NULL,
-                base_url TEXT NOT NULL,
-                api_key TEXT,
-                model_id TEXT NOT NULL,
-                is_preset INTEGER NOT NULL DEFAULT 0
-            );
-            INSERT INTO providers (name, base_url, api_key, model_id, is_preset)
-                VALUES ('my-provider', 'https://x/v1', 'KEEP-ME', 'm1', 0);",
-        )
-        .unwrap();
-        drop(conn);
-
-        with_env_var(KB_ROOT_ENV_VAR, Some(old_root.to_str().unwrap()), || {
-            // 指向同一根：no-op，不清 providers
-            set_kb_location(old_root.to_str().unwrap()).unwrap();
-        });
-        let conn = rusqlite::Connection::open(kb_dir.join("index.db")).unwrap();
-        let count: i64 = conn
-            .query_row("SELECT count(*) FROM providers", [], |r| r.get(0))
-            .unwrap();
-        assert_eq!(count, 1);
         clear_config_dir_override();
     }
 

@@ -1,5 +1,5 @@
 // 应用外壳测试（设计 D · 中性灰 Notion 书库）：
-// 侧栏 / 顶栏面包屑 / 书库总览 + 详情 / AI 面板 / 布局 CSS 锚点 / knownTitles。
+// 侧栏 / 顶栏面包屑 / 书库总览 + 详情 / 布局 CSS 锚点 / knownTitles。
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { act, render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { mockIPC } from "@tauri-apps/api/mocks";
@@ -79,14 +79,14 @@ describe("侧栏与顶栏（设计 D）", () => {
     expect(screen.getByRole("button", { name: "设置" })).toBeTruthy();
   });
 
-  it("顶栏：面包屑（文档库 / 全部笔记）+ 侧栏切换 + 主题 / AI 总结 / 打开设置", () => {
+  it("顶栏：面包屑（文档库 / 全部笔记）+ 侧栏切换 + 主题 / 打开设置", () => {
     render(<App />);
     expect(screen.getByRole("button", { name: "文档库" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "显示/隐藏文件树" })).toBeTruthy();
     expect(document.querySelector(".tb-crumbs .cur")?.textContent).toBe("全部笔记");
     expect(screen.getByRole("button", { name: "主题切换" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "AI 总结" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "打开设置" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "AI 总结" })).toBeNull();
   });
 
   it("主题切换按钮联动 <html data-theme>", () => {
@@ -122,16 +122,15 @@ describe("文档库总览（默认视图）与 CSS 锚点", () => {
     expect(screen.queryByText("选择或新建一篇笔记")).toBeNull();
   });
 
-  it("cssRules 锚点：760px 阅读列 / 224px 侧栏 / 320px AI / 340px 详情 / 0.15s 过渡", () => {
+  it("cssRules 锚点：760px 阅读列 / 224px 侧栏 / 340px 详情 / 0.15s 过渡", () => {
     render(<App />);
     const css = cssRulesText().join("\n");
     expect(css).toContain("max-width: 760px");
-    expect(css).toContain("224px 1fr 0");
-    expect(css).toContain("0 1fr 320px");
-    expect(css).toContain("224px 1fr 320px");
+    expect(css).toContain("0 1fr");
+    expect(css).toContain("224px 1fr");
     expect(css).toContain("grid-template-columns 0.15s");
     expect(css).toContain("not(.tree-visible) .sidebar");
-    expect(css).toContain("not(.ai-visible) .ai-panel");
+    expect(css).not.toContain("ai-panel");
     // 书库：详情 340px + @container 窄窗隐藏详情 + 4 列卡片网格
     expect(css).toContain("minmax(0, 1fr) 340px");
     expect(css).toContain("max-width: 1040px");
@@ -142,22 +141,6 @@ describe("文档库总览（默认视图）与 CSS 锚点", () => {
     expect(rules.some((r) => r.includes("height: 48px"))).toBe(true);
     // TOC 长列表 max-height 相对滚动视口
     expect(css).toContain("max-height: calc(100% - 40px)");
-  });
-});
-
-describe("右侧 AI 工具栏 320px", () => {
-  it("折叠态在 .app 右列；展开走 grid 320px；关闭按钮收起", () => {
-    render(<App />);
-    const panel = document.querySelector(".ai-panel");
-    expect(panel).toBeTruthy();
-    expect(panel!.parentElement!.classList.contains("app")).toBe(true);
-    expect(panel!.getAttribute("data-open")).toBe("false");
-    expect(screen.queryByRole("button", { name: "展开 AI 总结" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "AI 总结" }));
-    expect(panel!.getAttribute("data-open")).toBe("true");
-    expect(screen.getByRole("button", { name: "关闭 AI 总结" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "关闭 AI 总结" }));
-    expect(panel!.getAttribute("data-open")).toBe("false");
   });
 });
 
