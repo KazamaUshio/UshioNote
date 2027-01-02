@@ -480,6 +480,10 @@ body {
   line-height: var(--ds-leading-xs);
 }
 
+.library-detail-meta .ds-desc-detail {
+  font-variant-numeric: tabular-nums;
+}
+
 .library-path {
   display: block;
   font-family: var(--ds-font-mono);

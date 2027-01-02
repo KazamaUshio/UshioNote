@@ -288,7 +288,7 @@ function Library({
                         <div className="library-card-actions">
                           <button
                             type="button"
-                            className="ds-btn ds-btn--ghost ds-btn--sm"
+                            className={`ds-btn ds-btn--ghost ds-btn--sm${isSelected ? " ds-btn--pressed" : ""}`}
                             aria-label={`查看 ${n.title} 详情`}
                             aria-pressed={isSelected}
                             onClick={(e) => {

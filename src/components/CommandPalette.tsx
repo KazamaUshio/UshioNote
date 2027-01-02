@@ -211,6 +211,12 @@ export default function CommandPalette({
     previousFocusRef.current = null;
     if (previous && previous.isConnected && typeof previous.focus === "function") {
       previous.focus();
+      // 移动端抽屉关闭后原触发按钮可能已隐藏不可聚焦 → 回退到顶栏可见按钮
+      if (document.activeElement !== previous) {
+        document
+          .querySelector<HTMLElement>('.ds-topbar button, .ds-topbar a[href], .ds-topbar [tabindex="0"]')
+          ?.focus();
+      }
     }
 
     const exitMs = modalExitDurationMs(dialog);

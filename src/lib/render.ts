@@ -4,7 +4,7 @@
 //   - markdown-it@15 渲染（html:false 防 XSS、linkify 裸链接转 <a>）
 //   - markdown-it-anchor 生成 heading id（供 TOC 锚点使用；自定义 slugify 保留 CJK）
 //   - [[轻链接]] inline 规则：按标题集合匹配（标题优先级 frontmatter.title > H1 > 文件名，
-//     集合由调用方构建传入）→ <a class="ds-stream-link kb-link" data-title="标题">；断链 → <span class="kb-link-broken">
+//     集合由调用方构建传入）→ <a class="ds-stream-link kb-link" href="#" data-title="标题">；断链 → <span class="kb-link-broken">
 //   - highlight.js 钩子：高亮成功 → 带 language-{lang} 的代码块；未知语言/失败 → 纯文本转义
 //   - frontmatter 渲染前剥离（输出不含 --- 块、无 <hr>）
 //   - extractTitle(md)：frontmatter.title > 首个 H1 > null（去引号）
@@ -116,7 +116,7 @@ function kbLinkRule(state: StateInline, silent: boolean): boolean {
   const known = env.knownTitles?.has(title) ?? false;
   const open = state.push("html_inline", "", 0);
   open.content = known
-    ? `<a class="ds-stream-link kb-link" data-title="${escapeHtml(title)}">[[`
+    ? `<a class="ds-stream-link kb-link" href="#" data-title="${escapeHtml(title)}">[[`
     : `<span class="kb-link-broken">[[`;
   const text = state.push("text", "", 0);
   text.content = title;

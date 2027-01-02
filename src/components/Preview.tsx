@@ -21,7 +21,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
-import type { MouseEvent } from "react";
+import type { KeyboardEvent, MouseEvent } from "react";
 import { renderMarkdown } from "../lib/render";
 import { resolveNoteLink, resolveImagePath } from "../lib/linkResolver";
 import { extractToc, scrollToId } from "../lib/meta";
@@ -169,6 +169,14 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
     };
   }, [content]);
 
+  /** [[轻链接]]（href="#" 可聚焦，data-title 标目标标题）→ 经标题→路径映射打开笔记 */
+  const openKbLink = (anchor: Element) => {
+    const title = anchor.getAttribute("data-title");
+    if (!title || !onOpenNote) return;
+    const target = notePaths?.get(title);
+    if (target) onOpenNote(target);
+  };
+
   /** 点击事件委托：捕获全部 <a>，preventDefault 后分流（外链 opener / 相对链接开笔记） */
   const handleClick = (e: MouseEvent<HTMLDivElement>) => {
     // P2-9：e.target 可能是文本节点（closest 会抛错），先 instanceof Element 收窄。
@@ -177,13 +185,10 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
     const anchor = t instanceof Element ? t.closest("a") : null;
     if (!anchor) return;
 
-    // [[轻链接]]（无 href，data-title 标目标标题）→ 经标题→路径映射打开笔记
+    // [[轻链接]] → 阻断 href="#" 默认跳转，按标题映射打开笔记（鼠标点击 / 键盘 Enter 原生触发 click）
     if (anchor.classList.contains("kb-link")) {
       e.preventDefault();
-      const title = anchor.getAttribute("data-title");
-      if (!title || !onOpenNote) return;
-      const target = notePaths?.get(title);
-      if (target) onOpenNote(target);
+      openKbLink(anchor);
       return;
     }
 
@@ -207,9 +212,24 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
     }
   };
 
+  /** 键盘委托：Space 激活已聚焦的 [[轻链接]]（Enter 由原生 <a href> 触发 click） */
+  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== " ") return;
+    const t = e.target;
+    const anchor = t instanceof Element ? t.closest("a.kb-link") : null;
+    if (!anchor) return;
+    e.preventDefault();
+    openKbLink(anchor);
+  };
+
   return (
     <>
-      <div className="reading-inner ds-reading ds-card preview-scroll" ref={innerRef} onClick={handleClick}>
+      <div
+        className="reading-inner ds-reading ds-card preview-scroll"
+        ref={innerRef}
+        onClick={handleClick}
+        onKeyDown={handleKeyDown}
+      >
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </div>
       {/* TOC 大纲：配置在 reading-layout 内、仅 preview 模式渲染。

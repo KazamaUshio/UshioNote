@@ -162,6 +162,35 @@ describe("Preview [[轻链接]] 点击打开笔记", () => {
     fireEvent.click(document.querySelector("a.kb-link")!);
     expect(onOpenNote).not.toHaveBeenCalled();
   });
+
+  it("已解析的 [[标题]] 是原生可聚焦链接（href + Tab 顺序），Enter 点击与 Space 均可打开", () => {
+    const onOpenNote = vi.fn();
+    render(
+      <Preview
+        content={"[[目标笔记]]"}
+        knownTitles={new Set(["目标笔记"])}
+        notePaths={new Map([["目标笔记", "目录/目标笔记.md"]])}
+        notePath="当前.md"
+        onOpenNote={onOpenNote}
+      />,
+    );
+    const link = document.querySelector("a.kb-link") as HTMLAnchorElement;
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("#");
+    expect(link.tabIndex).toBe(0);
+    link.focus();
+    expect(document.activeElement).toBe(link);
+
+    // 浏览器中 Enter 在原生 <a href> 上派发 click
+    fireEvent.click(link);
+    expect(onOpenNote).toHaveBeenCalledTimes(1);
+    expect(onOpenNote).toHaveBeenLastCalledWith("目录/目标笔记.md");
+
+    // Space：Preview 键盘委托直接激活轻链接（preventDefault 阻止页面滚动）
+    expect(fireEvent.keyDown(link, { key: " " })).toBe(false);
+    expect(onOpenNote).toHaveBeenCalledTimes(2);
+    expect(onOpenNote).toHaveBeenLastCalledWith("目录/目标笔记.md");
+  });
 });
 
 describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () => {

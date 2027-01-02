@@ -65,12 +65,12 @@ describe("renderMarkdown 基础排版", () => {
 });
 
 describe("[[轻链接]]", () => {
-  it("已知标题 → <a class=\"kb-link\" data-title>", () => {
+  it("已知标题 → <a class=\"kb-link\" href=\"#\" data-title>（原生可聚焦链接）", () => {
     const html = renderMarkdown("参见 [[卡片盒笔记法]] 一文", {
       knownTitles: new Set(["卡片盒笔记法"]),
     });
     expect(html).toContain(
-      '<a class="ds-stream-link kb-link" data-title="卡片盒笔记法">[[卡片盒笔记法]]</a>'
+      '<a class="ds-stream-link kb-link" href="#" data-title="卡片盒笔记法">[[卡片盒笔记法]]</a>'
     );
   });
 
@@ -85,7 +85,7 @@ describe("[[轻链接]]", () => {
     const html = renderMarkdown("[[已知甲]] 和 [[未知乙]]", {
       knownTitles: new Set(["已知甲"]),
     });
-    expect(html).toContain('<a class="ds-stream-link kb-link" data-title="已知甲">');
+    expect(html).toContain('<a class="ds-stream-link kb-link" href="#" data-title="已知甲">');
     expect(html).toContain('<span class="kb-link-broken">[[未知乙]]</span>');
   });
 
