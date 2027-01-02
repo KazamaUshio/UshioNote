@@ -129,13 +129,13 @@ describe("预览/编辑切换契约（buffer 保留、预览实时渲染）", ()
     typeAtEnd("\n新增一行");
 
     // 预览：实时渲染 buffer（此时未按 Ctrl+S，磁盘仍是原内容）
-    fireEvent.click(screen.getByRole("button", { name: "切换到预览模式" }));
-    const preview = document.querySelector(".reading .markdown-body");
+    fireEvent.click(screen.getByRole("radio", { name: "预览" }));
+    const preview = document.querySelector(".ds-prose");
     expect(preview).not.toBeNull();
     expect(preview!.textContent).toContain("新增一行");
 
     // 切回编辑：buffer 保留
-    fireEvent.click(screen.getByRole("button", { name: "切换到编辑模式" }));
+    fireEvent.click(screen.getByRole("radio", { name: "编辑" }));
     expect(document.querySelector(".cm-editor")).toBeTruthy();
     expect(cmView().state.doc.toString()).toContain("新增一行");
     expect(useNoteStore.getState().mode).toBe("edit");
@@ -145,9 +145,10 @@ describe("预览/编辑切换契约（buffer 保留、预览实时渲染）", ()
     setupMock(mockCtx("# 标题甲\n\n正文内容\n\n[[不存在的链接]]"));
     render(<App />);
     await openNote("渲染.md");
-    fireEvent.click(screen.getByRole("button", { name: "切换到预览模式" }));
-    const body = document.querySelector(".reading .markdown-body");
-    expect(body!.querySelector("h1")?.textContent).toBe("标题甲");
+    fireEvent.click(screen.getByRole("radio", { name: "预览" }));
+    const body = document.querySelector(".ds-prose");
+    expect(body!.querySelector("h1")).toBeNull();
+    expect(body!.querySelector("h2")?.textContent).toBe("标题甲");
     expect(body!.textContent).toContain("正文内容");
     expect(body!.querySelector(".kb-link-broken")?.textContent).toContain("不存在的链接");
   });
@@ -210,7 +211,7 @@ describe("Ctrl+S 唯一写盘路径 + frontmatter 补齐（双评审 I-2）", ()
     });
     expect(cursorHead()).toBe(headBefore); // 光标保留
     expect(screen.queryByText("未保存")).toBeNull(); // 不脏
-    expect(document.querySelector(".editor-dirty-dot")).toBeNull();
+    expect(document.querySelector('[aria-label="有未保存的修改"]')).toBeNull();
   });
 });
 
@@ -226,7 +227,7 @@ describe("保存失败反馈", () => {
     expect(alert.textContent).toContain("磁盘已满");
     expect(useNoteStore.getState().buffer).toContain("改动");
     expect(useNoteStore.getState().savedContent).not.toContain("改动");
-    fireEvent.click(screen.getByRole("button", { name: "关闭提示" }));
+    fireEvent.click(screen.getByRole("button", { name: "关闭通知" }));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 });
@@ -241,12 +242,12 @@ describe("脏状态指示器", () => {
 
     typeAtEnd("\n改动");
     expect(screen.getByText("未保存")).toBeTruthy();
-    expect(document.querySelector(".editor-dirty-dot")).toBeTruthy();
+    expect(document.querySelector('.editor-toolbar [aria-label="有未保存的修改"]')).toBeTruthy();
 
     fireEvent.keyDown(window, { key: "s", ctrlKey: true });
     await waitFor(() => expect(ctx.saveCalls.length).toBe(1));
     await waitFor(() => expect(screen.queryByText("未保存")).toBeNull());
-    expect(document.querySelector(".editor-dirty-dot")).toBeNull();
+    expect(document.querySelector('[aria-label="有未保存的修改"]')).toBeNull();
   });
 });
 

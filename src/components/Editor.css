@@ -1,105 +1,88 @@
 /* ==========================================================================
- * Editor.css — 单栏源码编辑器（personal-kb-v2 todo 9）
+ * Editor.css — 单栏源码编辑器（Calm Technical v0.18.0 · token 主题）
  *
- * 布局契约：编辑器占据 .reading 列（flex:1 滚动容器）；760px 列宽收缩与
- * .reading-inner 同语义（max-width + margin auto）；CodeMirror 内部自滚动
- * （.cm-scroller），外层不产生双滚动条。
- * 颜色：编辑区表面跟随主题变量（--bg/--fg/--muted/--selection-bg），dark 下
- * oneDark 的语法 token 色保留、light 下 CodeMirror 默认亮色主题保留（编辑器
- * 专属美学，与阅读区配色解耦）；选中区用 --selection-bg（notion-ui-restyle
- * T7：--accent-soft→--selection-bg，选中态/激活行语义 token）。
+ * [例外 · 提案 2027-01-01-codemirror-ds-tokens-f8aa] DS 无源码编辑器组件；
+ * 本文件所有颜色 / 字号 / 间距 / 圆角 / 阴影均来自 --ds-* token，无裸色。
+ * 编辑器容器使用 ds-card ds-card--flush，宽度与阅读列一致（--ds-layout-reading）。
  * ========================================================================== */
 
 .editor-pane {
-  flex: 1; /* T4：.reading 变 flex row 后编辑分支也成 flex item，对称修复不窄化不溢出 */
-  min-width: 0;
-  height: 100%;
-  min-height: 0;
-  max-width: 760px; /* 与阅读列同宽契约：meta 打开时让位收缩而非溢出 */
+  width: 100%;
+  max-width: var(--ds-layout-reading);
   margin: 0 auto;
-  padding: 24px 32px 72px; /* 8px 网格；底部留白 */
-  display: flex;
-  flex-direction: column;
 }
 
-/* @uiw/react-codemirror wrapper（theme 为 string 时带 cm-theme-light，Extension 时 cm-theme） */
 .editor-pane .cm-theme,
-.editor-pane .cm-theme-light {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
+.editor-pane .cm-theme-light,
+.editor-pane .cm-theme-dark {
+  min-height: 480px;
 }
 
 .editor-pane .cm-editor {
-  flex: 1;
-  min-height: 0;
-  height: 100%;
-  background: var(--bg);
-  color: var(--fg);
+  min-height: 480px;
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  font-size: var(--ds-font-size-md);
 }
 
-/* CodeMirror 自带 focus 态（.cm-focused）的内部 outline 移除——编辑器焦点由
- * 光标（.cm-cursor）呈现（编辑器专属美学，Notion 式无容器焦点环），不套用
- * accent outline 焦点环约定。 */
 .editor-pane .cm-editor.cm-focused {
   outline: none;
 }
 
 .editor-pane .cm-scroller {
-  font-family: "SFMono-Regular", Consolas, "Liberation Mono", "Microsoft YaHei",
-    monospace;
-  font-size: 14px;
-  line-height: 1.7;
-  overflow: auto;
+  font-family: var(--ds-font-mono);
+  font-size: var(--ds-font-size-md);
+  line-height: var(--ds-leading-md);
 }
 
 .editor-pane .cm-content {
-  padding: 8px 0;
-}
-
-/* 光标跟随主题（dark 下 oneDark 已处理，浅色显式指定） */
-.editor-pane .cm-editor .cm-cursor {
-  border-left-color: var(--fg);
+  padding: var(--ds-space-4) 0;
 }
 
 .editor-pane .cm-placeholder {
-  color: var(--muted);
+  color: var(--ds-color-text-muted);
 }
 
-/* 选中区：--selection-bg（notion-ui-restyle T7 语义 token：选中/激活行），
- * 替换原 --accent-soft（T6 分工：accent-soft=静态装饰图标，selection-bg=选中态） */
-.editor-pane .cm-editor .cm-selectionBackground {
-  background: var(--selection-bg);
+.editor-pane .cm-editor .cm-cursor {
+  border-left-color: var(--ds-color-accent);
 }
 
-/* Markdown 文件联想弹层（[[ / ](）：跟随中性灰主题变量 */
+.editor-pane .cm-editor .cm-selectionBackground,
+.editor-pane .cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--ds-color-accent-soft);
+}
+
+/* Markdown 文件联想弹层（[[ / ](）：E2 浮层 token，无裸色 */
 .editor-pane .cm-tooltip-autocomplete {
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  color: var(--fg);
-  box-shadow: var(--shadow-3);
+  border: 1px solid var(--ds-color-border);
+  border-radius: var(--ds-radius-md);
+  background: var(--ds-color-surface);
+  color: var(--ds-color-text);
+  box-shadow: var(--ds-shadow-md);
   overflow: hidden;
-  font-family: var(--font-sans);
+  font-family: var(--ds-font-sans);
 }
+
 .editor-pane .cm-tooltip-autocomplete > ul {
   max-height: 260px;
   font-family: inherit;
 }
+
 .editor-pane .cm-tooltip-autocomplete > ul > li {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 5px 10px;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--fg);
+  gap: var(--ds-space-2);
+  padding: var(--ds-space-1) var(--ds-space-3);
+  font-size: var(--ds-font-size-sm);
+  line-height: var(--ds-leading-sm);
+  color: var(--ds-color-text);
 }
+
 .editor-pane .cm-tooltip-autocomplete > ul > li[aria-selected] {
-  background: var(--selection-bg);
-  color: var(--fg);
+  background: var(--ds-color-accent-soft);
+  color: var(--ds-color-text);
 }
+
 .editor-pane .cm-completionLabel {
   flex: 1;
   min-width: 0;
@@ -107,23 +90,29 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .editor-pane .cm-completionDetail {
   margin-left: auto;
   flex: 0 1 auto;
   max-width: 55%;
   font-style: normal;
-  font-size: 11.5px;
-  color: var(--muted);
+  font-size: var(--ds-font-size-xs);
+  color: var(--ds-color-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
 .editor-pane .cm-tooltip-autocomplete > ul > li[aria-selected] .cm-completionDetail {
-  color: var(--muted);
+  color: var(--ds-color-text-muted);
 }
-.editor-pane .cm-completionIcon { display: none; }
+
+.editor-pane .cm-completionIcon {
+  display: none;
+}
+
 .editor-pane .cm-completionMatchedText {
   text-decoration: none;
-  font-weight: 600;
-  color: var(--fg);
+  font-weight: var(--ds-font-weight-semibold);
+  color: var(--ds-color-accent);
 }

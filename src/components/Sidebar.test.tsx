@@ -1,5 +1,5 @@
-// 侧栏（设计 D · 中性灰 Notion 书库）—— 单元测试：
-// 品牌 / 搜索入口 / 书库导航计数 / 标签聚合 / 文件树（list_tree）/ 底部状态 + 设置。
+// 侧栏（Calm Technical v0.18.0 · ds-list --nav）—— 单元测试：
+// 搜索入口 / 书库导航计数 / 标签聚合 / 文件树（list_tree）/ 底部状态 + 设置。
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { mockIPC } from "@tauri-apps/api/mocks";
@@ -84,19 +84,18 @@ describe("侧栏搜索区（品牌已移除）", () => {
     stubIPC();
     renderSidebar();
     expect(screen.queryByText("个人知识库")).toBeNull();
-    expect(screen.queryByText("知")).toBeNull();
-    expect(screen.getByRole("searchbox", { name: "搜索笔记" })).toBeTruthy();
-    expect(screen.getByText("Ctrl K")).toBeTruthy();
-    expect(document.querySelector(".nav-label")?.textContent).toBe("文档库");
+    expect(screen.getByRole("button", { name: "搜索笔记" })).toBeTruthy();
+    const kbd = document.querySelector(".app-search .ds-kbd-group");
+    expect(kbd?.textContent).toContain("Ctrl");
+    expect(kbd?.textContent).toContain("K");
+    expect(document.querySelector(".sidebar-group-label")?.textContent).toBe("文档库");
   });
 
-  it("点击搜索框 / Enter 触发 onOpenPalette", () => {
+  it("点击搜索按钮触发 onOpenPalette", () => {
     stubIPC();
     const props = renderSidebar();
-    const search = screen.getByRole("searchbox", { name: "搜索笔记" });
-    fireEvent.click(search);
-    fireEvent.keyDown(search, { key: "Enter" });
-    expect(props.onOpenPalette).toHaveBeenCalledTimes(2);
+    fireEvent.click(screen.getByRole("button", { name: "搜索笔记" }));
+    expect(props.onOpenPalette).toHaveBeenCalledTimes(1);
   });
 });
 
@@ -106,7 +105,8 @@ describe("文档库导航与标签", () => {
     renderSidebar();
     const all = screen.getByRole("button", { name: /全部笔记/ });
     expect(all.textContent).toContain("2");
-    expect(all.className).toContain("active");
+    expect(all.className).toContain("is-current");
+    expect(all.getAttribute("aria-current")).toBe("page");
     const recent = screen.getByRole("button", { name: /最近编辑/ });
     expect(recent.textContent).toContain("1");
     const tagMethod = screen.getByRole("button", { name: /^标签 方法论/ });
@@ -127,10 +127,10 @@ describe("文档库导航与标签", () => {
   it("当前 tab / 标签高亮", () => {
     stubIPC();
     renderSidebar({ libTab: "7d" });
-    expect(screen.getByRole("button", { name: /最近编辑/ }).className).toContain("active");
+    expect(screen.getByRole("button", { name: /最近编辑/ }).className).toContain("is-current");
     cleanup();
     renderSidebar({ libTag: "卡片" });
-    expect(screen.getByRole("button", { name: /^标签 卡片/ }).className).toContain("active");
+    expect(screen.getByRole("button", { name: /^标签 卡片/ }).className).toContain("is-current");
   });
 
   it("底部状态：本地 Markdown + 最近更新 + 设置回调", () => {
@@ -142,11 +142,11 @@ describe("文档库导航与标签", () => {
     expect(props.onOpenSettings).toHaveBeenCalledTimes(1);
   });
 
-  it("空文档库：暂无标签 / 暂无更新记录", () => {
+  it("空文档库：暂无标签 / 暂无笔记", () => {
     stubIPC([]);
     renderSidebar({ notes: [] });
     expect(screen.getByText("暂无标签")).toBeTruthy();
-    expect(screen.getByText("暂无更新记录")).toBeTruthy();
+    expect(screen.getByText("暂无笔记")).toBeTruthy();
   });
 });
 
@@ -190,13 +190,14 @@ describe("侧栏文件树（list_tree）", () => {
     expect(props.onOpenNote).toHaveBeenCalledWith("根笔记.md");
   });
 
-  it("当前打开笔记高亮（.active）", async () => {
+  it("当前打开笔记高亮（.is-current + aria-current）", async () => {
     stubIPC();
     renderSidebar({ currentPath: "学习/方法论/卡片笔记.md" });
     await screen.findByText("卡片笔记");
-    const active = document.querySelectorAll(".tree-note.active");
+    const active = document.querySelectorAll(".tree-note.is-current");
     expect(active.length).toBe(1);
     expect(active[0].textContent).toContain("卡片笔记");
+    expect(active[0].getAttribute("aria-current")).toBe("page");
   });
 
   it("空目录优雅占位（暂无笔记，非「待接入」字样）", () => {

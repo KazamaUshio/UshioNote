@@ -1,4 +1,4 @@
-// TopBar 单元测试（设计 D）：面包屑 + 主题 / 设置 + Ctrl|Cmd+K 唤起命令面板。
+// TopBar 单元测试（Calm Technical v0.18.0 · ds-topbar）：面包屑 + 主题 / 设置 + Ctrl|Cmd+K 唤起命令面板。
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup } from "@testing-library/react";
 import TopBar, { type TopBarProps } from "./TopBar";
@@ -23,9 +23,10 @@ function renderTopBar(overrides: Partial<TopBarProps> = {}) {
 describe("TopBar 面包屑与动作", () => {
   it("渲染 文档库 / 当前视图 面包屑；点击文档库回到文档库", () => {
     const props = renderTopBar({ crumb: "全部笔记" });
-    expect(screen.getByText("文档库")).toBeTruthy();
     expect(screen.getByText("全部笔记")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+    const crumbLink = screen.getByRole("link", { name: "文档库" });
+    expect(crumbLink.getAttribute("href")).toBe("#library");
+    fireEvent.click(crumbLink);
     expect(props.onGoLibrary).toHaveBeenCalledTimes(1);
   });
 

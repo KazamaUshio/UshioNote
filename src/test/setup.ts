@@ -6,6 +6,9 @@
 //     （jsdom 存在但抛 TypeError，被内部 catch，覆写消除 stderr 噪音）/
 //     Element.prototype.scrollIntoView（缺失）。
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+// DS 运行时（focus modality / 原生 dialog / <ds-copy-button> 等 vendor 组件）：测试与生产同源注册。
+import "../../vendor/design-system/js/behaviors.mjs";
+import "../../vendor/design-system/js/ds-components.mjs";
 
 mockWindows("main");
 mockIPC((cmd) => {
@@ -36,4 +39,35 @@ if (typeof Element.prototype.scrollIntoView === "undefined") {
   Element.prototype.scrollIntoView = function (): void {
     /* jsdom 无滚动布局，no-op（CodeMirror 聚焦/光标滚动依赖） */
   };
+}
+
+// IntersectionObserver（jsdom 无原生实现；Preview TOC 在真实浏览器中由原生提供）
+if (typeof window.IntersectionObserver === "undefined") {
+  class IntersectionObserverStub {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
+  }
+  window.IntersectionObserver = IntersectionObserverStub as unknown as typeof IntersectionObserver;
+}
+
+// <dialog> showModal/close（jsdom 30 未实现模态 API；DS <ds-dialog> 与命令面板/移动导航依赖）
+if (typeof HTMLDialogElement !== "undefined") {
+  if (typeof HTMLDialogElement.prototype.showModal !== "function") {
+    HTMLDialogElement.prototype.showModal = function (this: HTMLDialogElement): void {
+      this.open = true;
+      this.setAttribute("open", "");
+    };
+  }
+  if (typeof HTMLDialogElement.prototype.close !== "function") {
+    HTMLDialogElement.prototype.close = function (this: HTMLDialogElement, returnValue?: string): void {
+      this.open = false;
+      this.removeAttribute("open");
+      if (returnValue !== undefined) this.returnValue = returnValue;
+      this.dispatchEvent(new Event("close"));
+    };
+  }
 }

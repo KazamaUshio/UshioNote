@@ -1,4 +1,4 @@
-// 首次启动引导（personal-kb-v2 todo 15）
+// 首次启动引导（Calm Technical v0.18.0）
 //
 // 契约：
 // - App 检测 get_kb_configured() == false 时渲染本页（首次启动，无配置）；
@@ -58,31 +58,32 @@ function Onboarding({ onDone }: OnboardingProps) {
   };
 
   return (
-    <div className="onboarding" role="main" aria-label="首次启动引导">
-      <div className="onboarding-card">
-        <div className="onboarding-logo">
+    <main className="onboarding" aria-label="首次启动引导">
+      <section className="ds-card onboarding-card">
+        <div className="onboarding-logo" aria-hidden="true">
           <LogoIcon />
         </div>
-        <h1 className="onboarding-title">欢迎使用 UshioNote</h1>
-        <p className="onboarding-desc">
+        <h1 className="ds-page-title onboarding-title">欢迎使用 UshioNote</h1>
+        <p className="ds-page-desc onboarding-desc">
           选择一个文件夹作为你的知识库，笔记将以 Markdown 文件保存在其中。
         </p>
 
         <div className="onboarding-location">
-          <span className="onboarding-location-label">建议位置</span>
-          <span className="onboarding-location-path">{suggested || "正在检测…"}</span>
+          <span className="ds-label">建议位置</span>
+          <code className="onboarding-path mono">{suggested || "正在检测…"}</code>
         </div>
 
         {error && (
-          <p className="onboarding-error" role="alert">
-            {error}
-          </p>
+          <div className="ds-alert ds-alert--danger onboarding-error" role="alert">
+            <strong>无法使用该位置</strong>
+            <span>{error}</span>
+          </div>
         )}
 
         <div className="onboarding-actions">
           <button
             type="button"
-            className="tb-btn-text tb-accent"
+            className="ds-btn ds-btn--primary"
             aria-label="使用此位置"
             disabled={busy}
             onClick={() => void commit(suggested)}
@@ -91,7 +92,7 @@ function Onboarding({ onDone }: OnboardingProps) {
           </button>
           <button
             type="button"
-            className="tb-btn-text"
+            className="ds-btn ds-btn--secondary"
             aria-label="选择其他文件夹"
             disabled={busy}
             onClick={() => void pickFolder()}
@@ -100,7 +101,7 @@ function Onboarding({ onDone }: OnboardingProps) {
           </button>
           <button
             type="button"
-            className="tb-btn-text"
+            className="ds-btn ds-btn--link"
             aria-label="稍后再说"
             disabled={busy}
             onClick={onDone}
@@ -108,8 +109,8 @@ function Onboarding({ onDone }: OnboardingProps) {
             稍后再说
           </button>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 }
 

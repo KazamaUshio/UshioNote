@@ -1,5 +1,5 @@
-// 书库总览（设计 D · 中性灰 Notion 书库）—— 单元测试：
-// 页头/继续写/tabs/标签 chips/卡片网格/详情 side peek/排序/筛选/复制路径/重建索引。
+// 文档库总览（Calm Technical v0.18.0）—— 单元测试：
+// 页头/继续写/tabs/标签筛选/卡片网格/详情/排序/复制路径/重建索引。
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import Library, { type LibraryProps } from "./Library";
@@ -62,11 +62,12 @@ function renderLibrary(overrides: Partial<LibraryProps> = {}) {
   return props;
 }
 
-describe("文档库工具栏与继续写", () => {
-  it("渲染统计 / 重建索引 / 新建笔记（无大标题 h1）", () => {
+describe("文档库页头与继续写", () => {
+  it("页头含唯一 h1「文档库」/ 统计 / 重建索引 / 新建笔记", () => {
     const props = renderLibrary();
-    expect(document.querySelector(".library h1")).toBeNull();
-    const sub = document.querySelector(".library .page-sub")?.textContent ?? "";
+    expect(document.querySelectorAll("h1")).toHaveLength(1);
+    expect(document.querySelector(".library h1")?.textContent).toBe("文档库");
+    const sub = document.querySelector(".library .ds-page-desc")?.textContent ?? "";
     expect(sub).toContain("3 篇笔记");
     expect(sub).toContain("最近更新");
     fireEvent.click(screen.getByRole("button", { name: "新建笔记" }));
@@ -93,19 +94,19 @@ describe("文档库工具栏与继续写", () => {
   it("继续写列出最近 3 篇，点击直接打开笔记", () => {
     const props = renderLibrary();
     expect(screen.getByRole("heading", { name: "继续写" })).toBeTruthy();
-    const resumeItems = document.querySelectorAll(".resume-item");
+    const resumeItems = document.querySelectorAll(".library-resume-list .ds-list-item");
     expect(resumeItems.length).toBe(3);
     expect(resumeItems[0].textContent).toContain("知识管理方法论");
-    fireEvent.click(resumeItems[1]);
+    fireEvent.click(resumeItems[1].querySelector("button")!);
     expect(props.onOpenNote).toHaveBeenCalledWith("读书笔记/卡片笔记.md");
   });
 });
 
-describe("tabs 与标签 chips", () => {
+describe("tabs 与标签筛选", () => {
   it("tabs 显示 全部 / 最近 7 天 / 最近 30 天 计数并上抛 onTabChange", () => {
     const props = renderLibrary();
-    const tabs = Array.from(document.querySelectorAll(".tab"));
-    expect(tabs.map((t) => t.textContent)).toEqual([
+    const tabs = Array.from(document.querySelectorAll(".ds-tab"));
+    expect(tabs.map((t) => t.textContent?.trim())).toEqual([
       "全部 3",
       "最近 7 天 2",
       "最近 30 天 2",
@@ -114,12 +115,12 @@ describe("tabs 与标签 chips", () => {
     expect(props.onTabChange).toHaveBeenCalledWith("7d");
   });
 
-  it("标签 chips：任一标签 + 聚合计数；点击上抛 onTagChange", () => {
+  it("标签筛选按钮：任一标签 + 聚合计数；点击上抛 onTagChange", () => {
     const props = renderLibrary();
     const chipsRow = document.querySelector(".chips-row")!;
-    const chips = Array.from(chipsRow.querySelectorAll(".chip"));
-    expect(chips[0].textContent).toBe("任一标签");
-    expect(chips[0].className).toContain("active");
+    const chips = Array.from(chipsRow.querySelectorAll(".ds-btn"));
+    expect(chips[0].textContent?.trim()).toBe("任一标签");
+    expect(chips[0].className).toContain("ds-btn--pressed");
     const cardChip = chips.find((c) => c.textContent?.includes("卡片"))!;
     expect(cardChip.textContent).toContain("2");
     fireEvent.click(cardChip);
@@ -128,13 +129,13 @@ describe("tabs 与标签 chips", () => {
 
   it("按标签过滤（tag prop）：仅显示匹配笔记，再次点击已选标签清空筛选", () => {
     const props = renderLibrary({ tag: "读书笔记" });
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll(".library-card");
     expect(cards.length).toBe(1);
     expect(cards[0].textContent).toContain("卡片笔记写作法");
-    const chip = Array.from(document.querySelectorAll(".chips-row .chip")).find((c) =>
+    const chip = Array.from(document.querySelectorAll(".chips-row .ds-btn")).find((c) =>
       c.textContent?.includes("读书笔记"),
     )!;
-    expect(chip.className).toContain("active");
+    expect(chip.className).toContain("ds-btn--pressed");
     fireEvent.click(chip);
     expect(props.onTagChange).toHaveBeenCalledWith(null);
   });
@@ -149,28 +150,26 @@ describe("tabs 与标签 chips", () => {
 });
 
 describe("卡片网格与排序", () => {
-  it("4 列表格渲染全部卡片（kicker / 标题 / 摘要 / USHIONOTE 编号 / 字数）", () => {
+  it("卡片网格渲染全部 ds-card（标签徽章 / 标题 / 摘要 / 字数 / 打开按钮）", () => {
     renderLibrary();
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll(".library-card");
     expect(cards.length).toBe(3);
-    expect(cards[0].className).toContain("selected");
+    expect(cards[0].className).toContain("is-selected");
     expect(cards[0].textContent).toContain("方法论");
     expect(cards[0].textContent).toContain("知识管理方法论");
     expect(cards[0].textContent).toContain("信息不是知识");
-    expect(cards[0].textContent).toContain("USHIONOTE");
-    expect(cards[0].textContent).toContain("01");
     expect(cards[0].textContent).toContain("1,240 字");
     expect(cards[2].textContent).toContain("（暂无摘要）");
     expect(screen.getByText("已显示 3 篇 · 共 3 篇")).toBeTruthy();
   });
 
-  it("点击卡片切换选中与详情；双击卡片直接打开笔记", () => {
+  it("点击卡片切换选中与详情；卡片「打开」按钮直接打开笔记", () => {
     const props = renderLibrary();
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll(".library-card");
     fireEvent.click(cards[1]);
-    expect(cards[1].className).toContain("selected");
+    expect(cards[1].className).toContain("is-selected");
     expect(document.querySelector(".library-detail h2")?.textContent).toBe("卡片笔记写作法");
-    fireEvent.doubleClick(cards[1]);
+    fireEvent.click(screen.getByRole("button", { name: "打开 卡片笔记写作法" }));
     expect(props.onOpenNote).toHaveBeenCalledWith("读书笔记/卡片笔记.md");
   });
 
@@ -179,7 +178,7 @@ describe("卡片网格与排序", () => {
     const sortBtn = screen.getByRole("button", { name: /最近更新/ });
     fireEvent.click(sortBtn);
     expect(screen.getByRole("button", { name: /字数最多/ })).toBeTruthy();
-    const cards = document.querySelectorAll(".card");
+    const cards = document.querySelectorAll(".library-card");
     expect(cards[0].textContent).toContain("旧笔记");
     expect(cards[0].textContent).toContain("2,400 字");
   });
@@ -187,17 +186,17 @@ describe("卡片网格与排序", () => {
   it("空文档库显示空态（文档库还是空的）", () => {
     renderLibrary({ notes: [] });
     expect(screen.getByText("文档库还是空的")).toBeTruthy();
-    expect(document.querySelectorAll(".card").length).toBe(0);
+    expect(document.querySelectorAll(".library-card").length).toBe(0);
   });
 });
 
-describe("笔记详情 side peek", () => {
-  it("默认展示第一篇：标题 / meta / 标签 / kv 网格 / 摘要 / 目录 / 操作", () => {
+describe("笔记详情面板", () => {
+  it("默认展示第一篇：标题 / meta / 标签 / 描述列表 / 摘要 / 目录 / 操作", () => {
     const props = renderLibrary();
     const detail = document.querySelector(".library-detail")!;
     expect(detail.querySelector("h2")?.textContent).toBe("知识管理方法论");
     expect(detail.textContent).toContain("方法论 · 更新于");
-    expect(detail.querySelector(".kv .path")?.textContent).toBe("方法论/知识管理.md");
+    expect(detail.querySelector(".library-path")?.textContent).toBe("方法论/知识管理.md");
     expect(detail.textContent).toContain("1,240 字");
     expect(detail.textContent).toContain("为什么要做知识管理");
     expect(detail.textContent).toContain("每周复盘流程");
@@ -207,12 +206,12 @@ describe("笔记详情 side peek", () => {
 
   it("详情标签按钮点击按标签筛选", () => {
     const props = renderLibrary();
-    const tagBtn = document.querySelector(".detail-tag-btns .chip") as HTMLElement;
+    const tagBtn = document.querySelector(".library-detail-tags .ds-btn") as HTMLElement;
     fireEvent.click(tagBtn);
     expect(props.onTagChange).toHaveBeenCalledWith("方法论");
   });
 
-  it("复制路径写入剪贴板并显示已复制", async () => {
+  it("复制路径按钮（ds-copy-button）写入剪贴板并显示已复制", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });

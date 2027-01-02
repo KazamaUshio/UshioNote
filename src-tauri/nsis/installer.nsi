@@ -1,5 +1,10 @@
 ; UshioNote installer template (based on Tauri CLI 2.11.4 installer.nsi)
-; Customizations: no install-directory page and no reinstall prompt; installs replace the existing app in place.
+; Customizations:
+;   - no install-directory page and no reinstall prompt; upgrades reuse the previous
+;     install directory from the registry and replace it in place;
+;   - the previous version is silently uninstalled (/UPDATE) before copying new files,
+;     so stale files and registry entries are removed automatically;
+;   - .md / .markdown file associations registered with "Open with" support.
 
 Unicode true
 ManifestDPIAware true
@@ -445,6 +450,18 @@ Section Install
 
   !insertmacro CheckIfAppIsRunning "${MAINBINARYNAME}.exe" "${PRODUCTNAME}"
 
+  ; 自动覆盖升级：旧版本存在时先静默卸载旧版本（/UPDATE 保留用户数据与快捷方式），
+  ; 随后在同一目录 $INSTDIR（RestorePreviousInstallLocation 复用旧安装目录）安装新版本。
+  ${If} ${FileExists} "$INSTDIR\uninstall.exe"
+    DetailPrint "Removing previous UshioNote installation..."
+    ExecWait '"$INSTDIR\uninstall.exe" /S /UPDATE _?=$INSTDIR' $0
+  ${Else}
+    ; 无卸载器的残留旧版本：删除旧主程序
+    Delete "$INSTDIR\${MAINBINARYNAME}.exe"
+  ${EndIf}
+  CreateDirectory "$INSTDIR"
+  SetOutPath $INSTDIR
+
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
 
@@ -467,6 +484,22 @@ Section Install
        !insertmacro APP_ASSOCIATE "{{ext}}" "{{or association.name ext}}" "{{association-description association.description ext}}" "$INSTDIR\${MAINBINARYNAME}.exe,0" "Open with ${PRODUCTNAME}" "$INSTDIR\${MAINBINARYNAME}.exe $\"%1$\""
     {{/each}}
   {{/each}}
+
+  ; 「打开方式」始终列出 UshioNote（即使系统保留了旧的 UserChoice），并通知 shell 刷新
+  WriteRegStr SHCTX "Software\Classes\.md\OpenWithProgids" "UshioNote.Markdown" ""
+  WriteRegStr SHCTX "Software\Classes\.markdown\OpenWithProgids" "UshioNote.Markdown" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".md" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".markdown" ""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\FriendlyAppName" "${PRODUCTNAME}"
+
+  ; Windows 设置 → 默认应用 中的能力声明（可把 UshioNote 设为 .md 默认打开方式）
+  WriteRegStr SHCTX "Software\UshioNote\Capabilities" "ApplicationName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\UshioNote\Capabilities" "ApplicationDescription" "Local-first Markdown knowledge base"
+  WriteRegStr SHCTX "Software\UshioNote\Capabilities\FileAssociations" ".md" "UshioNote.Markdown"
+  WriteRegStr SHCTX "Software\UshioNote\Capabilities\FileAssociations" ".markdown" "UshioNote.Markdown"
+  WriteRegStr SHCTX "Software\RegisteredApplications" "UshioNote" "Software\UshioNote\Capabilities"
+  !insertmacro UPDATEFILEASSOC
 
   ; Register deep links
   {{#each deep_link_protocols as |protocol| ~}}
@@ -602,6 +635,16 @@ Section Uninstall
       !insertmacro APP_UNASSOCIATE "{{ext}}" "{{or association.name ext}}"
     {{/each}}
   {{/each}}
+
+  ; 清理「打开方式」注册与 APP_ASSOCIATE 备份值
+  DeleteRegValue SHCTX "Software\Classes\.md\OpenWithProgids" "UshioNote.Markdown"
+  DeleteRegValue SHCTX "Software\Classes\.markdown\OpenWithProgids" "UshioNote.Markdown"
+  DeleteRegValue SHCTX "Software\Classes\.md" "UshioNote.Markdown_backup"
+  DeleteRegValue SHCTX "Software\Classes\.markdown" "UshioNote.Markdown_backup"
+  DeleteRegKey SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe"
+  DeleteRegValue SHCTX "Software\RegisteredApplications" "UshioNote"
+  DeleteRegKey SHCTX "Software\UshioNote"
+  !insertmacro UPDATEFILEASSOC
 
   ; Delete deep links
   {{#each deep_link_protocols as |protocol| ~}}

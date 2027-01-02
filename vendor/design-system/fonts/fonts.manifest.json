@@ -1,0 +1,884 @@
+{
+  "name": "calm-technical-fonts",
+  "version": "0.12.0",
+  "generatedAt": "2027-01-01",
+  "license": "OFL-1.1",
+  "css": "fonts/fonts.css",
+  "families": [
+    {
+      "family": "Inter",
+      "role": "sans (Latin / digits)",
+      "package": "@fontsource-variable/inter",
+      "packageVersion": "6.0.2",
+      "cssSource": [
+        "wght.css",
+        "wght-italic.css"
+      ],
+      "licenseFile": "fonts/LICENSE-Inter.txt",
+      "variableAxis": "wght 100 900",
+      "styles": [
+        "normal",
+        "italic"
+      ],
+      "files": 16,
+      "bytes": 656432
+    },
+    {
+      "family": "Noto Sans SC",
+      "role": "sans (CJK fallback after Inter)",
+      "package": "@fontsource-variable/noto-sans-sc",
+      "packageVersion": "6.0.2",
+      "cssSource": [
+        "index.css"
+      ],
+      "licenseFile": "fonts/LICENSE-NotoSansSC.txt",
+      "variableAxis": "wght 100 900",
+      "styles": [
+        "normal"
+      ],
+      "files": 102,
+      "bytes": 9163876
+    },
+    {
+      "family": "Geist Mono",
+      "role": "mono",
+      "package": "@fontsource-variable/geist-mono",
+      "packageVersion": "6.0.2",
+      "cssSource": [
+        "wght.css",
+        "wght-italic.css"
+      ],
+      "licenseFile": "fonts/LICENSE-GeistMono.txt",
+      "variableAxis": "wght 100 900",
+      "styles": [
+        "normal",
+        "italic"
+      ],
+      "files": 14,
+      "bytes": 168936
+    }
+  ],
+  "packages": [
+    {
+      "name": "@fontsource-variable/inter",
+      "version": "6.0.2",
+      "repository": "https://github.com/fontsource/font-files/tree/main/fonts/google/variable/inter",
+      "upstream": "https://github.com/rsms/inter",
+      "license": "OFL-1.1",
+      "licenseFile": "LICENSE-Inter.txt"
+    },
+    {
+      "name": "@fontsource-variable/noto-sans-sc",
+      "version": "6.0.2",
+      "repository": "https://github.com/fontsource/font-files/tree/main/fonts/google/variable/noto-sans-sc",
+      "upstream": "https://fonts.google.com/noto/specimen/Noto+Sans+SC",
+      "license": "OFL-1.1",
+      "licenseFile": "LICENSE-NotoSansSC.txt"
+    },
+    {
+      "name": "@fontsource-variable/geist-mono",
+      "version": "6.0.2",
+      "repository": "https://github.com/fontsource/font-files/tree/main/fonts/google/variable/geist-mono",
+      "upstream": "https://github.com/vercel/geist-font",
+      "license": "OFL-1.1",
+      "licenseFile": "LICENSE-GeistMono.txt"
+    }
+  ],
+  "fileCount": 132,
+  "totalBytes": 9989244,
+  "totalGlyphs": 41608,
+  "files": [
+    {
+      "path": "fonts/files/geist-mono-cyrillic-ext-wght-italic.woff2",
+      "bytes": 6084,
+      "sha256": "558fa8979803f435418c3d47dc03bec51b38b2baf6f3eafdbcb2ea0c06b88a98",
+      "glyphs": 47
+    },
+    {
+      "path": "fonts/files/geist-mono-cyrillic-ext-wght-normal.woff2",
+      "bytes": 5684,
+      "sha256": "3078be6764d0f3da85a11e0e3f1517515859880c913ebe036ac9fd54f02af476",
+      "glyphs": 47
+    },
+    {
+      "path": "fonts/files/geist-mono-cyrillic-wght-italic.woff2",
+      "bytes": 13496,
+      "sha256": "8cab5ca51fd3e443bd6c6b16e7257945795799041c1e7ff0c58e1973b8a64804",
+      "glyphs": 133
+    },
+    {
+      "path": "fonts/files/geist-mono-cyrillic-wght-normal.woff2",
+      "bytes": 12256,
+      "sha256": "a519d712783e4d609d72ae2223f8dec0710ad290cdb127529efe577e668bd2cf",
+      "glyphs": 134
+    },
+    {
+      "path": "fonts/files/geist-mono-extra-wght-italic.woff2",
+      "bytes": 13880,
+      "sha256": "de90351072b7b2bc5565d19dcecbade29731abf5aec849a98a6f56d96efdf028",
+      "glyphs": 131
+    },
+    {
+      "path": "fonts/files/geist-mono-extra-wght-normal.woff2",
+      "bytes": 12300,
+      "sha256": "3989262b1bbd5e346f9bed391d4fc3cc792bf88462daa51ef579a47cf80c8410",
+      "glyphs": 131
+    },
+    {
+      "path": "fonts/files/geist-mono-latin-ext-wght-italic.woff2",
+      "bytes": 16300,
+      "sha256": "f96bb92c5da0e78b6aba501bfb7478b63e08f17f379939764342dd2351ff333a",
+      "glyphs": 237
+    },
+    {
+      "path": "fonts/files/geist-mono-latin-ext-wght-normal.woff2",
+      "bytes": 14564,
+      "sha256": "1fce9d611c2781a40a838ad7234196f752064a76ed8de8bc1fc66fa45c769ca5",
+      "glyphs": 237
+    },
+    {
+      "path": "fonts/files/geist-mono-latin-wght-italic.woff2",
+      "bytes": 25944,
+      "sha256": "1c40e888bf06444d3777e9f9be55b41ca7fbe9378848faaa0350a5982409b2d5",
+      "glyphs": 302
+    },
+    {
+      "path": "fonts/files/geist-mono-latin-wght-normal.woff2",
+      "bytes": 23364,
+      "sha256": "a61e6c81744ffbabae3b0fffca3e2369e6512c91ec9dcb762e4c24bd7ee53999",
+      "glyphs": 302
+    },
+    {
+      "path": "fonts/files/geist-mono-symbols2-wght-italic.woff2",
+      "bytes": 4864,
+      "sha256": "a0153b9bbefc3fc9fe60eb8fbf6e56471b731ad87c7d0b049c406a572d4cce53",
+      "glyphs": 163
+    },
+    {
+      "path": "fonts/files/geist-mono-symbols2-wght-normal.woff2",
+      "bytes": 4752,
+      "sha256": "d350ab14ef5320d1fd8825db0794c5efd5ef1527d9829ec70ff95803862b7439",
+      "glyphs": 163
+    },
+    {
+      "path": "fonts/files/geist-mono-vietnamese-wght-italic.woff2",
+      "bytes": 8204,
+      "sha256": "6042bad22450768b41f940aff72872301c33e662ef20df012a6b0e2a65fd2588",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/geist-mono-vietnamese-wght-normal.woff2",
+      "bytes": 7244,
+      "sha256": "61883061f291c121850921b1520b5023d10bed30c7bf08b264b99d8d2895271d",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/inter-cyrillic-ext-wght-italic.woff2",
+      "bytes": 26452,
+      "sha256": "f6d2488d0834edf5e494f92f66b4fd45b7f1e6962677189b07972f41828b4c14",
+      "glyphs": 223
+    },
+    {
+      "path": "fonts/files/inter-cyrillic-ext-wght-normal.woff2",
+      "bytes": 25008,
+      "sha256": "72df9828b1f4f9188360171a63a4d799c4bbb90c9bb4aa0783ec0f639f48a578",
+      "glyphs": 223
+    },
+    {
+      "path": "fonts/files/inter-cyrillic-wght-italic.woff2",
+      "bytes": 19076,
+      "sha256": "bf1aeea4b328991d35e00574061364baffec687f343ac45ae1c5681312e04fc2",
+      "glyphs": 151
+    },
+    {
+      "path": "fonts/files/inter-cyrillic-wght-normal.woff2",
+      "bytes": 18084,
+      "sha256": "0d5174e53fd0f68a521bda9803aaf8a0ad223f3093c2c7a7fc3c9e261b2f47e9",
+      "glyphs": 151
+    },
+    {
+      "path": "fonts/files/inter-extra-wght-italic.woff2",
+      "bytes": 111480,
+      "sha256": "5199d9da2d312770c4dffb99e93b221bc627b31d1151fe14a0b00a25a52e474d",
+      "glyphs": 1367
+    },
+    {
+      "path": "fonts/files/inter-extra-wght-normal.woff2",
+      "bytes": 104484,
+      "sha256": "12147cbeb58bab9e341777644629bc2b5011f2d82a3703a723988453db382f96",
+      "glyphs": 1411
+    },
+    {
+      "path": "fonts/files/inter-greek-ext-wght-italic.woff2",
+      "bytes": 11080,
+      "sha256": "a762192e0c068a62e30d17051ed4047da05d8bf1cc86bc3ee4104dab33bb9671",
+      "glyphs": 261
+    },
+    {
+      "path": "fonts/files/inter-greek-ext-wght-normal.woff2",
+      "bytes": 10532,
+      "sha256": "c6fe6df2ee08bcd8c79e2c50db965f03dcf12a63a49233402a2a8a6bdfce4f57",
+      "glyphs": 261
+    },
+    {
+      "path": "fonts/files/inter-greek-wght-italic.woff2",
+      "bytes": 19716,
+      "sha256": "c8032f177d84d0750ad3b8b7041d875eacf62a88203d9a72a53121ef64274fea",
+      "glyphs": 143
+    },
+    {
+      "path": "fonts/files/inter-greek-wght-normal.woff2",
+      "bytes": 18308,
+      "sha256": "82e58a8dd5ed367f44a68d569ca5b1dbf8829881a6f2caf945961eedd59213c1",
+      "glyphs": 143
+    },
+    {
+      "path": "fonts/files/inter-latin-ext-wght-italic.woff2",
+      "bytes": 88944,
+      "sha256": "27dbcf08fb12ed11630d8f89678fa3ab77a33ea933456df41d3ecee561bcb76b",
+      "glyphs": 872
+    },
+    {
+      "path": "fonts/files/inter-latin-ext-wght-normal.woff2",
+      "bytes": 82588,
+      "sha256": "35b75a84a2e9c82874ad9829b1248b70c939fe440f1a57658ba3c0843ceb9d29",
+      "glyphs": 875
+    },
+    {
+      "path": "fonts/files/inter-latin-wght-italic.woff2",
+      "bytes": 52236,
+      "sha256": "992d61155085dc91aad214a69048e6863527facdce92de3a2dd1be587181dc61",
+      "glyphs": 597
+    },
+    {
+      "path": "fonts/files/inter-latin-wght-normal.woff2",
+      "bytes": 49236,
+      "sha256": "6b956daf69c81a610264f0898ea5ba954398ce3459d3bf20e17cfb2ebfd67258",
+      "glyphs": 598
+    },
+    {
+      "path": "fonts/files/inter-vietnamese-wght-italic.woff2",
+      "bytes": 9760,
+      "sha256": "c936cc4c1219c4edb7e6cf66d93c361e2c563e32e170c1e72dd34245a4f1bbe7",
+      "glyphs": 146
+    },
+    {
+      "path": "fonts/files/inter-vietnamese-wght-normal.woff2",
+      "bytes": 9448,
+      "sha256": "30f0e4a1589dde4efc4c4390fe565652b4013a9ee21fff28459ac572955e0262",
+      "glyphs": 146
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-1.woff2",
+      "bytes": 75920,
+      "sha256": "c799bf234aaa7548739ed564402c99d56affd0342c22a0e7d3aec6adedf1d6a0",
+      "glyphs": 439
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-10.woff2",
+      "bytes": 60780,
+      "sha256": "9e91448d50f621901dbbc9323a611dc53a62e15b0286272aafe7027158c78704",
+      "glyphs": 190
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-11.woff2",
+      "bytes": 59240,
+      "sha256": "22aa08dfa5fb2b673fc12720decde20b6e1153e5dfa63bc15fdecd781d6d1e7c",
+      "glyphs": 186
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-114.woff2",
+      "bytes": 11148,
+      "sha256": "858eb254a7f393d78896930c2c4929030899a44e4b3a054016e396710f00e11a",
+      "glyphs": 75
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-115.woff2",
+      "bytes": 19760,
+      "sha256": "3073fc5cf63a0ab7e8f63b602c0d5206ff595cf7a770b4fa7187b995fe737fa9",
+      "glyphs": 138
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-116.woff2",
+      "bytes": 3416,
+      "sha256": "ecfaf623c812b5e758933c87f0dfe053ae9326007007d368e8c458b14c98daa8",
+      "glyphs": 9
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-12.woff2",
+      "bytes": 63924,
+      "sha256": "73866f509e8f49d79f046dda4ebf0f660b17cb030bf76a9525b3fb4b767f1144",
+      "glyphs": 187
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-13.woff2",
+      "bytes": 60120,
+      "sha256": "efd48aa76f169bc2d5facdeee659f258743e353264163baec5d3c515b03074af",
+      "glyphs": 185
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-14.woff2",
+      "bytes": 62040,
+      "sha256": "3b726599d0430cf16ce079a2b5838a2a5896546d7fdd364b57e6e6a00b7769d7",
+      "glyphs": 189
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-15.woff2",
+      "bytes": 60900,
+      "sha256": "3d45862b32019872dc46330549e8e22db4cc93f2e60ebe0c63ae874654101c0d",
+      "glyphs": 188
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-16.woff2",
+      "bytes": 60824,
+      "sha256": "c926adea49830712bcd991dabebb088dfd8f156285fdfa1509be6b4817ec666e",
+      "glyphs": 185
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-17.woff2",
+      "bytes": 63424,
+      "sha256": "6d5d5fdab74f4b733cc77c60456248b55ab0701f91706d19d03cdc05871652bb",
+      "glyphs": 189
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-18.woff2",
+      "bytes": 59912,
+      "sha256": "ed4d7e93c0483a3bc266877f2bc899121219dea959fcf8125d393e4fd92cb437",
+      "glyphs": 182
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-19.woff2",
+      "bytes": 56896,
+      "sha256": "dadbf6b93e0d002bc2b04120375b1d7515612592672baaf516fe092abe9dfad5",
+      "glyphs": 180
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-2.woff2",
+      "bytes": 45548,
+      "sha256": "85e9696dd537a9d2ca9952610c121b374dfaad73771c74efb5518183dd1fe741",
+      "glyphs": 192
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-20.woff2",
+      "bytes": 64252,
+      "sha256": "67bd85eebab6e76d6ad43232b69c164ba2d92088c559a97df997358222845e71",
+      "glyphs": 191
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-21.woff2",
+      "bytes": 9308,
+      "sha256": "c8410bf329aa12aaf48a574b838221ae79cc2d02df273704d13aef3bc4ab0fbb",
+      "glyphs": 82
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-22.woff2",
+      "bytes": 3040,
+      "sha256": "72838cbef7ef34c7277bdaca1327caa75e4e4c2e2adb022ac749f1ed542764eb",
+      "glyphs": 16
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-23.woff2",
+      "bytes": 1728,
+      "sha256": "19be2920aa5bb453a2cb9bd59489ae16385b66190296fc15426e3b8227726185",
+      "glyphs": 15
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-29.woff2",
+      "bytes": 8468,
+      "sha256": "3748043f8bf90cb0cc83564f7cdf02f61111a00f5337c0a1d30eb1481bb87e3b",
+      "glyphs": 94
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-3.woff2",
+      "bytes": 51728,
+      "sha256": "2b171ef3602831160385ae53c60e06ee4621396b18a0d867d678b7ddddbdfa3d",
+      "glyphs": 194
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-30.woff2",
+      "bytes": 8916,
+      "sha256": "c8f9c1e9275ad5a880543eeee8a48072258840f3fa010eda46f8e5b2831c49fc",
+      "glyphs": 78
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-31.woff2",
+      "bytes": 10384,
+      "sha256": "12f95bcefcdf8325309eb0c4fe9475ea367f5b20ed09828c596a27fa01e0665a",
+      "glyphs": 135
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-32.woff2",
+      "bytes": 6860,
+      "sha256": "44e1df0303dc2e02947089245c20e6ae5095574b2dc30ad21433e33929672872",
+      "glyphs": 84
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-33.woff2",
+      "bytes": 7568,
+      "sha256": "3d7e57c241f4ebea0639425d0d7438944ad8ae072779c10f2335f9cba00dc903",
+      "glyphs": 39
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-34.woff2",
+      "bytes": 33008,
+      "sha256": "95011d3f1c7f4a83bbb87298899951d6ac9f38290218e624fd3ecf1bcf3a090b",
+      "glyphs": 160
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-35.woff2",
+      "bytes": 28652,
+      "sha256": "26884b8ec72c30a9ac5d592e35324189d03a0e30a7af8fe3e6b370af5fb71958",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-36.woff2",
+      "bytes": 32068,
+      "sha256": "31e024d015eab4a562d0a9093fe502f7af0d42cd98470a2f85720d9954e920a4",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-37.woff2",
+      "bytes": 44072,
+      "sha256": "39a75aceaca2e6b97c315036ac5d5c010f7ca8fa3af3c711163040f7be7ef028",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-38.woff2",
+      "bytes": 45556,
+      "sha256": "b406cdaa7243de5756bbe6bacc949463d201fedd56bb69aa10571c8b7c6f6b51",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-39.woff2",
+      "bytes": 44892,
+      "sha256": "96144016cf44ee1e27021230dc54ed3014b36443e06da458b595a93a10afe285",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-4.woff2",
+      "bytes": 52652,
+      "sha256": "cc617f997510f0e469932f77d15e32a88fea2d82764d6b2ff83b5093155da195",
+      "glyphs": 191
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-40.woff2",
+      "bytes": 32268,
+      "sha256": "a835e3e88bee46153c0b1c9e2d774bf648641ba6f390df2aa496bb2b9f9633e7",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-41.woff2",
+      "bytes": 41728,
+      "sha256": "77fb24fe11d5d93c64424f9faf0612ba578069a311cff19ec488b7cc9017f312",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-42.woff2",
+      "bytes": 47656,
+      "sha256": "e48ada890a3452bfb646b3b58950723b004baa83b1c5295b3ac0d8ed31881d24",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-43.woff2",
+      "bytes": 37032,
+      "sha256": "bc980a61c9866ca62ca1ed439b5e860d2e873cb41f177a6a4b3650a27e3f2307",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-44.woff2",
+      "bytes": 47768,
+      "sha256": "cf1950875c4c2c4b0defb77f32b1d3b55d4c2abb80572a886ca0b66e66e77be6",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-45.woff2",
+      "bytes": 43744,
+      "sha256": "9a6a95ad179dcb33587b35e9a945dd284789fc5503bc794b0fa2d1af3bae999d",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-46.woff2",
+      "bytes": 55900,
+      "sha256": "536ecd17e263d227b98094ea9ec9986767806757be263e87d89cc88e9b17f54b",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-47.woff2",
+      "bytes": 37820,
+      "sha256": "47da44769a23f0c1b31bcc241d606356df3dedd3d5a5804bd9a460fda878005a",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-48.woff2",
+      "bytes": 46488,
+      "sha256": "f9615b599dd6dcfd6902343bfd9eb21353d6e563f794502e717b2c2c2ecae330",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-49.woff2",
+      "bytes": 47024,
+      "sha256": "ad5b1bf2e04c1c0411e19cf4b113a74ea34068c7df5c3b82c65718bc3131a798",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-5.woff2",
+      "bytes": 55608,
+      "sha256": "c3b6d3c3b8c188b797f201c223ff7069c748ac98e0e8c698443ffc2a1cd001c1",
+      "glyphs": 190
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-50.woff2",
+      "bytes": 42164,
+      "sha256": "243cb1cb55f0bc23927b44c33cb89fab8be015258235e41c5a638a48ac16e589",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-51.woff2",
+      "bytes": 55740,
+      "sha256": "309cfd4a6311856c16a9d1e46746e3b395873a0bbbbde4d851562b6962fe5a0c",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-52.woff2",
+      "bytes": 40412,
+      "sha256": "4c41bbd57f5f3700d766ef5b0f10864b0a796ec5438097ead721ddbc9121fa46",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-53.woff2",
+      "bytes": 52460,
+      "sha256": "9f2e8ac22c4379f8389d6a767ac78773592f641b5bf6509bc8312d02bc6f4109",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-54.woff2",
+      "bytes": 51716,
+      "sha256": "723b3de10a794407f52002d1c17ac0c064635ed22a966546440792861290b6bb",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-55.woff2",
+      "bytes": 41064,
+      "sha256": "03ed5df6a8c8e933d9cd2ea505db531cc0b964c4bb51916246220067b6f854b4",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-56.woff2",
+      "bytes": 40892,
+      "sha256": "a6af83b889d4cf3c953a27297f6f9b367298ceefd491c16d5a1c0c3958f045e8",
+      "glyphs": 140
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-57.woff2",
+      "bytes": 48540,
+      "sha256": "82c40b695bb3efde871408ea772722a4ef8e6332376a6b1e7bc8cd0ac3d9063b",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-58.woff2",
+      "bytes": 58296,
+      "sha256": "8a86ffee3ebd45827e72dc66de890cc823bac315d8cc1414f7f4ac8e57b53b58",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-59.woff2",
+      "bytes": 44332,
+      "sha256": "9cd34f922ba8fa982aaca17c49b6cdab2d3eea5fc9f400099c2e0c41e4989cf1",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-6.woff2",
+      "bytes": 57340,
+      "sha256": "761f5362cd34504477a12939480889204d26a9b40eb9dae6b145275aeb3595bd",
+      "glyphs": 191
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-60.woff2",
+      "bytes": 40604,
+      "sha256": "d5a4985a31652c15567287f9da81fb8902a274cdcdbc012d43181db755c5b1d2",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-61.woff2",
+      "bytes": 46796,
+      "sha256": "1be47f21c0ea2912d74ee509dd768fab00a2009578f7251f54c686bdfab93bda",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-62.woff2",
+      "bytes": 56520,
+      "sha256": "af18c792569058b2d4db016ad36b0bfaa5aea887b9e38b72ea9a9b57787d7753",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-63.woff2",
+      "bytes": 54488,
+      "sha256": "fd5c7552d828ffbb7873504205ecd9b68cc4770f08780429dfb81ea41e96199c",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-64.woff2",
+      "bytes": 53468,
+      "sha256": "4faddbd3c2de52390641b023ce40e5ec09d647a8a1b726427fe8d87d4f01c241",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-65.woff2",
+      "bytes": 47264,
+      "sha256": "4753226524faf3fbf68fe09af68a3a99786da42ffdf87edda1a9bd2874be5d1f",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-66.woff2",
+      "bytes": 49760,
+      "sha256": "ed64a00ed49bf7d21e17d0e0205cd8edd883e021977d25fc213f05afb86ece20",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-67.woff2",
+      "bytes": 43508,
+      "sha256": "dfcaafdeee3e087ba66b03b22a5d1bf05eadc6487a14bee6d4173551e1a427f3",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-68.woff2",
+      "bytes": 51712,
+      "sha256": "bcc9c89b0fa0a10e7eaa4ff2fdd5a6f920390a930327f7c7f287445f79207d83",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-69.woff2",
+      "bytes": 40836,
+      "sha256": "329bff1466b26bcb0ae0a7d0645521bd9bd0431ac80042c6c46ae38f7f8cb28d",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-7.woff2",
+      "bytes": 58016,
+      "sha256": "3a7283ab3c0886eee847634ff9e40258c2fb476cf58d02d1b58739e8f986df61",
+      "glyphs": 190
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-70.woff2",
+      "bytes": 44792,
+      "sha256": "f071f17c23f32d15ae9f5e61b2418028130293e997d73786ea218b18397a9bcb",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-71.woff2",
+      "bytes": 52040,
+      "sha256": "fb972229817bc25100ed2428a7d7458f6a5cc73fe62eaee908eaaea04b76cad7",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-72.woff2",
+      "bytes": 49644,
+      "sha256": "dab7c50a76c7d24b53fd69578090cf58cad6915b0c1dc67487a09aaea784ea79",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-73.woff2",
+      "bytes": 55204,
+      "sha256": "adba597d6411b8ffda6fc84bab4c006fab935239162315a97d989008a4450a9a",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-74.woff2",
+      "bytes": 57476,
+      "sha256": "703338a4e2ff20a51fe66870846f694ea7f6df7d63a4de157cc4b20de198fb91",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-75.woff2",
+      "bytes": 67044,
+      "sha256": "45b19e9b9da876abd8754620d6719e3b76f39cb90d9b5cc0282f2b2a728c51bb",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-76.woff2",
+      "bytes": 54040,
+      "sha256": "b679bce56d11f0feda6c69b7bf8ba3a4700978e02e195b625ce5fe6347c7ba2e",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-77.woff2",
+      "bytes": 46344,
+      "sha256": "0a542b1aedf001df36b33e666f8e2a63fc770233767a1bed989b02750f69a31e",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-78.woff2",
+      "bytes": 45600,
+      "sha256": "beb6099deb02dc9f0e0e056c073a169744666486b0c2982afef231c458889277",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-79.woff2",
+      "bytes": 35068,
+      "sha256": "4734e4656b9ecc116ca1b3ddef5deb8d3af1ca0cc6827b799d3a24438b77e949",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-8.woff2",
+      "bytes": 57056,
+      "sha256": "efffe126f0e99e72109092628872a5c7c23fe4c2c31cf5974c6f1cdee37f3e49",
+      "glyphs": 189
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-80.woff2",
+      "bytes": 45708,
+      "sha256": "8b1458b966c2b1821b1984d10c8cf1cb7e7de2063ee44674c41a10692fb57b30",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-81.woff2",
+      "bytes": 51456,
+      "sha256": "692a18f110ba361c0c26d42c05fddac40ce61a892d72fccec75cb2f8f9c63a4e",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-82.woff2",
+      "bytes": 53292,
+      "sha256": "5cea5f6d7f1048fe524c6df1517e9549a8c657f378e1c9d9b734e5a87c65d278",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-83.woff2",
+      "bytes": 54348,
+      "sha256": "d9ea325a782670ba07d808f270ac31843286f516493548743c513c9d89ed6ed2",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-84.woff2",
+      "bytes": 39716,
+      "sha256": "3774c7b597fa7518cfc12af233d6d3b50362d3c5c50923fda40fd5653c269598",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-85.woff2",
+      "bytes": 51464,
+      "sha256": "423c867ddeb3641e383d8e159ebcb3fee5b15365747c80aa0b788c8df5398637",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-86.woff2",
+      "bytes": 45096,
+      "sha256": "b52d76f36e78a433492bc37b223456be0c40e443c4ec9f22ee124633f31fcf4f",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-87.woff2",
+      "bytes": 47380,
+      "sha256": "372978e6cb0ea5f1b9e872897dbec433011b0d5d746b6fea89ec7f2ffcf6f2ab",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-88.woff2",
+      "bytes": 51724,
+      "sha256": "8121234441a7cfc0f3b52edd3249e94c8f66b1d709110566cf8abde3731a3274",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-89.woff2",
+      "bytes": 45484,
+      "sha256": "8ef7dab76144d269666eb4c156020bc79edf06174a203d0eb5edb1bdb7cb8a35",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-9.woff2",
+      "bytes": 62008,
+      "sha256": "8ff59fdfc1e85ffc5303f399d7d4e745cfe1036e370d7770dd42fce692dbde0e",
+      "glyphs": 190
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-90.woff2",
+      "bytes": 52740,
+      "sha256": "b1971f90cc10493b1da2271ecfdb11d945cfdc54e3b8e3d559d277364d819ded",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-91.woff2",
+      "bytes": 55140,
+      "sha256": "d7e739746ce3ebf4bcfab0d2073bb80800fe0aba4197d0dca9b45c22c79febef",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-92.woff2",
+      "bytes": 49472,
+      "sha256": "4aa2e47594836b758ebbe092bc81755832b4b6ff4a2b25d7ec07124260523837",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-93.woff2",
+      "bytes": 46060,
+      "sha256": "9d787d6473a79551c863ccc7532d9e74d2ed101a920bffc21613fa192e7c01af",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-94.woff2",
+      "bytes": 50072,
+      "sha256": "e61d422cca4a787651e89e27b15597c4e21e75743423961d50bead8018c7b49f",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-95.woff2",
+      "bytes": 57976,
+      "sha256": "503759503917f29e304178a8efea231452c50ea385a4e4f672ba442d8149cba7",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-96.woff2",
+      "bytes": 61196,
+      "sha256": "a5e1e3432f1e440a4c483ecd6e9402dc68c16a1feacc9c0e8c4d5a54fd8b5071",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-97.woff2",
+      "bytes": 56420,
+      "sha256": "43adcc11b31583d9a0aa02be09891c5f52cc0672ecf08942e747701d5ee6e250",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-98.woff2",
+      "bytes": 65132,
+      "sha256": "dd006879fc569aa743f23a5c377f09fcf770b45f8ab312a01353d8d6b150e976",
+      "glyphs": 139
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-chinese-simplified-wght-normal-99.woff2",
+      "bytes": 17036,
+      "sha256": "b47e87cf983ab150e65634215d59ef46fd2f65f06bfe85c0808d34cada5f5f2b",
+      "glyphs": 36
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-cyrillic-wght-normal.woff2",
+      "bytes": 9612,
+      "sha256": "b9e2ab1caf9d51d66a5b9096b7e4e71b282ffb78a16b715a209030d1670158f7",
+      "glyphs": 70
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-extra-wght-normal.woff2",
+      "bytes": 4703788,
+      "sha256": "f51aac7b495f94a50ab12e7de876d517743afc0228fa4f5268f557ce8ac7388a",
+      "glyphs": 17324
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-latin-ext-wght-normal.woff2",
+      "bytes": 7808,
+      "sha256": "e2de735d2cd3423e0f8a7ebb66cbb200ea7646fb3af08d42dfb1e32f89535223",
+      "glyphs": 79
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-latin-wght-normal.woff2",
+      "bytes": 24884,
+      "sha256": "f4522de74e60f2f1a36e95ff0b8b8833c8469192e735e363c786a38c37156ef6",
+      "glyphs": 256
+    },
+    {
+      "path": "fonts/files/noto-sans-sc-vietnamese-wght-normal.woff2",
+      "bytes": 8588,
+      "sha256": "d42f7f7c7dc98b1a7749b1217005607349d66e461ebdaba1e0e1c664622a3dec",
+      "glyphs": 108
+    }
+  ]
+}

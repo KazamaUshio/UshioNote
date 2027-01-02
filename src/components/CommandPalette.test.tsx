@@ -3,8 +3,8 @@
 // 覆盖（计划 Acceptance criteria）：⌘K 唤起、搜索分组（笔记/文件夹/动作）、键盘导航
 // ↑↓ Enter Esc、⌘N 全局快捷键触发、空结果态、无「切换主题」动作。
 //
-// 契约（锚点 = design-preview/index.html:308-371）：
-//   - 遮罩 .cmdk-mask + 居中面板 .cmdk-panel；分组 笔记/文件夹/动作；
+// 契约（Calm Technical v0.18.0 原生 dialog.ds-modal）：
+//   - 原生 dialog 遮罩 + .cmdk-panel；分组 笔记/文件夹/动作；
 //   - 动作集 2 项：新建笔记 ⌘N / 打开设置（无切换主题）；
 //   - 数据：笔记 = invoke("search", {query, tagFilter:null})（query 非空才拉）；
 //     文件夹 = invoke("list_tree") 展开收集（list_tree 未接线时降级为空，不阻塞面板）。
@@ -116,11 +116,11 @@ describe("遮罩 + Esc 关闭", () => {
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("点击遮罩关闭面板", () => {
+  it("点击遮罩（原生 dialog 背景）关闭面板", () => {
     const props = renderPalette();
-    const mask = document.querySelector(".cmdk-mask");
-    expect(mask).toBeTruthy();
-    fireEvent.click(mask as Element);
+    const dialog = document.querySelector("dialog.cmdk-dialog");
+    expect(dialog).toBeTruthy();
+    fireEvent.click(dialog as Element);
     expect(props.onOpenChange).toHaveBeenCalledWith(false);
   });
 });
@@ -249,7 +249,7 @@ describe("空结果态", () => {
     renderPalette();
     fireEvent.change(queryInput(), { target: { value: "不存在的查询词" } });
     await waitFor(() =>
-      expect(screen.getByText(/没有找到与「不存在的查询词」相关的结果/)).toBeTruthy(),
+      expect(screen.getByText(/没有找到与「不存在的查询词」相关/)).toBeTruthy(),
     );
     expect(screen.getByText("新建笔记")).toBeTruthy();
     expect(screen.getByText("打开设置")).toBeTruthy();

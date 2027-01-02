@@ -1,6 +1,6 @@
-// 设置页验收（vitest + mockIPC）：
-// - 主题 2 项（暗黑/明亮，theme.ts 联动 + onThemeChanged 回调）
-// - 知识库位置：显示 + 更改 → 二次确认 → set_kb_location → onKbChanged
+// 设置视图验收（vitest + mockIPC；Calm Technical v0.18.0 独立设置页）：
+// - 主题 segmented 2 项（暗黑/明亮，data-ds-theme 联动 + localStorage + onThemeChanged）
+// - 知识库位置：显示 + 更改 → <ds-dialog> 二次确认 → set_kb_location → onKbChanged
 // - 备份入口（backup_kb）+ 重建索引入口（rebuild_index + onIndexRebuilt）
 // - Esc 关闭（二次确认框打开时先关确认框）
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -54,8 +54,7 @@ function setupMock(captured: Captured) {
 
 function renderSettings(overrides: Partial<SettingsProps> = {}) {
   const props: SettingsProps = {
-    open: true,
-    onOpenChange: vi.fn(),
+    onClose: vi.fn(),
     onKbChanged: vi.fn(),
     ...overrides,
   };
@@ -63,10 +62,16 @@ function renderSettings(overrides: Partial<SettingsProps> = {}) {
   return props;
 }
 
+function kbDialog(): DsDialogElement {
+  const el = document.querySelector("ds-dialog");
+  if (!el) throw new Error("ds-dialog 未渲染");
+  return el as DsDialogElement;
+}
+
 beforeEach(() => {
   localStorage.clear();
   localStorage.setItem("ushionote-theme", "dark");
-  document.documentElement.dataset.theme = "dark";
+  document.documentElement.dataset.dsTheme = "dark";
 });
 
 afterEach(() => {
@@ -74,24 +79,24 @@ afterEach(() => {
   clearMocks();
 });
 
-describe("Settings 主题（2 项：暗黑/明亮）", () => {
-  it("渲染两选项；点击明亮 → <html data-theme> 切换 + localStorage 持久化 + onThemeChanged", async () => {
+describe("Settings 主题（segmented：明亮/暗黑）", () => {
+  it("渲染两选项；点击明亮 → data-ds-theme 切换 + localStorage 持久化 + onThemeChanged", async () => {
     const captured = freshCaptured();
     setupMock(captured);
     const onThemeChanged = vi.fn();
     renderSettings({ onThemeChanged });
     await waitFor(() => expect(screen.getByText(String.raw`D:\个人知识库`)).toBeTruthy());
 
-    const darkBtn = screen.getByRole("button", { name: "暗黑" });
-    const lightBtn = screen.getByRole("button", { name: "明亮" });
-    expect(darkBtn.getAttribute("aria-pressed")).toBe("true");
-    expect(lightBtn.getAttribute("aria-pressed")).toBe("false");
+    const darkRadio = screen.getByRole("radio", { name: "暗黑" }) as HTMLInputElement;
+    const lightRadio = screen.getByRole("radio", { name: "明亮" }) as HTMLInputElement;
+    expect(darkRadio.checked).toBe(true);
+    expect(lightRadio.checked).toBe(false);
 
-    fireEvent.click(lightBtn);
-    expect(document.documentElement.dataset.theme).toBe("light");
+    fireEvent.click(lightRadio);
+    expect(document.documentElement.dataset.dsTheme).toBe("light");
     expect(localStorage.getItem("ushionote-theme")).toBe("light");
-    expect(lightBtn.getAttribute("aria-pressed")).toBe("true");
-    expect(darkBtn.getAttribute("aria-pressed")).toBe("false");
+    expect(lightRadio.checked).toBe(true);
+    expect(darkRadio.checked).toBe(false);
     expect(onThemeChanged).toHaveBeenCalledWith("light");
   });
 });
@@ -109,7 +114,8 @@ describe("Settings 知识库位置（二次确认）", () => {
     await waitFor(() => expect(captured.dialogOpen).not.toBeNull());
     expect((captured.dialogOpen!.options as Record<string, unknown>).directory).toBe(true);
 
-    expect(screen.getByText(/重新扫描所选文件夹并重建索引/)).toBeTruthy();
+    await waitFor(() => expect(kbDialog().open).toBe(true));
+    expect(kbDialog().getAttribute("description")).toContain("重新扫描所选文件夹并重建索引");
     expect(screen.getByText(/未保存的修改将丢失/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "确认切换" }));
 
@@ -118,6 +124,7 @@ describe("Settings 知识库位置（二次确认）", () => {
     });
     expect(await screen.findByText(String.raw`E:\新知识库`)).toBeTruthy();
     expect(onKbChanged).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(kbDialog().open).toBe(false));
   });
 
   it("确认弹窗取消 → 不调 set_kb_location", async () => {
@@ -128,10 +135,10 @@ describe("Settings 知识库位置（二次确认）", () => {
 
     captured.dialogResult = String.raw`E:\新知识库`;
     fireEvent.click(screen.getByRole("button", { name: "更改位置" }));
-    await screen.findByRole("button", { name: "确认切换" });
+    await waitFor(() => expect(kbDialog().open).toBe(true));
     fireEvent.click(screen.getByRole("button", { name: "取消" }));
     expect(captured.setKbLocation).toBeNull();
-    expect(screen.queryByRole("button", { name: "确认切换" })).toBeNull();
+    await waitFor(() => expect(kbDialog().open).toBe(false));
   });
 
   it("目录选择器取消（null）→ 无确认弹窗、不调 set_kb_location", async () => {
@@ -145,7 +152,7 @@ describe("Settings 知识库位置（二次确认）", () => {
     await act(async () => {
       await Promise.resolve();
     });
-    expect(screen.queryByRole("button", { name: "确认切换" })).toBeNull();
+    expect(kbDialog().open).toBe(false);
     expect(captured.setKbLocation).toBeNull();
   });
 });
@@ -180,21 +187,21 @@ describe("Settings 备份与重建索引", () => {
 });
 
 describe("Settings Esc 关闭", () => {
-  it("Esc 关闭设置页；二次确认打开时 Esc 只关确认框", async () => {
+  it("Esc 关闭设置视图；二次确认打开时 Esc 只关确认框", async () => {
     const captured = freshCaptured();
     setupMock(captured);
-    const onOpenChange = vi.fn();
-    renderSettings({ onOpenChange });
+    const onClose = vi.fn();
+    renderSettings({ onClose });
     await screen.findByText(String.raw`D:\个人知识库`);
 
     captured.dialogResult = String.raw`E:\新知识库`;
     fireEvent.click(screen.getByRole("button", { name: "更改位置" }));
-    await screen.findByRole("button", { name: "确认切换" });
+    await waitFor(() => expect(kbDialog().open).toBe(true));
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByRole("button", { name: "确认切换" })).toBeNull();
-    expect(onOpenChange).not.toHaveBeenCalled();
+    await waitFor(() => expect(kbDialog().open).toBe(false));
+    expect(onClose).not.toHaveBeenCalled();
 
     fireEvent.keyDown(window, { key: "Escape" });
-    expect(onOpenChange).toHaveBeenCalledWith(false);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

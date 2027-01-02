@@ -1,17 +1,19 @@
 # UshioNote
 
-A local-first Markdown knowledge base desktop application with a calm, neutral-gray document library, single-column editing and reading, and Chinese-friendly full-text search. Built with **Tauri 2 + React 19 + TypeScript + Vite**.
+A local-first Markdown knowledge base desktop application with a calm, neutral-gray document library, single-column editing and reading, and Chinese-friendly full-text search. Built with **Tauri 2 + React 19 + TypeScript + Vite** and the **Calm Technical** design system (ink palette).
 
 ## Highlights
 
-- **Document Library** — A clean, neutral-gray Notion-style overview with a "Continue writing" row, time and tag filters, sorting, a four-column card grid, and a side-peek note detail panel (summary, outline, copy path). The detail panel collapses automatically on narrow windows.
+- **Document Library** — A clean, neutral-gray overview with a "Continue writing" row, time and tag filters, sorting, a responsive card grid, and a side-peek note detail panel (summary, outline, copy path). The detail panel collapses automatically on narrow windows, and mobile widths use a left navigation drawer.
 - **Single-column editor and reader** — Switch instantly between CodeMirror 6 source editing and a blog-style Markdown preview. `Ctrl+S` is the only write path and automatically ensures frontmatter (`title`, `created`, `tags`). The preview includes a right-hand outline (TOC) with click-to-jump and scroll-spy highlighting, `[[wiki links]]` that open the target note, relative note links (including cross-note anchors such as `note.md#section`), external links opened in the system browser, and local images served through the asset protocol.
 - **Markdown note suggestions** — While editing, type `[[` to search notes by title, filename, or path and insert a `[[wiki link]]`; type `[text](` to complete relative `.md` link destinations. Suggestions exclude the current note and stay quiet inside frontmatter and fenced code blocks.
 - **Full-text search** — `Ctrl/Cmd+K` opens the command palette (also available from the sidebar search box) for searching notes and folders or running actions. Chinese queries use SQLite FTS5 trigram indexes with a short-token `LIKE` fallback and title-hit ranking.
-- **Neutral light and dark themes** — Monochrome E-ink chrome with preserved syntax highlighting colors in Markdown content. Bundled offline fonts (Inter + Noto Sans SC) keep typography consistent without network access.
+- **Calm Technical UI (ink palette)** — Vendored Calm Technical v0.18.0 design system in `vendor/design-system/` (locked by `design.lock.json`): monochrome ink accent, light theme by default with optional dark theme, self-hosted offline fonts (Inter, Noto Sans SC, Geist Mono), Calm icon set, responsive layouts down to 390px, and WCAG AA color tokens. Settings is a dedicated view rather than an overlay.
 - **File watching and conflict protection** — External edits to `.md` files are indexed automatically. Clean open notes reload silently; dirty notes keep your buffer and show a "needs reload" prompt with an explicit reload action.
 - **First-run onboarding** — Choose a knowledge base folder on first launch (suggests a folder on the first non-system fixed drive) and the app creates the local `.kb/` index automatically.
 - **Backup and maintenance** — One-click backup of Markdown files plus an online SQLite backup, explicit index rebuild, and knowledge base relocation.
+- **Markdown file association** — The Windows installer registers `.md` / `.markdown` files with UshioNote (also listed under "Open with" and Windows Default Apps). Double-clicking a Markdown file opens it in UshioNote: files inside the current knowledge base open directly, files elsewhere ask for confirmation before switching the knowledge base to their folder. A second launch forwards the file to the running window instead of opening a duplicate.
+- **Clean in-place upgrades** — Upgrades silently uninstall the previous UshioNote version and reinstall into the existing install folder automatically, without prompting for a directory or leaving stale files behind.
 - **Custom app icon** — A monochrome stacked-document mark shared across Windows, macOS, Linux, Android, and iOS icon sets.
 
 ### Keyboard shortcuts
@@ -35,6 +37,7 @@ Unsaved edits trigger a confirmation prompt before switching notes, creating a n
 | Desktop shell | Tauri 2 (Rust), NSIS installer, WebView2 |
 | Frontend | React 19 + TypeScript + Vite + Zustand + CodeMirror 6 |
 | Rendering | markdown-it + markdown-it-anchor + highlight.js |
+| Design system | Calm Technical v0.18.0 (vendored in `vendor/design-system/`, ink palette) |
 | Data | Plain Markdown files + SQLite (bundled rusqlite, FTS5 trigram, WAL) |
 
 ## Data Layout
@@ -96,7 +99,7 @@ npx tsc --noEmit
 npm run tauri build
 ```
 
-This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNote_<version>_x64-setup.exe` (Windows x64). The installer bootstraps WebView2 when needed and does not ask for an install directory: it replaces an existing UshioNote installation in place (reusing the previous location), and fresh installs go to `%LOCALAPPDATA%\UshioNote`. All user data lives inside the chosen knowledge base folder, so uninstalling or reinstalling the app never touches your notes.
+This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNote_<version>_x64-setup.exe` (Windows x64). The installer bootstraps WebView2 when needed and does not ask for an install directory: upgrades silently uninstall the previous UshioNote version and replace it in place (reusing the previous location), and fresh installs go to `%LOCALAPPDATA%\UshioNote`. It also registers `.md` / `.markdown` file associations (`UshioNote.Markdown`), an "Open with" entry, and a Windows Default Apps capability entry. All user data lives inside the chosen knowledge base folder, so uninstalling or reinstalling the app never touches your notes.
 
 ## Backup and Restore
 
@@ -112,10 +115,11 @@ This produces an NSIS installer at `src-tauri/target/release/bundle/nsis/UshioNo
 ## Project Structure
 
 ```text
-src/                  React frontend (components, state, Markdown rendering, themes, tests)
+src/                  React frontend (components, state, Markdown rendering, tests)
 src-tauri/            Rust backend (commands, indexer, search, backup, watcher, icons)
-design-demos/         UI design explorations and app icon source SVG
-design-preview/       Legacy layout and style prototypes used during early development
+vendor/design-system/ Vendored Calm Technical design system (tokens, CSS, behaviors, elements)
+reviews/              Acceptance screenshots (3 viewports × light/dark) and check-design report
+docs/archive/         UI design explorations, legacy prototypes, and app icon source SVG
 scripts/              PowerShell helpers for local development on Windows
 ```
 
@@ -144,4 +148,4 @@ UshioNote is licensed under the **GNU General Public License v3.0 only** (`GPL-3
 
 GPL-3.0 is a strong copyleft license: you are free to use, study, share, and modify this software, but if you distribute modified versions or derivative works, you must license them under GPL-3.0 and make their corresponding source code available.
 
-Bundled fonts (Inter and Noto Sans SC) are distributed under the SIL Open Font License 1.1; see the license files in `src/assets/fonts/`. Third-party dependencies remain under their respective licenses.
+The vendored Calm Technical design system includes third-party notices in `vendor/design-system/THIRD-PARTY-NOTICES.md`. Its self-hosted fonts (Inter, Noto Sans SC, Geist Mono) are distributed under the SIL Open Font License 1.1; see `vendor/design-system/fonts/LICENSE-*.txt`. Other third-party dependencies remain under their respective licenses.

@@ -1,17 +1,15 @@
-// 编辑器工具栏（personal-kb-v2 todo 8 骨架 + todo 9 编辑/预览切换与保存；
-// relocate-ai-panel T2：元信息面板移除，「信息」按钮删除）
+// 编辑器工具栏（Calm Technical v0.18.0）
 //
-// 结构：左 = 状态区（未打开笔记 / 未保存+圆点 / 需重载 / 已保存）；
-// 右 = 动作区（编辑|预览 分段切换 + 保存 Ctrl+S + 需重载时「重新加载」）。
-// 契约（todo 9 固化）：
-//   - 预览/编辑 切换按钮：预览实时渲染 CodeMirror buffer（不自动保存）
-//   - Ctrl+S 是唯一写盘路径（工具栏保存按钮与全局 Ctrl+S 同一 saveNote）
-//   - 脏状态指示器 = 未保存圆点 + 「未保存」提示
-//   - 重载标志（双评审 I-3）= 外部修改 → 「需重载」提示 + 「重新加载」按钮
+// 结构：左 = 状态徽章（未打开 / 未保存 / 需重载 / 已保存）；
+// 右 = 动作区（ds-segmented 编辑|预览 + 需重载时「重新加载」+ 保存 Ctrl+S）。
+// 契约：
+//   - 预览/编辑 切换统一由 noteStore.mode 控制（原生 radio 分段选择器）；
+//   - Ctrl+S 是唯一写盘路径（工具栏保存按钮与全局 Ctrl+S 同一 saveNote）；
+//   - 未保存状态 = ds-badge--warning（文字 + 状态点，不只靠颜色）。
 import type { EditorMode } from "../lib/noteStore";
 
 export interface EditorToolbarProps {
-  /** todo 9：当前编辑/预览模式 */
+  /** 当前编辑/预览模式 */
   mode: EditorMode;
   onModeChange: (mode: EditorMode) => void;
   /** 是否有笔记打开（无则切换/保存禁用） */
@@ -37,60 +35,76 @@ function EditorToolbar({
   onSave,
   onReload,
 }: EditorToolbarProps) {
-  const status = !noteOpen
-    ? "未打开笔记"
+  const showDirty = dirty && noteOpen;
+  const badge = !noteOpen
+    ? { tone: "ds-badge--neutral", text: "未打开笔记" }
     : needsReload
-      ? "需重载：文件已在外部修改"
-      : dirty
-        ? "未保存"
-        : "已保存";
+      ? { tone: "ds-badge--danger", text: "需重载：文件已在外部修改" }
+      : showDirty
+        ? { tone: "ds-badge--warning", text: "未保存" }
+        : { tone: "ds-badge--success", text: "已保存" };
 
   return (
     <div className="editor-toolbar">
-      <span className="editor-toolbar-status">
-        {dirty && noteOpen && <span className="editor-dirty-dot" aria-label="有未保存的修改" />}
-        {status}
-      </span>
+      <div className="editor-toolbar-status">
+        <span
+          className={`ds-badge ${badge.tone}`}
+          role="status"
+          aria-label={showDirty ? "有未保存的修改" : badge.text}
+        >
+          <span className="ds-dot" aria-hidden="true" />
+          {badge.text}
+        </span>
+      </div>
       <div className="editor-toolbar-actions">
-        <div className="editor-mode-switch" role="group" aria-label="编辑/预览模式">
-          <button
-            type="button"
-            className={`ems-btn${mode === "edit" ? " active" : ""}`}
-            aria-label="切换到编辑模式"
-            aria-pressed={mode === "edit"}
+        <fieldset className="ds-segmented ds-segmented--sm" role="radiogroup" aria-label="编辑/预览模式">
+          <input
+            className="ds-segmented-input"
+            type="radio"
+            name="editor-mode"
+            id="editor-mode-edit"
+            value="edit"
+            checked={mode === "edit"}
             disabled={!noteOpen}
-            onClick={() => onModeChange("edit")}
-          >
+            onChange={() => onModeChange("edit")}
+          />
+          <label className="ds-segmented-item" htmlFor="editor-mode-edit">
             编辑
-          </button>
-          <button
-            type="button"
-            className={`ems-btn${mode === "preview" ? " active" : ""}`}
-            aria-label="切换到预览模式"
-            aria-pressed={mode === "preview"}
+          </label>
+          <input
+            className="ds-segmented-input"
+            type="radio"
+            name="editor-mode"
+            id="editor-mode-preview"
+            value="preview"
+            checked={mode === "preview"}
             disabled={!noteOpen}
-            onClick={() => onModeChange("preview")}
-          >
+            onChange={() => onModeChange("preview")}
+          />
+          <label className="ds-segmented-item" htmlFor="editor-mode-preview">
             预览
-          </button>
-        </div>
+          </label>
+        </fieldset>
 
         {needsReload && (
-          <button type="button" className="tb-btn tb-reload" onClick={onReload}>
+          <button type="button" className="ds-btn ds-btn--secondary ds-btn--sm" onClick={onReload}>
             重新加载
           </button>
         )}
 
         <button
           type="button"
-          className="tb-btn tb-save"
+          className="ds-btn ds-btn--primary ds-btn--sm"
           aria-label="保存笔记"
           disabled={!noteOpen || saving}
+          aria-busy={saving || undefined}
           onClick={onSave}
           title="保存（Ctrl+S）"
         >
           <span>保存</span>
-          <span className="key">Ctrl+S</span>
+          <span className="ds-kbd-group" aria-hidden="true">
+            <kbd className="ds-kbd">Ctrl</kbd>+<kbd className="ds-kbd">S</kbd>
+          </span>
         </button>
       </div>
     </div>

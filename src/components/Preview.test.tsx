@@ -69,7 +69,7 @@ describe("Preview TOC 滚动高亮", () => {
 
   it("Bug 1：当前节 = DOM 序最后一个相交标题（非第一个）", () => {
     render(<Preview content={MD} />);
-    const headings = Array.from(document.querySelectorAll(".markdown-body h2"));
+    const headings = Array.from(document.querySelectorAll(".ds-prose h3"));
     const obs = MockIntersectionObserver.instances.at(-1)!;
     // 前三个标题相交 → 当前节应为「第三节」（最后一个），而非「第一节」
     act(() => obs.fire([headings[0], headings[1], headings[2]]));
@@ -78,7 +78,7 @@ describe("Preview TOC 滚动高亮", () => {
 
   it("Bug 2：后续回调仍更新 active（观察器不卡死在首节）", () => {
     render(<Preview content={MD} />);
-    const headings = Array.from(document.querySelectorAll(".markdown-body h2"));
+    const headings = Array.from(document.querySelectorAll(".ds-prose h3"));
     // 首次：前三个相交 → 第三节
     let obs = MockIntersectionObserver.instances.at(-1)!;
     act(() => obs.fire([headings[0], headings[1], headings[2]]));
@@ -91,7 +91,7 @@ describe("Preview TOC 滚动高亮", () => {
 
   it("无相交标题时不更新 active", () => {
     render(<Preview content={MD} />);
-    const headings = Array.from(document.querySelectorAll(".markdown-body h2"));
+    const headings = Array.from(document.querySelectorAll(".ds-prose h3"));
     let obs = MockIntersectionObserver.instances.at(-1)!;
     act(() => obs.fire([headings[0]]));
     expect(activeText()).toBe("第一节");
@@ -103,15 +103,15 @@ describe("Preview TOC 滚动高亮", () => {
 
   it("父级重渲染（DOM 替换）后观察器重建，后续回调仍更新 active", async () => {
     render(<Preview content={MD} />);
-    const headings = Array.from(document.querySelectorAll(".markdown-body h2"));
+    const headings = Array.from(document.querySelectorAll(".ds-prose h3"));
     let obs = MockIntersectionObserver.instances.at(-1)!;
     act(() => obs.fire([headings[0], headings[1], headings[2]]));
     expect(activeText()).toBe("第三节");
     const beforeCount = MockIntersectionObserver.instances.length;
 
     // 模拟 React 重写 dangerouslySetInnerHTML DOM（父级重渲染，activeId 未变）：
-    // 替换 .markdown-body 内容 → 触发 MutationObserver（监听 .reading-inner subtree）→ 重建观察器
-    const body = document.querySelector(".markdown-body")!;
+    // 替换 .ds-prose 内容 → 触发 MutationObserver（监听 .reading-inner subtree）→ 重建观察器
+    const body = document.querySelector(".ds-prose")!;
     await act(async () => {
       body.innerHTML = body.innerHTML;
       await new Promise((r) => setTimeout(r, 0)); // 冲刷 MutationObserver 微任务
@@ -119,7 +119,7 @@ describe("Preview TOC 滚动高亮", () => {
 
     // 重建后新观察器实例数增加，且新观察器仍能更新 active
     expect(MockIntersectionObserver.instances.length).toBeGreaterThan(beforeCount);
-    const newHeadings = Array.from(document.querySelectorAll(".markdown-body h2"));
+    const newHeadings = Array.from(document.querySelectorAll(".ds-prose h3"));
     obs = MockIntersectionObserver.instances.at(-1)!;
     act(() => obs.fire([newHeadings[3], newHeadings[4]]));
     expect(activeText()).toBe("第五节");
@@ -184,7 +184,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
     //   http://asset.localhost/<encodeURIComponent>
     render(<Preview content={"![图](../images/图片.png)"} notePath="articles/x.md" />);
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe(
         `http://asset.localhost/${encodeURIComponent("images/图片.png")}`
       );
@@ -194,7 +194,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
   it("外链 http(s) 图片放行（src 原样保留，不授权）", async () => {
     render(<Preview content={"![外](https://example.com/a.png)"} notePath="articles/x.md" />);
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe("https://example.com/a.png");
     });
   });
@@ -202,7 +202,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
   it("归一失败（越界）→ 跳过授权，src 保持相对原样", async () => {
     render(<Preview content={"![越界](../../a.png)"} notePath="articles/x.md" />);
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe("../../a.png");
     });
   });
@@ -210,7 +210,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
   it("Windows 绝对路径图片 → 归一 null → 跳过授权，src 保持原样（后端 validate_rel_path 拒绝盘符，绝对路径图片不支持）", async () => {
     render(<Preview content={"![本机](E:/images/a.png)"} notePath="articles/x.md" />);
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe("E:/images/a.png");
     });
   });
@@ -228,7 +228,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
       <Preview content={"![图](../images/图片.png)"} notePath="articles/x.md" />
     );
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe(
         `http://asset.localhost/${encodeURIComponent("images/图片.png")}`
       );
@@ -239,7 +239,7 @@ describe("Preview 图片 post-process（fix-ai-title-and-images T3/T5）", () =>
       <Preview content={"![图](../images/图片.png) 追加文字"} notePath="articles/x.md" />
     );
     await waitFor(() => {
-      const img = document.querySelector(".markdown-body img")!;
+      const img = document.querySelector(".ds-prose img")!;
       expect(img.getAttribute("src")).toBe(
         `http://asset.localhost/${encodeURIComponent("images/图片.png")}`
       );

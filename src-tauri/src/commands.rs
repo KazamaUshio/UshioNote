@@ -62,6 +62,24 @@ pub fn get_kb_configured() -> Result<bool, String> {
     Ok(config::get_kb_configured())
 }
 
+/// 取走待打开的 Markdown 文件绝对路径（首次启动参数 / 第二实例转发）。
+/// 无待处理请求返回 null；队列单槽，取走后清空。
+#[tauri::command]
+pub fn take_pending_md_file(
+    state: tauri::State<'_, crate::open_file::OpenFileState>,
+) -> Option<String> {
+    state
+        .take()
+        .map(|path| path.to_string_lossy().into_owned())
+}
+
+/// 解析 Markdown 文件与当前知识库的关系：库内返回相对路径；库外返回所在目录
+/// 与文件名，供前端确认是否切换知识库后再打开。
+#[tauri::command]
+pub fn resolve_md_file(path: String) -> Result<crate::open_file::MdFileInfo, String> {
+    crate::open_file::resolve_md_info(&config::kb_root(), Path::new(&path))
+}
+
 /// Windows 文件名非法字符（`\/:*?"<>|`，双评审固化）→ 统一替换为 `-`。
 const ILLEGAL_FILENAME_CHARS: &[char] = &['\\', '/', ':', '*', '?', '"', '<', '>', '|'];
 

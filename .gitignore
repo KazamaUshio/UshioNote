@@ -34,3 +34,6 @@ Typora_Hook_Log.txt
 *.njsproj
 *.sln
 *.sw?
+
+# Local temp work artifacts
+/tmp/

@@ -119,7 +119,8 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
   useEffect(() => {
     const inner = innerRef.current;
     if (!inner) return;
-    const root = inner.parentElement; // .reading（滚动容器）
+    // 滚动容器：App 的 .app-scroll（回退最近的滚动祖先；测试 DOM 下回退 parentElement）
+    const root = inner.closest(".app-scroll") ?? inner.parentElement;
     if (!root) return;
 
     let observer: IntersectionObserver | null = null;
@@ -127,7 +128,7 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
     const setup = () => {
       observer?.disconnect();
       const headings = Array.from(
-        inner.querySelectorAll<HTMLElement>(".markdown-body h2, .markdown-body h3")
+        inner.querySelectorAll<HTMLElement>(".ds-prose h3, .ds-prose h4")
       );
       if (headings.length === 0) return;
       observer = new IntersectionObserver(
@@ -208,10 +209,10 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
 
   return (
     <>
-      <div className="reading-inner preview-scroll" ref={innerRef} onClick={handleClick}>
+      <div className="reading-inner ds-reading ds-card preview-scroll" ref={innerRef} onClick={handleClick}>
         <div dangerouslySetInnerHTML={{ __html: html }} />
       </div>
-      {/* TOC 大纲：.reading 直接子节点（.reading-inner 兄弟），仅 preview 模式渲染。
+      {/* TOC 大纲：配置在 reading-layout 内、仅 preview 模式渲染。
           TOC 项用 <button> 非 <a>——handleClick 的 closest("a") 天然不命中，链接委托隔离。 */}
       {toc.length > 0 && (
         <nav className="toc" aria-label="目录">
@@ -219,9 +220,10 @@ function Preview({ content, knownTitles, notePaths, notePath, onOpenNote }: Prev
             <button
               key={item.id}
               type="button"
-              className={`toc-item${item.level === 3 ? " toc-sub" : ""}${
-                activeId === item.id ? " active" : ""
-              }`}
+              className={`ds-btn ds-btn--ghost ds-btn--sm toc-item${
+                item.level === 3 ? " toc-sub" : ""
+              }${activeId === item.id ? " ds-btn--pressed toc-item-active active" : ""}`}
+              aria-current={activeId === item.id ? "location" : undefined}
               onClick={() => scrollToId(item.id)}
             >
               {item.text}

@@ -1,8 +1,7 @@
-// 顶栏（设计 D · 中性灰 Notion 书库）
+// 顶栏（Calm Technical v0.18.0 · ds-topbar）
 //
-// 结构：左 = 侧栏显示/隐藏 + 面包屑（书库 / 当前视图）；
-// 右 = 主题切换 / 设置。
-// 契约：Ctrl|Cmd+K 唤起命令面板（上抛 onOpenPalette）；无搜索框（搜索入口在侧栏）。
+// 结构：品牌 + ds-breadcrumb 面包屑；右 = 侧栏开关 / 主题切换 / 设置（ds-btn--ghost ds-btn--icon）。
+// 契约：Ctrl|Cmd+K 唤起命令面板（全局快捷键）；无搜索框（搜索入口在侧栏 / 命令面板）。
 import { useEffect } from "react";
 import { PanelLeftIcon, MoonIcon, SettingsIcon } from "./icons";
 
@@ -10,9 +9,8 @@ export interface TopBarProps {
   /** 侧栏当前可见（顶栏切换按钮 aria-pressed 状态） */
   showTree: boolean;
   onToggleTree: () => void;
-  /** 当前面包屑末级标签（全部笔记 / #标签 / 笔记文件名） */
+  /** 当前面包屑末级标签（全部笔记 / #标签 / 笔记文件名 / 设置） */
   crumb: string;
-  /** 点击「书库」面包屑回到书库 */
   onGoLibrary: () => void;
   onOpenPalette: () => void;
   onToggleTheme: () => void;
@@ -40,44 +38,75 @@ function TopBar({
   }, [onOpenPalette]);
 
   return (
-    <header className="topbar">
-      <div className="tb-crumbs">
-        <button
-          type="button"
-          className="icon-btn tb-toggle"
-          aria-label="显示/隐藏文件树"
-          aria-pressed={showTree}
-          title={showTree ? "收起侧栏" : "展开侧栏"}
-          onClick={onToggleTree}
+    <header className="ds-topbar">
+      <div className="ds-topbar-inner">
+        <a
+          className="ds-brand"
+          href="#library"
+          aria-label="UshioNote 文档库"
+          onClick={(e) => {
+            e.preventDefault();
+            onGoLibrary();
+          }}
         >
-          <PanelLeftIcon />
-        </button>
-        <button type="button" className="crumb-link" onClick={onGoLibrary}>
-          文档库
-        </button>
-        <span className="sep" aria-hidden="true">/</span>
-        <span className="cur" title={crumb}>{crumb}</span>
-      </div>
+          <span className="ds-brand-mark" aria-hidden="true">
+            U
+          </span>
+          <span className="ds-brand-name">UshioNote</span>
+        </a>
 
-      <div className="tb-actions">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="主题切换"
-          title="切换暗黑 / 明亮主题"
-          onClick={onToggleTheme}
-        >
-          <MoonIcon />
-        </button>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label="打开设置"
-          title="设置"
-          onClick={onOpenSettings}
-        >
-          <SettingsIcon />
-        </button>
+        <nav className="ds-breadcrumb app-topbar-crumb" aria-label="面包屑">
+          <ol className="ds-breadcrumb-list">
+            <li className="ds-breadcrumb-item">
+              <a
+                className="ds-breadcrumb-link"
+                href="#library"
+                onClick={(e) => {
+                  e.preventDefault();
+                  onGoLibrary();
+                }}
+              >
+                文档库
+              </a>
+            </li>
+            <li className="ds-breadcrumb-item">
+              <span className="ds-breadcrumb-current" aria-current="page">
+                {crumb}
+              </span>
+            </li>
+          </ol>
+        </nav>
+
+        <div className="ds-topbar-meta">
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm"
+            aria-label="显示/隐藏文件树"
+            aria-pressed={showTree}
+            title={showTree ? "收起侧栏" : "展开侧栏"}
+            onClick={onToggleTree}
+          >
+            <PanelLeftIcon />
+          </button>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm"
+            aria-label="主题切换"
+            title="切换暗黑 / 明亮主题"
+            onClick={onToggleTheme}
+          >
+            <MoonIcon />
+          </button>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--icon ds-btn--sm"
+            aria-label="打开设置"
+            title="设置"
+            onClick={onOpenSettings}
+          >
+            <SettingsIcon />
+          </button>
+        </div>
       </div>
     </header>
   );

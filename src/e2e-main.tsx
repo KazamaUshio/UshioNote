@@ -11,10 +11,9 @@
 // 状态暴露在 window.__E2E__（驱动器断言用；夹具必须定义在 mock 函数体内，learnings:150）。
 import { createRoot } from "react-dom/client";
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
+import "../vendor/design-system/js/behaviors.mjs";
+import "../vendor/design-system/js/ds-components.mjs";
 import App from "./App";
-import "./themes/base.css";
-import "./themes/dark.css";
-import "./themes/light.css";
 import "./lib/theme";
 
 // ---------- E2E 状态（驱动器可读写） ----------

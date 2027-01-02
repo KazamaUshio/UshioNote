@@ -1,0 +1,20 @@
+{
+  "tool": "check-design",
+  "version": "0.18.0",
+  "projectDir": "E:/AI工作区/个人知识库管理系统",
+  "summary": {
+    "errors": 0,
+    "warnings": 0,
+    "filesScanned": 30,
+    "rulesEvaluated": 25,
+    "findingsReturned": 0,
+    "findingsTotal": 0,
+    "truncated": false
+  },
+  "findings": [],
+  "runtimeChecks": [
+    "DS-LAYOUT-001 390 无横向溢出需通过截图 / 独立审查验证（静态检查器不渲染页面）",
+    "DS-MOTION-RT prefers-reduced-motion 生效、焦点即时、进出场时长需通过运行时测试 / 独立审查验证（静态检查器不渲染页面）"
+  ],
+  "ok": true
+}

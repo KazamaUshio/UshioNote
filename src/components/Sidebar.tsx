@@ -1,14 +1,14 @@
-// 左侧侧栏 224px（设计 D · 中性灰 Notion 书库）
+// 左侧侧栏（Calm Technical v0.18.0 · ds-list --nav）
 //
-// 结构：搜索（Ctrl K，唤起命令面板）→
+// 结构：搜索按钮（Ctrl K，唤起命令面板）→
 // 书库导航（全部笔记 / 最近编辑）+ 标签列表（count 降序）+ 文件树 → 底部状态 + 设置。
-// （品牌区已移除；侧栏收起按钮位于顶栏）
+// 移动端由 App 放入 <ds-drawer>；桌面端为 216px 侧栏（--ds-sidebar-w）。
 //
 // 数据契约：
 //   - notes（list_library，App 持有）：全部笔记数 / 最近 7 天编辑数 / 标签计数 /
 //     上次索引时间（取 updated 最大值）。
 //   - list_tree → TreeNode[]（folder/note 递归；名称统一显示文件名）。
-//   - invoke 失败/空库 → 优雅占位「暂无笔记」等，不抛出、不出现「待接入」。
+//   - invoke 失败/空库 → 优雅占位「暂无笔记」等，不抛出。
 import { useCallback, useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -50,7 +50,7 @@ export interface SidebarProps {
   /** 书库当前 tab / 标签（导航高亮） */
   libTab: LibraryTab;
   libTag: string | null;
-  /** 外部数据变更计数（知识库切换/重建索引/AI 保存）→ 重新拉取文件树 */
+  /** 外部数据变更计数（知识库切换/重建索引/保存）→ 重新拉取文件树 */
   refreshKey?: number;
   /** 命令面板「文件夹」定位：展开祖先并滚动到该节点 */
   revealPath?: string | null;
@@ -83,7 +83,7 @@ function collectFolderPaths(nodes: TreeNode[], out: string[]): void {
   }
 }
 
-/** 递归渲染树节点（depth 用于缩进 CSS 变量）。 */
+/** 递归渲染树节点（缩进用 data-depth 属性 + CSS，禁止 inline style）。 */
 function renderNode(
   node: TreeNode,
   depth: number,
@@ -96,58 +96,45 @@ function renderNode(
   if (isNoteNode(node)) {
     const active = currentPath === node.path;
     return (
-      <div
-        key={node.path}
-        className={`tree-note${active ? " active" : ""}`}
-        role="button"
-        tabIndex={0}
-        aria-label={node.name}
-        title={node.name}
-        aria-current={active ? "page" : undefined}
-        data-path={node.path}
-        onClick={() => onOpenNote(node.path)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onOpenNote(node.path);
-          }
-        }}
-        style={{ "--depth": depth } as React.CSSProperties}
-      >
-        <FileTextIcon />
-        <span>{node.name}</span>
-      </div>
+      <li key={node.path} className="ds-list-item ds-list-item--link tree-item">
+        <button
+          type="button"
+          className={`ds-list-link app-link-btn tree-note${active ? " is-current" : ""}`}
+          data-depth={depth}
+          data-path={node.path}
+          aria-label={node.name}
+          aria-current={active ? "page" : undefined}
+          title={node.name}
+          onClick={() => onOpenNote(node.path)}
+        >
+          <FileTextIcon />
+          <span className="ds-list-title">{node.name}</span>
+        </button>
+      </li>
     );
   }
   const open = expanded.has(node.path);
   return (
-    <div key={node.path}>
-      <div
-        className={`tree-folder${open ? " open" : ""}`}
-        role="button"
-        tabIndex={0}
+    <li key={node.path} className="tree-group">
+      <button
+        type="button"
+        className={`ds-list-link app-link-btn tree-folder${open ? " is-open" : ""}`}
+        data-depth={depth}
+        data-path={node.path}
         aria-expanded={open}
         title={node.name}
-        data-path={node.path}
         onClick={() => onToggle(node.path)}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onToggle(node.path);
-          }
-        }}
-        style={{ "--depth": depth } as React.CSSProperties}
       >
         {open ? <ChevronDownIcon /> : <ChevronIcon />}
         <FolderIcon />
-        <span>{node.name}</span>
-      </div>
+        <span className="ds-list-title">{node.name}</span>
+      </button>
       {open && (
-        <div className="tree-children">
+        <ul className="ds-list ds-list--compact tree-children">
           {kids.map((k) => renderNode(k, depth + 1, expanded, onToggle, currentPath, onOpenNote))}
-        </div>
+        </ul>
       )}
-    </div>
+    </li>
   );
 }
 
@@ -235,87 +222,113 @@ function Sidebar({
   const recentActive = currentPath === null && libTag === null && libTab === "7d";
 
   return (
-    <aside className="sidebar" aria-hidden={!visible}>
-      <div
-        className="search"
-        role="searchbox"
+    <aside className="sidebar" aria-hidden={!visible} hidden={!visible || undefined}>
+      <button
+        type="button"
+        className="ds-input app-search"
         aria-label="搜索笔记"
-        tabIndex={0}
         title="搜索笔记（Ctrl+K）"
         onClick={onOpenPalette}
-        onKeyDown={(e) => {
-          if (e.key === "Enter") onOpenPalette();
-        }}
       >
         <SearchIcon />
-        <span>搜索笔记…</span>
-        <kbd>Ctrl K</kbd>
-      </div>
+        <span className="app-search-text">搜索笔记…</span>
+        <span className="ds-kbd-group" aria-hidden="true">
+          <kbd className="ds-kbd">Ctrl</kbd>
+          <kbd className="ds-kbd">K</kbd>
+        </span>
+      </button>
 
       <div className="sidebar-scroll">
-        <div className="nav-label">文档库</div>
-        <button
-          type="button"
-          className={`nav-item${allActive ? " active" : ""}`}
-          aria-current={allActive ? "page" : undefined}
-          onClick={() => onGoLibrary("all", null)}
-        >
-          <GridIcon />
-          <span>全部笔记</span>
-          <span className="count">{total}</span>
-        </button>
-        <button
-          type="button"
-          className={`nav-item${recentActive ? " active" : ""}`}
-          aria-current={recentActive ? "page" : undefined}
-          onClick={() => onGoLibrary("7d", null)}
-        >
-          <ClockIcon />
-          <span>最近编辑</span>
-          <span className="count">{recentCount}</span>
-        </button>
-
-        <div className="nav-label">标签</div>
-        {tags.length === 0 ? (
-          <div className="nav-empty">暂无标签</div>
-        ) : (
-          tags.map((t) => {
-            const active = currentPath === null && libTag === t.tag;
-            return (
+        <nav aria-label="文档库">
+          <div className="sidebar-group-label">文档库</div>
+          <ul className="ds-list ds-list--nav">
+            <li className="ds-list-item ds-list-item--link">
               <button
-                key={t.tag}
                 type="button"
-                className={`nav-item tag${active ? " active" : ""}`}
-                title={`筛选标签：${t.tag}`}
-                aria-label={`标签 ${t.tag}（${t.count} 篇）`}
-                aria-current={active ? "page" : undefined}
-                onClick={() => onGoLibrary("all", t.tag)}
+                className={`ds-list-link app-link-btn${allActive ? " is-current" : ""}`}
+                aria-current={allActive ? "page" : undefined}
+                onClick={() => onGoLibrary("all", null)}
               >
-                <span className="dot" aria-hidden="true" />
-                <span>{t.tag}</span>
-                <span className="count">{t.count}</span>
+                <GridIcon />
+                <span className="ds-list-body">
+                  <span className="ds-list-title">全部笔记</span>
+                </span>
+                <span className="ds-list-meta">{total}</span>
               </button>
-            );
-          })
-        )}
+            </li>
+            <li className="ds-list-item ds-list-item--link">
+              <button
+                type="button"
+                className={`ds-list-link app-link-btn${recentActive ? " is-current" : ""}`}
+                aria-current={recentActive ? "page" : undefined}
+                onClick={() => onGoLibrary("7d", null)}
+              >
+                <ClockIcon />
+                <span className="ds-list-body">
+                  <span className="ds-list-title">最近编辑</span>
+                </span>
+                <span className="ds-list-meta">{recentCount}</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
 
-        <div className="nav-label">文件</div>
-        {tree.length === 0 ? (
-          <div className="nav-empty">暂无笔记</div>
-        ) : (
-          tree.map((n) => renderNode(n, 0, expanded, toggleFolder, currentPath, onOpenNote))
-        )}
+        <nav aria-label="标签">
+          <div className="sidebar-group-label">标签</div>
+          {tags.length === 0 ? (
+            <div className="sidebar-empty">暂无标签</div>
+          ) : (
+            <ul className="ds-list ds-list--nav">
+              {tags.map((t) => {
+                const active = currentPath === null && libTag === t.tag;
+                return (
+                  <li key={t.tag} className="ds-list-item ds-list-item--link">
+                    <button
+                      type="button"
+                      className={`ds-list-link app-link-btn${active ? " is-current" : ""}`}
+                      title={`筛选标签：${t.tag}`}
+                      aria-label={`标签 ${t.tag}（${t.count} 篇）`}
+                      aria-current={active ? "page" : undefined}
+                      onClick={() => onGoLibrary("all", t.tag)}
+                    >
+                      <span className="ds-dot app-tag-dot" aria-hidden="true" />
+                      <span className="ds-list-body">
+                        <span className="ds-list-title">{t.tag}</span>
+                      </span>
+                      <span className="ds-list-meta">{t.count}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </nav>
+
+        <nav aria-label="文件">
+          <div className="sidebar-group-label">文件</div>
+          {tree.length === 0 ? (
+            <div className="sidebar-empty">暂无笔记</div>
+          ) : (
+            <ul className="ds-list ds-list--compact sidebar-tree">
+              {tree.map((node) => renderNode(node, 0, expanded, toggleFolder, currentPath, onOpenNote))}
+            </ul>
+          )}
+        </nav>
       </div>
 
       <div className="sidebar-foot">
-        <div className="status">
-          <span className="status-dot" aria-hidden="true" />
-          <span>本地 Markdown</span>
+        <div className="sidebar-status">
+          <span className="ds-badge ds-badge--success">
+            <span className="ds-dot" aria-hidden="true" />
+            本地 Markdown
+          </span>
+          {updatedLabel && <span className="sidebar-updated">最近更新 {updatedLabel}</span>}
         </div>
-        <div className="status-sub">
-          {updatedLabel ? `最近更新 ${updatedLabel}` : "暂无更新记录"}
-        </div>
-        <button type="button" className="side-foot-btn" onClick={onOpenSettings}>
+        <button
+          type="button"
+          className="ds-btn ds-btn--ghost ds-btn--sm sidebar-settings-btn"
+          onClick={onOpenSettings}
+        >
           <SettingsIcon />
           <span>设置</span>
         </button>

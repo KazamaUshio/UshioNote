@@ -1,5 +1,5 @@
-// 应用外壳测试（设计 D · 中性灰 Notion 书库）：
-// 侧栏 / 顶栏面包屑 / 书库总览 + 详情 / 布局 CSS 锚点 / knownTitles。
+// 应用外壳测试（Calm Technical v0.18.0 · ink 色板 / 浅色默认）：
+// 侧栏 / 顶栏面包屑 / 文档库总览 + 详情 / DS token 布局锚点 / knownTitles。
 import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { act, render, screen, fireEvent, cleanup, waitFor } from "@testing-library/react";
 import { mockIPC } from "@tauri-apps/api/mocks";
@@ -64,14 +64,13 @@ const NOTE_A = {
   headings: ["为什么要做知识管理"],
 };
 
-describe("侧栏与顶栏（设计 D）", () => {
-  it("侧栏：无品牌区 / 搜索框 / 文档库导航 / 标签 / 文件三区", () => {
+describe("侧栏与顶栏（ds-list --nav / ds-topbar）", () => {
+  it("侧栏：搜索按钮 / 文档库导航 / 标签 / 文件三区", () => {
     render(<App />);
     expect(screen.queryByText("个人知识库")).toBeNull();
-    expect(screen.queryByText("知")).toBeNull();
-    expect(screen.getByRole("searchbox", { name: "搜索笔记" })).toBeTruthy();
-    expect(screen.getByText("Ctrl K")).toBeTruthy();
-    expect(document.querySelector(".nav-label")?.textContent).toBe("文档库");
+    expect(screen.getByRole("button", { name: "搜索笔记" })).toBeTruthy();
+    expect(document.querySelector(".app-search .ds-kbd-group")?.textContent).toContain("Ctrl");
+    expect(document.querySelector(".sidebar-group-label")?.textContent).toBe("文档库");
     expect(screen.getByRole("button", { name: /全部笔记/ })).toBeTruthy();
     expect(screen.getByRole("button", { name: /最近编辑/ })).toBeTruthy();
     expect(screen.getByText("标签")).toBeTruthy();
@@ -81,21 +80,22 @@ describe("侧栏与顶栏（设计 D）", () => {
 
   it("顶栏：面包屑（文档库 / 全部笔记）+ 侧栏切换 + 主题 / 打开设置", () => {
     render(<App />);
-    expect(screen.getByRole("button", { name: "文档库" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "文档库" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "显示/隐藏文件树" })).toBeTruthy();
-    expect(document.querySelector(".tb-crumbs .cur")?.textContent).toBe("全部笔记");
+    expect(document.querySelector(".app-topbar-crumb .ds-breadcrumb-current")?.textContent).toBe("全部笔记");
     expect(screen.getByRole("button", { name: "主题切换" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "打开设置" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "AI 总结" })).toBeNull();
   });
 
-  it("主题切换按钮联动 <html data-theme>", () => {
+  it("主题切换按钮联动 <html data-ds-theme>（ink 色板固定）", () => {
     render(<App />);
-    const before = document.documentElement.dataset.theme;
+    const before = document.documentElement.dataset.dsTheme;
     fireEvent.click(screen.getByRole("button", { name: "主题切换" }));
-    const after = document.documentElement.dataset.theme;
+    const after = document.documentElement.dataset.dsTheme;
     expect(after).not.toBe(before);
     expect(["dark", "light"]).toContain(after);
+    expect(document.documentElement.dataset.dsPalette).toBe("ink");
   });
 
   it("顶栏侧栏切换按钮隐藏/恢复侧栏（aria-pressed 同步）", () => {
@@ -111,36 +111,28 @@ describe("侧栏与顶栏（设计 D）", () => {
   });
 });
 
-describe("文档库总览（默认视图）与 CSS 锚点", () => {
-  it("无打开笔记时渲染文档库（无大标题 / 工具栏 / 空态）而非旧空状态占位", () => {
+describe("文档库总览（默认视图）与 DS token 锚点", () => {
+  it("无打开笔记时渲染文档库（唯一 h1 / 页头说明 / 空态）", () => {
     render(<App />);
     expect(document.querySelector(".library")).toBeTruthy();
-    expect(document.querySelector(".library h1")).toBeNull();
-    expect(document.querySelector(".library .page-sub")?.textContent).toContain("篇笔记");
+    expect(document.querySelector(".library h1")?.textContent).toBe("文档库");
+    expect(document.querySelector(".library .ds-page-desc")?.textContent).toContain("篇笔记");
     expect(screen.getByText("文档库还是空的")).toBeTruthy();
     expect(screen.getByRole("button", { name: "新建笔记" })).toBeTruthy();
     expect(screen.queryByText("选择或新建一篇笔记")).toBeNull();
   });
 
-  it("cssRules 锚点：760px 阅读列 / 224px 侧栏 / 340px 详情 / 0.15s 过渡", () => {
+  it("样式表只使用 DS tokens：侧栏/阅读列/详情网格/响应式/无渐变毛玻璃", () => {
     render(<App />);
     const css = cssRulesText().join("\n");
-    expect(css).toContain("max-width: 760px");
-    expect(css).toContain("0 1fr");
-    expect(css).toContain("224px 1fr");
-    expect(css).toContain("grid-template-columns 0.15s");
-    expect(css).toContain("not(.tree-visible) .sidebar");
+    expect(css).toContain("grid-template-columns: var(--ds-sidebar-w) minmax(0, 1fr)");
+    expect(css).toContain("grid-template-columns: minmax(0, 1fr) 320px");
+    expect(css).toContain("max-width: var(--ds-layout-reading)");
+    expect(css).toContain("max-width: 1199px");
+    expect(css).not.toContain("backdrop-filter");
+    expect(css).not.toContain("linear-gradient");
     expect(css).not.toContain("ai-panel");
-    // 书库：详情 340px + @container 窄窗隐藏详情 + 4 列卡片网格
-    expect(css).toContain("minmax(0, 1fr) 340px");
-    expect(css).toContain("max-width: 1040px");
-    expect(css).toContain("repeat(4, minmax(0, 1fr))");
-    // 8px 网格行高锚点：侧栏搜索框 32px / 设置面板头 48px
-    const rules = cssRulesText();
-    expect(rules.some((r) => r.includes("height: 32px"))).toBe(true);
-    expect(rules.some((r) => r.includes("height: 48px"))).toBe(true);
-    // TOC 长列表 max-height 相对滚动视口
-    expect(css).toContain("max-height: calc(100% - 40px)");
+    expect(css).not.toContain("grid-template-columns 0.15s");
   });
 });
 
@@ -168,16 +160,16 @@ describe("文档库 → 打开笔记 → 返回文档库 集成", () => {
     render(<App />);
     // 书库加载完成 → 卡片渲染
     await screen.findByText(/1 篇笔记/);
-    expect(document.querySelectorAll(".card").length).toBe(1);
+    expect(document.querySelectorAll(".library-card").length).toBe(1);
     expect(document.querySelector(".library-detail h2")?.textContent).toBe("知识管理方法论");
     // 详情 → 打开笔记
     fireEvent.click(screen.getByRole("button", { name: "打开笔记" }));
     await waitFor(() => expect(document.querySelector(".editor-toolbar")).toBeTruthy());
     expect(document.querySelector(".library")).toBeNull();
     // 面包屑显示笔记文件名
-    expect(document.querySelector(".tb-crumbs .cur")?.textContent).toBe("知识管理");
+    expect(document.querySelector(".app-topbar-crumb .ds-breadcrumb-current")?.textContent).toBe("知识管理");
     // 点「文档库」面包屑返回文档库（reset store → path null → 刷新文档库）
-    fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+    fireEvent.click(screen.getByRole("link", { name: "文档库" }));
     await waitFor(() => expect(document.querySelector(".library")).toBeTruthy());
   });
 });
@@ -219,13 +211,13 @@ describe("交互修复（未保存保护 / 命令面板 / 新建即编辑）", (
 
     const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
     try {
-      fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+      fireEvent.click(screen.getByRole("link", { name: "文档库" }));
       expect(confirmSpy).toHaveBeenCalledTimes(1);
       expect(document.querySelector(".editor-toolbar")).toBeTruthy();
       expect(useNoteStore.getState().path).toBe(NOTE_A.path);
 
       confirmSpy.mockReturnValue(true);
-      fireEvent.click(screen.getByRole("button", { name: "文档库" }));
+      fireEvent.click(screen.getByRole("link", { name: "文档库" }));
       await waitFor(() => expect(document.querySelector(".library")).toBeTruthy());
       expect(useNoteStore.getState().path).toBeNull();
     } finally {
@@ -263,6 +255,125 @@ describe("交互修复（未保存保护 / 命令面板 / 新建即编辑）", (
     fireEvent.click(screen.getByRole("button", { name: "新建笔记" }));
     await waitFor(() => expect(useNoteStore.getState().path).toBe("未命名笔记.md"));
     expect(useNoteStore.getState().mode).toBe("edit");
+  });
+});
+
+describe("关联打开 .md 文件（启动参数 / 第二实例转发）", () => {
+  it("库内文件：启动后自动打开对应笔记", async () => {
+    let consumed = false;
+    mockIPC((cmd) => {
+      if (cmd === "get_kb_configured") return true;
+      if (cmd === "take_pending_md_file") {
+        if (consumed) return null;
+        consumed = true;
+        return String.raw`D:\个人知识库\工作\方案.md`;
+      }
+      if (cmd === "resolve_md_file") {
+        return {
+          inKb: true,
+          relPath: "工作/方案.md",
+          parentDir: String.raw`D:\个人知识库\工作`,
+          fileName: "方案.md",
+          kbRoot: String.raw`D:\个人知识库`,
+        };
+      }
+      if (cmd === "list_library") return [];
+      if (cmd === "list_tree") return [];
+      if (cmd === "list_notes") return [];
+      if (cmd === "read_note") {
+        return {
+          content: "# 方案\n\n正文",
+          created: "2026-08-01T00:00:00Z",
+          updated: "2026-08-01T00:00:00Z",
+        };
+      }
+      if (cmd === "note_externally_modified") return false;
+      throw new Error(`未打桩的命令: ${cmd}`);
+    });
+    render(<App />);
+    await waitFor(() => expect(useNoteStore.getState().path).toBe("工作/方案.md"));
+    expect(document.querySelector(".editor-toolbar")).toBeTruthy();
+  });
+
+  it("库外文件：弹出 <ds-dialog> 确认，确认后切换知识库并打开该文件", async () => {
+    let consumed = false;
+    const calls: Array<{ cmd: string; args: unknown }> = [];
+    mockIPC((cmd, payload) => {
+      calls.push({ cmd, args: payload });
+      if (cmd === "get_kb_configured") return true;
+      if (cmd === "take_pending_md_file") {
+        if (consumed) return null;
+        consumed = true;
+        return String.raw`E:\桌面\外部.md`;
+      }
+      if (cmd === "resolve_md_file") {
+        return {
+          inKb: false,
+          relPath: null,
+          parentDir: String.raw`E:\桌面`,
+          fileName: "外部.md",
+          kbRoot: String.raw`D:\个人知识库`,
+        };
+      }
+      if (cmd === "set_kb_location") return null;
+      if (cmd === "list_library") return [];
+      if (cmd === "list_tree") return [];
+      if (cmd === "list_notes") return [];
+      if (cmd === "read_note") {
+        return {
+          content: "# 外部\n\n内容",
+          created: "2026-08-01T00:00:00Z",
+          updated: "2026-08-01T00:00:00Z",
+        };
+      }
+      if (cmd === "note_externally_modified") return false;
+      throw new Error(`未打桩的命令: ${cmd}`);
+    });
+    render(<App />);
+    await screen.findByText(/位于当前知识库之外/);
+    const dialog = document.querySelector("ds-dialog") as DsDialogElement;
+    expect(dialog.open).toBe(true);
+    expect(screen.getByText(String.raw`E:\桌面`)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: "设为知识库并打开" }));
+    await waitFor(() => expect(useNoteStore.getState().path).toBe("外部.md"));
+    const setKb = calls.find((c) => c.cmd === "set_kb_location");
+    expect(setKb?.args).toEqual({ path: String.raw`E:\桌面` });
+    expect(dialog.open).toBe(false);
+  });
+
+  it("库外文件：取消后不切换知识库、不打开文件", async () => {
+    let consumed = false;
+    let switched = false;
+    mockIPC((cmd) => {
+      if (cmd === "get_kb_configured") return true;
+      if (cmd === "take_pending_md_file") {
+        if (consumed) return null;
+        consumed = true;
+        return String.raw`E:\桌面\外部.md`;
+      }
+      if (cmd === "resolve_md_file") {
+        return {
+          inKb: false,
+          relPath: null,
+          parentDir: String.raw`E:\桌面`,
+          fileName: "外部.md",
+          kbRoot: String.raw`D:\个人知识库`,
+        };
+      }
+      if (cmd === "set_kb_location") {
+        switched = true;
+        return null;
+      }
+      if (cmd === "list_library" || cmd === "list_tree" || cmd === "list_notes") return [];
+      throw new Error(`未打桩的命令: ${cmd}`);
+    });
+    render(<App />);
+    await screen.findByText(/位于当前知识库之外/);
+    fireEvent.click(screen.getByRole("button", { name: "取消" }));
+    await waitFor(() => expect(document.querySelector("ds-dialog")?.hasAttribute("open")).toBe(false));
+    expect(switched).toBe(false);
+    expect(useNoteStore.getState().path).toBeNull();
   });
 });
 

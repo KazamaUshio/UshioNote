@@ -11,18 +11,20 @@ function renderToDom(src: string, knownTitles?: ReadonlySet<string>): HTMLElemen
 }
 
 describe("renderMarkdown 基础排版", () => {
-  it("输出 .markdown-body 容器包裹的语义化 HTML", () => {
+  it("输出 .ds-prose 容器包裹的语义化 HTML；页面唯一 h1 留给页题，Markdown 标题下移一级", () => {
     const md = "# 标题一\n\n## 标题二\n\n### 标题三\n\n**粗体** 和 *斜体* 与 `行内代码`";
     const html = renderMarkdown(md);
-    expect(html.startsWith('<div class="markdown-body">')).toBe(true);
-    expect(html.endsWith("</div>")).toBe(true);
+    expect(html.startsWith('<article class="ds-prose">')).toBe(true);
+    expect(html.endsWith("</article>")).toBe(true);
     const el = renderToDom(md);
-    expect(el.querySelector("h1")?.textContent).toBe("标题一");
-    expect(el.querySelector("h2")?.textContent).toBe("标题二");
-    expect(el.querySelector("h3")?.textContent).toBe("标题三");
-    expect(el.querySelector("strong")?.textContent).toBe("粗体");
-    expect(el.querySelector("em")?.textContent).toBe("斜体");
-    expect(el.querySelector("code")?.textContent).toBe("行内代码");
+    expect(el.querySelector("h1")).toBeNull();
+    expect(el.querySelector("h2")?.textContent).toBe("标题一");
+    expect(el.querySelector("h3")?.textContent).toBe("标题二");
+    expect(el.querySelector("h4")?.textContent).toBe("标题三");
+    expect(el.querySelector("h2")?.className).toContain("ds-stream-h");
+    expect(el.querySelector("strong")?.className).toContain("ds-stream-strong");
+    expect(el.querySelector("em")?.className).toContain("ds-stream-em");
+    expect(el.querySelector("code")?.className).toContain("ds-stream-inline-code");
   });
 
   it("列表 / 引用 / 表格 语义化输出", () => {
@@ -38,9 +40,10 @@ describe("renderMarkdown 基础排版", () => {
     ].join("\n");
     const el = renderToDom(md);
     expect(el.querySelectorAll("li")).toHaveLength(2);
-    expect(el.querySelector("ul")).toBeTruthy();
+    expect(el.querySelector("ul")?.className).toContain("ds-stream-list");
     expect(el.querySelector("blockquote")?.textContent).toContain("引用一段话");
-    expect(el.querySelector("table")).toBeTruthy();
+    expect(el.querySelector("blockquote")?.className).toContain("ds-stream-quote");
+    expect(el.querySelector(".ds-table-wrap table.ds-table")).toBeTruthy();
     expect(el.querySelector("thead tr th")?.textContent).toBe("列1");
     expect(el.querySelectorAll("tbody tr")).toHaveLength(1);
   });
@@ -67,7 +70,7 @@ describe("[[轻链接]]", () => {
       knownTitles: new Set(["卡片盒笔记法"]),
     });
     expect(html).toContain(
-      '<a class="kb-link" data-title="卡片盒笔记法">[[卡片盒笔记法]]</a>'
+      '<a class="ds-stream-link kb-link" data-title="卡片盒笔记法">[[卡片盒笔记法]]</a>'
     );
   });
 
@@ -82,7 +85,7 @@ describe("[[轻链接]]", () => {
     const html = renderMarkdown("[[已知甲]] 和 [[未知乙]]", {
       knownTitles: new Set(["已知甲"]),
     });
-    expect(html).toContain('<a class="kb-link" data-title="已知甲">');
+    expect(html).toContain('<a class="ds-stream-link kb-link" data-title="已知甲">');
     expect(html).toContain('<span class="kb-link-broken">[[未知乙]]</span>');
   });
 
@@ -110,9 +113,11 @@ describe("[[轻链接]]", () => {
   });
 
   it("普通方括号文本不受影响", () => {
-    const html = renderMarkdown("[不是轻链接] 和 [链接](https://example.com)");
-    expect(html).toContain("[不是轻链接]");
-    expect(html).toContain('<a href="https://example.com">链接</a>');
+    const el = renderToDom("[不是轻链接] 和 [链接](https://example.com)");
+    expect(el.textContent).toContain("[不是轻链接]");
+    const link = el.querySelector('a[href="https://example.com"]');
+    expect(link?.textContent).toBe("链接");
+    expect(link?.className).toContain("ds-stream-link");
   });
 });
 
@@ -131,7 +136,10 @@ describe("frontmatter 剥离", () => {
     ].join("\n");
     const html = renderMarkdown(md);
     expect(html).toContain("正文内容");
-    expect(html).toContain('<h1 id="正文标题">正文标题</h1>');
+    const el = renderToDom(md);
+    expect(el.querySelector("h1")).toBeNull();
+    expect(el.querySelector("h2")?.id).toBe("正文标题");
+    expect(el.querySelector("h2")?.className).toContain("ds-stream-h2");
     expect(html).not.toContain("渲染管线演示");
     expect(html).not.toContain("demo");
     expect(html).not.toContain("2026-08-21");
@@ -150,23 +158,25 @@ describe("代码块", () => {
       "```",
     ].join("\n");
     const html = renderMarkdown(md);
-    expect(html).toContain('<code class="language-ts">');
+    expect(html).toContain('class="ds-stream-codeblock"');
+    expect(html).toContain('<span class="ds-stream-code-lang">ts</span>');
+    expect(html).toContain('class="ds-stream-code hljs language-ts"');
     expect(html).toContain("hljs-keyword");
     expect(html).toContain("你好");
   });
 
-  it("未知语言 → <code class=\"hljs\"> 纯文本转义", () => {
+  it("未知语言 → 纯文本转义 + ds-stream-codeblock", () => {
     const md = "```zzz-unknown-lang\n<b>原始</b> & 内容\n```";
     const html = renderMarkdown(md);
-    expect(html).toContain('<code class="hljs">');
+    expect(html).toContain('class="ds-stream-code hljs"');
     expect(html).not.toContain("language-");
     expect(html).toContain("&lt;b&gt;");
     expect(html).toContain("&amp;");
   });
 
-  it("无语言标记 → <code class=\"hljs\">", () => {
+  it("无语言标记 → ds-stream-code hljs 纯文本", () => {
     const html = renderMarkdown("```\nplain text\n```");
-    expect(html).toContain('<code class="hljs">');
+    expect(html).toContain('class="ds-stream-code hljs"');
     expect(html).not.toContain("language-");
   });
 
@@ -181,22 +191,22 @@ describe("代码块", () => {
 });
 
 describe("heading id（markdown-it-anchor）", () => {
-  it("英文标题 → 小写连字符 id", () => {
+  it("英文标题 → 小写连字符 id（# → h2、## → h3）", () => {
     const el = renderToDom("# My Heading\n\n## Sub Section");
-    expect(el.querySelector("h1")?.id).toBe("my-heading");
-    expect(el.querySelector("h2")?.id).toBe("sub-section");
+    expect(el.querySelector("h2")?.id).toBe("my-heading");
+    expect(el.querySelector("h3")?.id).toBe("sub-section");
   });
 
   it("CJK 标题 id 非空且保留中文", () => {
     const el = renderToDom("# 一、为什么需要一套方法\n\n## 原则 二");
-    expect(el.querySelector("h1")?.id).toBe("一为什么需要一套方法");
-    expect(el.querySelector("h2")?.id).toBe("原则-二");
+    expect(el.querySelector("h2")?.id).toBe("一为什么需要一套方法");
+    expect(el.querySelector("h3")?.id).toBe("原则-二");
   });
 
   it("重复标题自动去重（-1 后缀）", () => {
     const el = renderToDom("# 标题\n\n## 标题");
-    expect(el.querySelector("h1")?.id).toBe("标题");
-    expect(el.querySelector("h2")?.id).toBe("标题-1");
+    expect(el.querySelector("h2")?.id).toBe("标题");
+    expect(el.querySelector("h3")?.id).toBe("标题-1");
   });
 });
 

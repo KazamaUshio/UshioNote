@@ -6,13 +6,14 @@ pub mod db;
 pub mod fs_watch;
 pub mod indexer;
 pub mod library;
+pub mod open_file;
 pub mod search;
 pub mod tree;
 mod config;
 
 use std::path::Path;
 use std::sync::Arc;
-use tauri::Manager;
+use tauri::{Emitter, Manager};
 
 use crate::db::Db;
 use crate::fs_watch::FsWatcher;
@@ -36,7 +37,32 @@ pub fn wire_fs_watcher(kb_root: &Path) -> Result<(Arc<Db>, FsWatcher), String> {
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // 单实例：第二次双击 .md 文件时不新开窗口，而是把文件路径转交给已运行实例。
+        // 必须最先注册（官方插件要求）。
+        .plugin(tauri_plugin_single_instance::init(|app, argv, cwd| {
+            let args = argv.into_iter().skip(1).map(std::ffi::OsString::from);
+            if let Some(path) = open_file::find_markdown_arg(args, Path::new(&cwd)) {
+                if let Some(state) = app.try_state::<open_file::OpenFileState>() {
+                    state.set(path);
+                }
+                let _ = app.emit(open_file::OPEN_MD_EVENT, ());
+            }
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.unminimize();
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
+        .manage(open_file::OpenFileState::default())
         .setup(|app| {
+            // 首次启动：解析命令行中的 .md / .markdown 文件参数（资源管理器关联打开）。
+            let cwd = std::env::current_dir().unwrap_or_else(|_| std::path::PathBuf::from("."));
+            if let Some(path) =
+                open_file::find_markdown_arg(std::env::args_os().skip(1), &cwd)
+            {
+                app.state::<open_file::OpenFileState>().set(path);
+            }
+
             let root = config::kb_root();
             match wire_fs_watcher(&root) {
                 Ok((db, watcher)) => {
@@ -56,6 +82,8 @@ pub fn run() {
             commands::get_kb_location,
             commands::set_kb_location,
             commands::get_kb_configured,
+            commands::take_pending_md_file,
+            commands::resolve_md_file,
             commands::create_note,
             commands::search,
             commands::list_tree,

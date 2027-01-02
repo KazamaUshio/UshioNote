@@ -1,0 +1,357 @@
+{
+  "schemaVersion": 1,
+  "designSystem": "calm-technical",
+  "version": "0.18.0",
+  "lockedAt": "2027-01-02",
+  "entries": [
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/tokens/tokens.css",
+      "role": "tokens-css",
+      "sha256": "0439cc8ae4a5a673e80640a37164a35d445b6d082a39b85611f736fd11e0d9fe"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/css/base.css",
+      "role": "base-css",
+      "sha256": "28d0a17059c977cfffb5be0ada8efd2ca6dea6a69f9818b6186470a2238dea4d"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/css/components.css",
+      "role": "components-css",
+      "sha256": "09c4a016205a20301f0d13582965769789a905e0d582361a6467a35a7143548e"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/behaviors.mjs",
+      "role": "behavior-js",
+      "sha256": "0e09147c5b3d17d0c2c38210ef85a16492380c1f70ef271d1362f0c39a06eb75"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/icons.mjs",
+      "role": "icons-js",
+      "sha256": "fb9b8d02de696f5f64f26bc9432b2b60896337ab1cef28ba332f576a2aba9f63"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/ds-components.mjs",
+      "role": "elements-js",
+      "sha256": "3598d0381902cc45b2c264c17010388c7ebe11ee5e424d8d7f3d20877592c90d"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/ds/base.mjs",
+      "role": "elements-js",
+      "sha256": "9ae7268ca42ff884ad3ccb03efc38386be4e35658c08936909cd339aabb91b10"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/ds/drawer.mjs",
+      "role": "elements-js",
+      "sha256": "d0a0d8f09b3a9f630728fcbc9d09e13ffbc24ff1597ed91a8feb311a6c8d339f"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/ds/dialog.mjs",
+      "role": "elements-js",
+      "sha256": "ddc2dcc43a42f62af326226f6bcc1689490dcfda7071e0ec2e2d8fc49fbc403a"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/js/ds/copy-button.mjs",
+      "role": "elements-js",
+      "sha256": "04e63c8fe349b031984b1ee1faaddc7c59fc28bf278617b22b14154d083eafd3"
+    },
+    {
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "role": "runtime-js",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "@floating-ui/core",
+      "version": "1.8.1",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@floating-ui/dom",
+      "version": "1.8.1",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@floating-ui/utils",
+      "version": "0.2.13",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@internationalized/date",
+      "version": "3.12.4",
+      "license": "Apache-2.0",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@internationalized/number",
+      "version": "3.6.10",
+      "license": "Apache-2.0",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/anatomy",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/aria-hidden",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/collection",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/combobox",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/core",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/date-picker",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/date-utils",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/dismissable",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/dom-query",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/focus-trap",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/focus-visible",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/interact-outside",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/live-region",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/menu",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/number-input",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/popover",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/popper",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/radio-group",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/rect-utils",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/remove-scroll",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/select",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/slider",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/store",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/switch",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/tooltip",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/tree-view",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/types",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/utils",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "@zag-js/vanilla",
+      "version": "1.50.0",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    },
+    {
+      "name": "proxy-compare",
+      "version": "3.0.1",
+      "license": "MIT",
+      "source": "vendor",
+      "path": "vendor/design-system/runtime/zag/calm-zag.mjs",
+      "sha256": "86514b27bba77dc5b6c732e756579e6f0a3bff51ee1e4ddbadba02d254861813"
+    }
+  ],
+  "notes": "UshioNote UI migration; ink palette; light default; Calm Technical v0.18.0"
+}

@@ -1,20 +1,23 @@
-// Markdown 渲染管线（personal-kb-v2 todo 6）
+// Markdown 渲染管线（Calm Technical v0.18.0 · ds-prose 适配）
 //
 // 职责：
 //   - markdown-it@15 渲染（html:false 防 XSS、linkify 裸链接转 <a>）
-//   - markdown-it-anchor 生成 heading id（供 T10 TOC 锚点使用；自定义 slugify 保留 CJK）
+//   - markdown-it-anchor 生成 heading id（供 TOC 锚点使用；自定义 slugify 保留 CJK）
 //   - [[轻链接]] inline 规则：按标题集合匹配（标题优先级 frontmatter.title > H1 > 文件名，
-//     集合由调用方构建传入）→ <a class="kb-link" data-title="标题">；断链 → <span class="kb-link-broken">
-//   - highlight.js 钩子：高亮成功 → <pre><code class="language-{lang}">；未知语言/失败 → <pre><code class="hljs"> 纯文本转义
+//     集合由调用方构建传入）→ <a class="ds-stream-link kb-link" data-title="标题">；断链 → <span class="kb-link-broken">
+//   - highlight.js 钩子：高亮成功 → 带 language-{lang} 的代码块；未知语言/失败 → 纯文本转义
 //   - frontmatter 渲染前剥离（输出不含 --- 块、无 <hr>）
 //   - extractTitle(md)：frontmatter.title > 首个 H1 > null（去引号）
 //
-// 输出契约：renderMarkdown 返回已含 <div class="markdown-body"> 容器的完整 HTML 片段
-// （760px 容器类即此 wrapper，T8/T9 可直接 innerHTML；如需自定义容器类可自行剥离）。
-// 消费方注意：knownTitles 经 markdown-it env 传递（md.render(body, env)），
-// 无模块级可变状态——可安全并发/重入调用（Wave 1 整改：消除 activeTitles 全局）。
+// DS 适配：
+//   - 输出容器 .ds-prose（<article class="ds-prose">），正文只使用 .ds-stream-* 内容类；
+//   - 页面唯一 h1 留给页题，Markdown 标题整体下移一级（headingBase 2）：#→h2、##→h3 … clamp h6；
+//   - 表格复用 ds-table / ds-table-wrap；代码块使用 ds-stream-codeblock / ds-stream-pre / ds-stream-code。
+//   - 表格自 v0.13.0 起由 DS 原生支持：ds-table-wrap ds-stream-table-wrap + ds-table ds-stream-table + th scope=col。
+//   - [例外 · 提案 2027-01-01-markdown-ds-tokens-81e2] 本地图片与代码语法高亮样式为 prose 组件未覆盖的项目扩展，
+//     颜色全部来自 var(--ds-color-*)，失效期 2027-06-30 或 prose 支持后移除。
 import MarkdownIt from "markdown-it";
-import type { StateInline } from "markdown-it";
+import type { StateInline, Token } from "markdown-it";
 import anchor from "markdown-it-anchor";
 import hljs from "highlight.js";
 
@@ -94,7 +97,7 @@ function slugify(s: string): string {
 /**
  * [[轻链接]] inline 规则：注册于 link 规则之前（md.inline.ruler.before("link", ...)）。
  * 可见文本用 text token（渲染器自动转义），开闭标签用常量 html_inline；
- * 唯一动态部分是 data-title 属性值，经 escapeHtml 转义——全程零 as any、零手动拼接风险。
+ * 唯一动态部分是 data-title 属性值，经 escapeHtml 转义——全程零 any / 零手动拼接风险。
  * knownTitles 经 markdown-it env 读取（md.render(body, env) 官方机制，inline rule
  * 通过 state.env 访问；嵌套渲染时 env 恒传递，anchor/plugin 不干扰）。
  */
@@ -113,7 +116,7 @@ function kbLinkRule(state: StateInline, silent: boolean): boolean {
   const known = env.knownTitles?.has(title) ?? false;
   const open = state.push("html_inline", "", 0);
   open.content = known
-    ? `<a class="kb-link" data-title="${escapeHtml(title)}">[[`
+    ? `<a class="ds-stream-link kb-link" data-title="${escapeHtml(title)}">[[`
     : `<span class="kb-link-broken">[[`;
   const text = state.push("text", "", 0);
   text.content = title;
@@ -124,27 +127,9 @@ function kbLinkRule(state: StateInline, silent: boolean): boolean {
   return true;
 }
 
-/**
- * highlight.js 钩子：返回以 <pre 开头的字符串时 markdown-it fence 渲染器原样插入，
- * <pre><code> 结构全权在此控制（无需覆盖 renderer.rules.fence）。
- * 仅当语言真实注册且高亮成功才带 language-{lang}；失败/无语言一律 class="hljs" 纯文本转义。
- */
-function highlight(code: string, lang: string): string {
-  if (lang && hljs.getLanguage(lang)) {
-    try {
-      const { value } = hljs.highlight(code, { language: lang, ignoreIllegals: true });
-      return `<pre><code class="language-${lang}">${value}</code></pre>`;
-    } catch {
-      // 高亮抛错 → 回退纯文本
-    }
-  }
-  return `<pre><code class="hljs">${escapeHtml(code)}</code></pre>`;
-}
-
 const md = new MarkdownIt({
   html: false, // 原始 HTML 全部转义，防 XSS
   linkify: true,
-  highlight,
 }).use(anchor, {
   slugify,
   tabIndex: false, // 不带 tabindex，保持输出干净（TOC 跳转无需焦点样式）
@@ -152,11 +137,99 @@ const md = new MarkdownIt({
 
 md.inline.ruler.before("link", "kb-link", kbLinkRule);
 
-/** 渲染 Markdown：剥离 frontmatter → 渲染 → 以 .markdown-body 容器（760px 容器类）包裹 */
+/** 为 top-level token 及其 inline children 挂上 ds-stream-* 等语义 class */
+function decorateTokens(tokens: Token[]): void {
+  for (const token of tokens) {
+    switch (token.type) {
+      case "paragraph_open":
+        token.attrJoin("class", "ds-stream-p");
+        break;
+      case "heading_open": {
+        const shifted = Math.min(Number(token.tag.slice(1)) + 1, 6);
+        const tag = `h${shifted}`;
+        token.tag = tag;
+        token.attrJoin("class", `ds-stream-h ds-stream-${tag}`);
+        break;
+      }
+      case "heading_close": {
+        const shifted = Math.min(Number(token.tag.slice(1)) + 1, 6);
+        token.tag = `h${shifted}`;
+        break;
+      }
+      case "bullet_list_open":
+        token.attrJoin("class", "ds-stream-list");
+        break;
+      case "ordered_list_open":
+        token.attrJoin("class", "ds-stream-list ds-stream-list--ordered");
+        break;
+      case "list_item_open":
+        token.attrJoin("class", "ds-stream-li");
+        break;
+      case "blockquote_open":
+        token.attrJoin("class", "ds-stream-quote");
+        break;
+      case "strong_open":
+        token.attrJoin("class", "ds-stream-strong");
+        break;
+      case "em_open":
+        token.attrJoin("class", "ds-stream-em");
+        break;
+      case "link_open":
+        token.attrJoin("class", "ds-stream-link");
+        break;
+      case "code_inline":
+        token.attrJoin("class", "ds-stream-inline-code");
+        break;
+      default:
+        break;
+    }
+    if (token.children) decorateTokens(token.children);
+  }
+}
+
+md.core.ruler.push("ds_classes", (state) => {
+  decorateTokens(state.tokens);
+});
+
+/** 表格使用 DS 共享表格皮肤（v0.13.0+：ds-table-wrap ds-stream-table-wrap + ds-table ds-stream-table + th scope=col） */
+md.renderer.rules.table_open = () =>
+  '<div class="ds-table-wrap ds-stream-table-wrap"><table class="ds-table ds-stream-table">';
+md.renderer.rules.table_close = () => "</table></div>";
+md.renderer.rules.th_open = (tokens, idx, options, _env, self) => {
+  tokens[idx].attrSet("scope", "col");
+  return self.renderToken(tokens, idx, options);
+};
+
+/** 代码块：ds-stream-codeblock 结构 + highlight.js（颜色映射见 App.css 的 token 规则） */
+function renderCodeBlock(code: string, lang: string): string {
+  let highlighted = escapeHtml(code);
+  let langClass = "";
+  if (lang && hljs.getLanguage(lang)) {
+    try {
+      highlighted = hljs.highlight(code, { language: lang, ignoreIllegals: true }).value;
+      langClass = ` language-${lang}`;
+    } catch {
+      // 高亮抛错 → 回退纯文本
+    }
+  }
+  const langLabel = lang ? `<span class="ds-stream-code-lang">${escapeHtml(lang)}</span>` : "";
+  return `<div class="ds-stream-codeblock">${langLabel}<pre class="ds-stream-pre"><code class="ds-stream-code hljs${langClass}">${highlighted}</code></pre></div>`;
+}
+
+md.renderer.rules.fence = (tokens, idx) => {
+  const token = tokens[idx];
+  const info = token.info ? token.info.trim() : "";
+  const lang = info.split(/\s+/g)[0] ?? "";
+  return renderCodeBlock(token.content, lang);
+};
+
+md.renderer.rules.code_block = (tokens, idx) => renderCodeBlock(tokens[idx].content, "");
+
+/** 渲染 Markdown：剥离 frontmatter → 渲染 → 以 .ds-prose 容器包裹 */
 export function renderMarkdown(src: string, opts: RenderOptions = {}): string {
   const { body } = parseFrontmatter(src);
   // knownTitles 经 markdown-it env 传递（官方机制）：inline rule 经 state.env 读取，
   // 无模块级可变状态（Wave 1 整改：消除 activeTitles 全局，防异步化时静默破坏匹配）。
   const html = md.render(body, { knownTitles: opts.knownTitles ?? new Set() });
-  return `<div class="markdown-body">${html}</div>`;
+  return `<article class="ds-prose">${html}</article>`;
 }

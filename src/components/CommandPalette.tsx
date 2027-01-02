@@ -1,26 +1,11 @@
-// ⌘K 命令面板（personal-kb-v2 todo 13）
+// 命令面板（Calm Technical v0.18.0 · 原生 <dialog class="ds-modal"> + ds-input + ds-kbd）
 //
-// 结构（锚点 = design-preview/index.html:308-371 + style.css:1078-1173）：
-//   .cmdk ─ .cmdk-mask 遮罩 + .cmdk-panel 560px 居中面板
-//     ├ .cmdk-search：搜索图标 + input（占位文案与设计稿一致）+ esc 键帽
-//     ├ .cmdk-results：分组渲染（笔记 / 文件夹 / 动作）+ 空结果态
-//     └ .cmdk-foot：↑↓ 选择 / ↵ 打开 / esc 关闭 键盘提示
-//
-// 快捷键（webview keydown，preventDefault 防 Tauri webview 默认；⌘ = Ctrl|Meta）：
-//   - ⌘K 唤起（TopBar 入口与本组件双注册——App 侧 open 幂等，双触发无害）
-//   - ⌘N 新建笔记：全局快捷键（面板关闭也生效，设计稿动作键帽）
-//
-// 动作集 = 新建笔记 / 打开设置。不新增面板动作（Scope OUT 固化）。
-//
-// 数据源：
-//   - 笔记 = invoke("search", { query, tagFilter: null })（query 非空才拉，
-//     tagFilter 显式 null 对齐后端 Option<Vec<String>> = None）
-//   - 文件夹 = invoke("list_tree") 递归展开收集 Folder 节点（kind 契约未定稿，
-//     前端防御性归一化 folder/dir/directory；list_tree 未接线时 invoke 拒绝 →
-//     降级空文件夹，不阻塞面板）
-//
-// 键盘导航：↑↓ 循环移动选中（.active）、Enter 执行、Esc 关闭；初始选中首项。
-// 空查询 = 浏览模式：文件夹全列 + 动作组；笔记组不出现（search 空查询返回空）。
+// 结构：原生模态 dialog（焦点陷阱 / Esc / 遮罩关闭）内：
+//   .cmdk-search（搜索图标 + ds-input + Esc 关闭按钮）
+//   .cmdk-results（role=listbox：笔记 / 文件夹 / 动作分组）
+//   .cmdk-foot（ds-kbd 键盘提示）
+// 快捷键：Ctrl/Cmd+K 唤起、Ctrl/Cmd+N 新建；↑↓ 选择、Enter 执行、Esc 关闭。
+// 数据源：invoke("search") / invoke("list_tree")（行为契约不变）。
 import { useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import {
@@ -31,7 +16,6 @@ import {
   SettingsIcon,
 } from "./icons";
 
-/** search 命令返回的命中行（与 src-tauri/src/search.rs SearchHit 对齐） */
 export interface SearchHit {
   id: number;
   title: string;
@@ -39,7 +23,6 @@ export interface SearchHit {
   snippet: string;
 }
 
-/** list_tree 节点（后端契约未定稿，children 可选防御）。 */
 interface TreeNode {
   name: string;
   path: string;
@@ -47,7 +30,6 @@ interface TreeNode {
   children?: TreeNode[];
 }
 
-/** 动作集（2 项，勿增） */
 type ActionKind = "new" | "settings";
 
 interface ActionDef {
@@ -57,11 +39,10 @@ interface ActionDef {
 }
 
 const ACTIONS: ActionDef[] = [
-  { action: "new", name: "新建笔记", hint: "⌘N" },
+  { action: "new", name: "新建笔记", hint: "Ctrl+N" },
   { action: "settings", name: "打开设置" },
 ];
 
-/** 面板内扁平条目（键盘导航顺序 = 笔记 → 文件夹 → 动作） */
 interface PaletteItem {
   kind: "note" | "folder" | "action";
   key: string;
@@ -72,25 +53,19 @@ interface PaletteItem {
 }
 
 export interface CommandPaletteProps {
-  /** 面板开关（App 持有状态） */
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  /** 动作回调（App 接线：新建 / 设置页） */
   onNewNote: () => void;
   onOpenSettings: () => void;
-  /** 选择笔记 / 文件夹（todo 9 接线前可省略，省略时仅关闭面板） */
   onOpenNote?: (path: string) => void;
   onOpenFolder?: (path: string) => void;
 }
 
-/** 节点是否为文件夹（kind 防御性归一化：folder/dir/directory） */
 function isFolderNode(node: TreeNode): boolean {
   const kind = (node.kind ?? "").toLowerCase();
   return kind === "folder" || kind === "dir" || kind === "directory";
 }
 
-/** 递归收集叶子文件夹路径（设计稿仅列叶子：父级「学习」含子文件夹时不单独出现）。
- *  无 children 字段的扁平节点（后端契约未定稿）视为叶子直接收集。 */
 function collectFolders(nodes: TreeNode[], out: string[]): void {
   for (const node of nodes) {
     const kids = Array.isArray(node.children) ? node.children : [];
@@ -102,7 +77,6 @@ function collectFolders(nodes: TreeNode[], out: string[]): void {
   }
 }
 
-/** 文件夹展示名：路径段以 " / " 连接（设计稿「学习 / 方法论」形态） */
 function folderLabel(path: string): string {
   return path.replaceAll("/", " / ");
 }
@@ -120,8 +94,9 @@ export default function CommandPalette({
   const [folders, setFolders] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
   const activeRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
-  // 打开时重置查询与选中（关闭期间残留的输入不清）
   useEffect(() => {
     if (open) {
       setQuery("");
@@ -129,12 +104,10 @@ export default function CommandPalette({
     }
   }, [open]);
 
-  // 数据加载：query 非空 → search；list_tree 恒拉（空查询 = 浏览模式全列文件夹）
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     const q = query.trim();
-    // 清空上一轮笔记结果：避免新查询尚未返回时 Enter 误打开旧结果
     setNotes([]);
     if (q) {
       invoke<SearchHit[]>("search", { query: q, tagFilter: null })
@@ -161,11 +134,9 @@ export default function CommandPalette({
     };
   }, [open, query]);
 
-  // 全局快捷键：⌘K 唤起 / ⌘N 新建（preventDefault 防 webview 默认；
-  // ⌘N 执行后关闭面板，与「Enter 执行动作」语义一致）
+  // 全局快捷键：⌘K 唤起 / ⌘N 新建
   useEffect(() => {
     function onGlobalKeyDown(e: KeyboardEvent) {
-      // 精确修饰键匹配（⌘N/⌘K 不含 Shift/Alt，防误触发浏览器默认）
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey) return;
       const key = e.key.toLowerCase();
       if (key === "k") {
@@ -181,7 +152,27 @@ export default function CommandPalette({
     return () => window.removeEventListener("keydown", onGlobalKeyDown);
   }, [onOpenChange, onNewNote]);
 
-  // 扁平条目（键盘导航顺序）：笔记 → 文件夹 → 动作
+  // 原生 dialog 开关 + 初始焦点
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+    if (typeof dialog.showModal === "function") {
+      if (!dialog.open) dialog.showModal();
+    } else {
+      dialog.setAttribute("open", "");
+    }
+    inputRef.current?.focus();
+    return () => {
+      if (dialog.open && typeof dialog.close === "function") {
+        try {
+          dialog.close();
+        } catch {
+          /* jsdom 等无完整 dialog 实现时忽略 */
+        }
+      }
+    };
+  }, [open]);
+
   const items = useMemo<PaletteItem[]>(() => {
     const out: PaletteItem[] = [];
     for (const n of notes) {
@@ -196,17 +187,14 @@ export default function CommandPalette({
     return out;
   }, [notes, folders]);
 
-  // 数据收缩时钳制选中索引
   useEffect(() => {
     setSelected((s) => (items.length === 0 ? 0 : Math.min(s, items.length - 1)));
   }, [items.length]);
 
-  // 选中项滚入视口（jsdom 无 scrollIntoView，可选调用降级）
   useEffect(() => {
     activeRef.current?.scrollIntoView?.({ block: "nearest" });
   }, [selected]);
 
-  // 分组渲染结构：按扁平顺序连续切片（笔记 / 文件夹 / 动作）
   const groups = useMemo(() => {
     const gs: Array<{ title: string; entries: Array<{ item: PaletteItem; index: number }> }> = [];
     for (const [index, item] of items.entries()) {
@@ -271,14 +259,31 @@ export default function CommandPalette({
   const showEmpty = trimmed !== "" && notes.length === 0 && folders.length === 0;
 
   return (
-    <div className="cmdk" onKeyDown={onPanelKeyDown}>
-      <div className="cmdk-mask" onClick={() => onOpenChange(false)} />
-      <div className="cmdk-panel" role="dialog" aria-label="命令面板">
+    <dialog
+      ref={dialogRef}
+      className="ds-modal cmdk-dialog"
+      aria-label="命令面板"
+      onCancel={(e) => {
+        e.preventDefault();
+        onOpenChange(false);
+      }}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onOpenChange(false);
+      }}
+      onKeyDown={onPanelKeyDown}
+    >
+      <div className="cmdk-panel">
         <div className="cmdk-search">
           <SearchIcon />
           <input
+            ref={inputRef}
+            className="ds-input cmdk-input"
             type="text"
-            autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="cmdk-results"
+            aria-activedescendant={items[selected] ? `cmdk-option-${selected}` : undefined}
+            autoComplete="off"
             placeholder="搜索笔记、文件夹或执行命令…"
             value={query}
             aria-label="命令面板搜索"
@@ -287,11 +292,23 @@ export default function CommandPalette({
               setSelected(0);
             }}
           />
-          <span className="key">esc</span>
+          <button
+            type="button"
+            className="ds-btn ds-btn--ghost ds-btn--sm"
+            aria-label="关闭命令面板"
+            onClick={() => onOpenChange(false)}
+          >
+            <kbd className="ds-kbd">Esc</kbd>
+          </button>
         </div>
-        <div className="cmdk-results" role="listbox" aria-label="搜索结果">
+        <div id="cmdk-results" className="cmdk-results" role="listbox" aria-label="搜索结果">
           {showEmpty && (
-            <div className="cmdk-empty">没有找到与「{trimmed}」相关的结果</div>
+            <div className="state-grid cmdk-empty">
+              <div className="state-box">
+                <span className="state-title">没有找到结果</span>
+                <span className="state-desc">没有找到与「{trimmed}」相关的笔记、文件夹或动作。</span>
+              </div>
+            </div>
           )}
           {groups.map((g) => (
             <div className="cmdk-group" key={g.title}>
@@ -299,6 +316,7 @@ export default function CommandPalette({
               {g.entries.map(({ item, index }) => (
                 <div
                   key={item.key}
+                  id={`cmdk-option-${index}`}
                   ref={index === selected ? activeRef : undefined}
                   className={`cmdk-item${index === selected ? " active" : ""}`}
                   role="option"
@@ -316,20 +334,22 @@ export default function CommandPalette({
         </div>
         <div className="cmdk-foot">
           <span className="cmdk-hint">
-            <span className="key">↑</span>
-            <span className="key">↓</span>
+            <span className="ds-kbd-group" aria-hidden="true">
+              <kbd className="ds-kbd">↑</kbd>
+              <kbd className="ds-kbd">↓</kbd>
+            </span>
             选择
           </span>
           <span className="cmdk-hint">
-            <span className="key">↵</span>
+            <kbd className="ds-kbd">↵</kbd>
             打开
           </span>
           <span className="cmdk-hint">
-            <span className="key">esc</span>
+            <kbd className="ds-kbd">Esc</kbd>
             关闭
           </span>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }
