@@ -491,7 +491,7 @@ Section Install
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".md" ""
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\SupportedTypes" ".markdown" ""
   WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\shell\open\command" "" "$\"$INSTDIR\${MAINBINARYNAME}.exe$\" $\"%1$\""
-  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe\FriendlyAppName" "${PRODUCTNAME}"
+  WriteRegStr SHCTX "Software\Classes\Applications\${MAINBINARYNAME}.exe" "FriendlyAppName" "${PRODUCTNAME}"
 
   ; Windows 设置 → 默认应用 中的能力声明（可把 UshioNote 设为 .md 默认打开方式）
   WriteRegStr SHCTX "Software\UshioNote\Capabilities" "ApplicationName" "${PRODUCTNAME}"
