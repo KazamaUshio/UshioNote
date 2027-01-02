@@ -25,8 +25,16 @@
   font-size: var(--ds-font-size-md);
 }
 
-.editor-pane .cm-editor.cm-focused {
+/* 键盘焦点：DS 2px accent 环（绘制在外层卡片上，避免被 ds-card--flush 的 overflow hidden 裁切）。
+ * 指针点击编辑区域时不显示外环，改用 accent 边框提示（与 DS 焦点模态一致）。 */
+.editor-pane:has(.cm-focused) {
+  outline: var(--ds-focus-ring);
+  outline-offset: var(--ds-focus-offset);
+}
+
+html[data-ds-focus-modality="pointer"] .editor-pane:has(.cm-focused) {
   outline: none;
+  border-color: var(--ds-color-accent);
 }
 
 .editor-pane .cm-scroller {

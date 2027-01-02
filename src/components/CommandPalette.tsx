@@ -81,6 +81,24 @@ function folderLabel(path: string): string {
   return path.replaceAll("/", " / ");
 }
 
+/** 读取 .ds-modal 关闭后的退场过渡时长（ms），用于等待退场结束再卸载节点；无 CSS / 测试环境返回 0。 */
+function modalExitDurationMs(dialog: HTMLDialogElement): number {
+  if (typeof window === "undefined" || typeof window.getComputedStyle !== "function") return 0;
+  const raw = window.getComputedStyle(dialog).transitionDuration ?? "";
+  const ms = Math.max(
+    0,
+    ...raw
+      .split(",")
+      .map((part) => {
+        const value = part.trim();
+        if (value.endsWith("ms")) return parseFloat(value) || 0;
+        if (value.endsWith("s")) return (parseFloat(value) || 0) * 1000;
+        return 0;
+      }),
+  );
+  return Number.isFinite(ms) ? ms : 0;
+}
+
 export default function CommandPalette({
   open,
   onOpenChange,
@@ -93,9 +111,12 @@ export default function CommandPalette({
   const [notes, setNotes] = useState<SearchHit[]>([]);
   const [folders, setFolders] = useState<string[]>([]);
   const [selected, setSelected] = useState(0);
+  /** 是否保留 <dialog> 在 DOM 中：关闭后等待 .ds-modal 退场结束再卸载 */
+  const [rendered, setRendered] = useState(open);
   const activeRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (open) {
@@ -152,26 +173,74 @@ export default function CommandPalette({
     return () => window.removeEventListener("keydown", onGlobalKeyDown);
   }, [onOpenChange, onNewNote]);
 
-  // 原生 dialog 开关 + 初始焦点
+  // 打开时挂载 dialog 并记录触发元素；关闭时保持挂载直到退场结束
+  useEffect(() => {
+    if (open) setRendered(true);
+  }, [open]);
+
+  // 原生 dialog 打开 + 初始焦点（记录触发元素供关闭后恢复焦点）
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!open || !dialog) return;
+    if (!open || !rendered || !dialog) return;
+    const active = document.activeElement;
+    previousFocusRef.current = active instanceof HTMLElement ? active : null;
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
       dialog.setAttribute("open", "");
     }
     inputRef.current?.focus();
-    return () => {
-      if (dialog.open && typeof dialog.close === "function") {
-        try {
-          dialog.close();
-        } catch {
-          /* jsdom 等无完整 dialog 实现时忽略 */
-        }
+  }, [open, rendered]);
+
+  // 关闭：先 close()（原生焦点恢复），再把焦点还给触发元素，等待 .ds-modal 120ms 退场后卸载
+  useEffect(() => {
+    if (open || !rendered) return;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (dialog.open) {
+      try {
+        if (typeof dialog.close === "function") dialog.close();
+        else dialog.removeAttribute("open");
+      } catch {
+        /* jsdom 等无完整 dialog 实现时忽略 */
+        dialog.removeAttribute("open");
       }
+    }
+    const previous = previousFocusRef.current;
+    previousFocusRef.current = null;
+    if (previous && previous.isConnected && typeof previous.focus === "function") {
+      previous.focus();
+    }
+
+    const exitMs = modalExitDurationMs(dialog);
+    if (exitMs <= 1) {
+      setRendered(false);
+      return;
+    }
+    let finished = false;
+    let fallbackTimer = 0;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      dialog.removeEventListener("transitionend", onTransitionEnd);
+      window.clearTimeout(fallbackTimer);
+      setRendered(false);
     };
-  }, [open]);
+    const onTransitionEnd = (e: TransitionEvent) => {
+      if (e.target !== dialog) return;
+      if (e.propertyName !== "opacity" && e.propertyName !== "transform") return;
+      finish();
+    };
+    dialog.addEventListener("transitionend", onTransitionEnd);
+    // 兜底：transitionend 未触发（如后台标签页）时，退场时长后再留一小段调度余量后卸载
+    fallbackTimer = window.setTimeout(finish, exitMs + 100);
+    return () => {
+      finished = true;
+      dialog.removeEventListener("transitionend", onTransitionEnd);
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [open, rendered]);
 
   const items = useMemo<PaletteItem[]>(() => {
     const out: PaletteItem[] = [];
@@ -253,7 +322,7 @@ export default function CommandPalette({
     return <SettingsIcon />;
   }
 
-  if (!open) return null;
+  if (!rendered) return null;
 
   const trimmed = query.trim();
   const showEmpty = trimmed !== "" && notes.length === 0 && folders.length === 0;

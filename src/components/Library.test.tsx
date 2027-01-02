@@ -173,6 +173,21 @@ describe("卡片网格与排序", () => {
     expect(props.onOpenNote).toHaveBeenCalledWith("读书笔记/卡片笔记.md");
   });
 
+  it("键盘可通过原生「详情」按钮选择卡片（focus 可达 + aria-pressed 同步）", () => {
+    renderLibrary();
+    const detailBtn = screen.getByRole("button", { name: "查看 卡片笔记写作法 详情" }) as HTMLButtonElement;
+    expect(detailBtn.tagName).toBe("BUTTON");
+    expect(detailBtn.tabIndex).toBe(0);
+    expect(detailBtn.getAttribute("aria-pressed")).toBe("false");
+    detailBtn.focus();
+    expect(document.activeElement).toBe(detailBtn);
+    // 原生 <button>：浏览器在 Enter / Space 时触发 click
+    fireEvent.click(detailBtn);
+    expect(detailBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(document.querySelector(".library-detail h2")?.textContent).toBe("卡片笔记写作法");
+    expect(document.querySelectorAll(".library-card")[1].className).toContain("is-selected");
+  });
+
   it("排序切换：最近更新 ⇄ 字数最多", () => {
     renderLibrary();
     const sortBtn = screen.getByRole("button", { name: /最近更新/ });

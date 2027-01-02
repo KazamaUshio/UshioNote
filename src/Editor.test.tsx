@@ -228,6 +228,9 @@ describe("保存失败反馈", () => {
     expect(useNoteStore.getState().buffer).toContain("改动");
     expect(useNoteStore.getState().savedContent).not.toContain("改动");
     fireEvent.click(screen.getByRole("button", { name: "关闭通知" }));
+    // DS dismissToast 离场：先加 .is-leaving 播放 120ms 退场，再移除节点并清空错误
+    expect(alert.classList.contains("is-leaving")).toBe(true);
+    expect(useNoteStore.getState().error).toBeNull();
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
   });
 });

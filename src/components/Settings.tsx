@@ -183,7 +183,6 @@ function Settings({ onClose, onKbChanged, onThemeChanged, onIndexRebuilt }: Sett
           <button
             type="button"
             className="ds-btn ds-btn--secondary ds-btn--sm"
-            aria-label="关闭设置"
             onClick={onClose}
           >
             返回

@@ -267,3 +267,30 @@ describe("App 集成（挂载 + 动作接线）", () => {
     await waitFor(() => expect(screen.queryByPlaceholderText(placeholder)).toBeNull());
   });
 });
+
+describe("关闭与焦点恢复", () => {
+  it("关闭后焦点回到打开面板前的触发元素", async () => {
+    stubIPC();
+    const trigger = document.createElement("button");
+    trigger.type = "button";
+    trigger.textContent = "搜索笔记";
+    document.body.appendChild(trigger);
+    trigger.focus();
+    const props: CommandPaletteProps = {
+      open: false,
+      onOpenChange: vi.fn(),
+      onNewNote: vi.fn(),
+      onOpenSettings: vi.fn(),
+    };
+    try {
+      const { rerender } = render(<CommandPalette {...props} />);
+      rerender(<CommandPalette {...props} open={true} />);
+      await waitFor(() => expect(document.activeElement).toBe(queryInput()));
+      rerender(<CommandPalette {...props} open={false} />);
+      await waitFor(() => expect(document.activeElement).toBe(trigger));
+      await waitFor(() => expect(screen.queryByPlaceholderText(placeholder)).toBeNull());
+    } finally {
+      trigger.remove();
+    }
+  });
+});

@@ -2,7 +2,7 @@
 
 - 设计系统：Calm Technical v0.18.0（`vendor/design-system/`，`design.lock.json`）
 - 主题：`data-ds-palette="ink"`，`data-ds-theme` 浅色默认 / 深色可选，`data-ds-density="compact"`
-- 审批状态：以下两条例外已通过 MCP `ds_propose_change` 提交到设计系统 `proposals/inbox/`，**等待设计系统 Owner 分诊批准**（提交日期 2027-01-01）。
+- 审批状态：以下两条例外已通过 MCP `ds_propose_change` 提交到设计系统 `proposals/inbox/`，并已获设计系统 Owner 分诊 **accepted**（2027-01-01，项目级 exception，不进入设计系统版本；失效期 2027-06-30 前复核）。
 
 ## EX-1 Markdown 正文扩展（本地图片 / 代码语法高亮）
 

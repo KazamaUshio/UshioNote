@@ -285,17 +285,31 @@ function Library({
                         <span className="library-card-words">
                           {n.words.toLocaleString()} 字
                         </span>
-                        <button
-                          type="button"
-                          className="ds-btn ds-btn--ghost ds-btn--sm"
-                          aria-label={`打开 ${n.title}`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            onOpenNote(n.path);
-                          }}
-                        >
-                          打开
-                        </button>
+                        <div className="library-card-actions">
+                          <button
+                            type="button"
+                            className="ds-btn ds-btn--ghost ds-btn--sm"
+                            aria-label={`查看 ${n.title} 详情`}
+                            aria-pressed={isSelected}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedPath(n.path);
+                            }}
+                          >
+                            详情
+                          </button>
+                          <button
+                            type="button"
+                            className="ds-btn ds-btn--ghost ds-btn--sm"
+                            aria-label={`打开 ${n.title}`}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              onOpenNote(n.path);
+                            }}
+                          >
+                            打开
+                          </button>
+                        </div>
                       </div>
                     </article>
                   );

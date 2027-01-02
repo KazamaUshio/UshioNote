@@ -91,7 +91,8 @@ const dsEditorTheme = EditorView.theme({
     boxShadow: "var(--ds-shadow-md)",
   },
   "&.cm-focused": {
-    outline: "none",
+    outline: "var(--ds-focus-ring)",
+    outlineOffset: "var(--ds-focus-offset)",
   },
   ".cm-matchingBracket": {
     backgroundColor: "var(--ds-color-accent-soft)",
@@ -107,7 +108,7 @@ const dsHighlightStyle = HighlightStyle.define([
   { tag: [t.keyword, t.operatorKeyword, t.modifier], color: "var(--ds-color-accent)" },
   { tag: [t.string, t.special(t.string), t.regexp], color: "var(--ds-color-success)" },
   { tag: [t.number, t.bool, t.null], color: "var(--ds-color-warning)" },
-  { tag: [t.comment, t.meta], color: "var(--ds-color-text-muted)", fontStyle: "italic" },
+  { tag: [t.comment, t.meta], color: "var(--ds-color-text-muted)" },
   { tag: [t.heading, t.strong], color: "var(--ds-color-text)", fontWeight: "600" },
   { tag: [t.link, t.url], color: "var(--ds-color-accent)" },
   { tag: [t.typeName, t.className, t.propertyName, t.attributeName], color: "var(--ds-color-info)" },

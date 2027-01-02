@@ -18,6 +18,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { getTheme, isDarkTheme, setDsWidth, setTheme, type Theme } from "./lib/theme";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { dismissToast, showToast } from "../vendor/design-system/js/behaviors.mjs";
 import { RELOAD_POLL_MS, useNoteStore } from "./lib/noteStore";
 import {
   knownLinkMap,
@@ -80,6 +81,8 @@ function App() {
   const [revealNonce, setRevealNonce] = useState(0);
   const mobileDrawerRef = useRef<DsDrawerElement>(null);
   const externalMdDialogRef = useRef<DsDialogElement>(null);
+  const activeToastRef = useRef<HTMLElement | null>(null);
+  const mountedRef = useRef(true);
   const [isMobile, setIsMobile] = useState(
     () =>
       typeof window.matchMedia === "function" &&
@@ -135,6 +138,34 @@ function App() {
   useEffect(() => {
     setDsWidth(kbConfigured && !settingsOpen && path === null ? "wide" : "");
   }, [kbConfigured, settingsOpen, path]);
+
+  // 错误 Toast：统一走 DS showToast / dismissToast（错误常驻；关闭时 .is-leaving 播放离场后再移除）
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!noteError) return;
+    const el = showToast(noteError, { tone: "danger", title: "操作失败", timeout: 0 });
+    activeToastRef.current = el;
+    function onClick(e: MouseEvent) {
+      const target = e.target as Element | null;
+      if (target && typeof target.closest === "function" && target.closest(".ds-toast-close")) {
+        useNoteStore.getState().clearError();
+      }
+    }
+    el.addEventListener("click", onClick);
+    return () => {
+      el.removeEventListener("click", onClick);
+      if (activeToastRef.current === el) activeToastRef.current = null;
+      // 错误内容变化时交给 DS dismissToast 播放离场；组件卸载时立即移除避免残留。
+      if (mountedRef.current) dismissToast(el);
+      else if (el.isConnected) el.remove();
+    };
+  }, [noteError]);
 
   // 拉取文档库（list_library）：仅在已配置时拉取；kbConfigured 变化也要重新拉取
   const refreshLibrary = useCallback(async () => {
@@ -591,27 +622,6 @@ function App() {
         )}
       </ds-dialog>
 
-      {noteError && (
-        <div className="ds-toast-root" aria-live="polite" aria-atomic="false">
-          <div className="ds-toast ds-toast--danger" role="alert">
-            <span className="ds-toast-icon" aria-hidden="true">
-              !
-            </span>
-            <div className="ds-toast-content">
-              <div className="ds-toast-title">操作失败</div>
-              <div>{noteError}</div>
-            </div>
-            <button
-              type="button"
-              className="ds-toast-close"
-              aria-label="关闭通知"
-              onClick={() => useNoteStore.getState().clearError()}
-            >
-              <span aria-hidden="true">×</span>
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

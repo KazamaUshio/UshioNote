@@ -205,3 +205,17 @@ describe("Settings Esc 关闭", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("Settings 可访问名称", () => {
+  it("页头「返回」按钮可访问名称包含可见文字（不覆盖 aria-label）", async () => {
+    const captured = freshCaptured();
+    setupMock(captured);
+    const onClose = vi.fn();
+    renderSettings({ onClose });
+    await screen.findByText(String.raw`D:\个人知识库`);
+    const back = screen.getByRole("button", { name: "返回" });
+    expect(back.getAttribute("aria-label")).toBeNull();
+    fireEvent.click(back);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});

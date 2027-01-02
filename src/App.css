@@ -244,6 +244,7 @@ body {
   font-size: var(--ds-font-size-xs);
   line-height: var(--ds-leading-xs);
   color: var(--ds-color-text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .sidebar-settings-btn {
@@ -399,6 +400,12 @@ body {
   -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.library-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ds-space-2);
 }
 
 .library-card-foot {
@@ -670,7 +677,6 @@ body {
 .ds-prose .hljs-quote,
 .ds-prose .hljs-meta {
   color: var(--ds-color-text-muted);
-  font-style: italic;
 }
 
 .ds-prose .hljs-title,
